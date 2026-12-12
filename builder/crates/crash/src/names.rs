@@ -87,7 +87,7 @@ pub fn show_at_start(name: &str, shown: &str, now: i64, oom: bool) -> bool {
     t <= now + 300 && now - t <= 86_400
 }
 
-/// A key's https:// address in longshot_version.txt (`crash_reports=`, which longshot-builder writes from
+/// A key's https:// address in mastersword_version.txt (`crash_reports=`, which longshot-builder writes from
 /// assets/addresses.ini); None when the stamp has none, or it is not one https:// address on one line.
 pub fn stamp_address(stamp: &str, key: &str) -> Option<String> {
     let line = stamp.split('\n').find_map(|l| l.strip_prefix(key).and_then(|r| r.strip_prefix('=')))?;
@@ -101,7 +101,7 @@ pub fn send_offered(record_name: Option<&str>, have_address: bool, sent_already:
     record_name.is_some_and(|n| self::record_name(n).is_some_and(|(k, _)| k == 1)) && have_address && !sent_already
 }
 
-/// Whether the player chose to send crash reports with no window: a line `send=1` in longshot_crash.ini (blanks
+/// Whether the player chose to send crash reports with no window: a line `send=1` in mastersword_crash.ini (blanks
 /// around it allowed).
 pub fn auto_send(ini: &str) -> bool {
     ini.split('\n').any(|l| {

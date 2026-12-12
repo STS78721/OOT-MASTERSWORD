@@ -86,7 +86,7 @@ replace = [["        if (!given.empty() && given.back() == '\\\\') return std::s
 
 [[progcache_store_record.mutant]]
 name = "a recorded store out of reach started over"
-replace = [["path = cache_path(\"longshot_programs.fallback.bin\");", "path = cache_path(\"longshot_programs.bin\");"]]
+replace = [["path = cache_path(\"longshot_programs.fallback.bin\");", "path = cache_path(\"mastersword_programs.bin\");"]]
 
 [[progcache_store_record.mutant]]
 name = "a folder with no record kept (round 1's rule)"

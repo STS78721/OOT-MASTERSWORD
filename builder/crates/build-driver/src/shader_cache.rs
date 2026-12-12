@@ -50,7 +50,7 @@ pub(super) struct StoreBounds {
 /// Minimum lengths and compaction revision a preparation saw. Restoring shorter files
 /// or replacing a pack with compacted offsets must invalidate its receipt.
 pub(super) fn store_bounds(cache: &Path, get: impl Fn(&str) -> Option<String>) -> Option<StoreBounds> {
-    let (programs, head) = opened(&cache.join("longshot_programs.bin"), b"HSP1")?;
+    let (programs, head) = opened(&cache.join("mastersword_programs.bin"), b"HSP1")?;
     if programs.metadata().ok()?.len() <= 16 {
         return None;
     }
@@ -175,7 +175,7 @@ fn resolve(cache: &Path, translator: &str, driver: &str, get: &impl Fn(&str) -> 
         }
     }
     // A different, populated store can still be in use by another installation.
-    if canonical.join("longshot_programs.bin").exists() && legacy.is_some() {
+    if canonical.join("mastersword_programs.bin").exists() && legacy.is_some() {
         return legacy;
     }
     Some(canonical)
@@ -238,7 +238,7 @@ mod tests {
         .unwrap();
         let canonical = super::super::cache_dir(&cache, "translator", "gpu\n").unwrap();
         store(&original, 42);
-        file(&old, "longshot_programs.bin", b"HSP1", 42, 1);
+        file(&old, "mastersword_programs.bin", b"HSP1", 42, 1);
         let env = |k: &str| get(&original, k);
         assert_eq!(resolve(&cache, "translator", "gpu\n", &env), Some(old.clone()));
         remember_legacy(&old, "gpu\n", env);
@@ -271,7 +271,7 @@ mod tests {
             _ => env(k),
         };
         store(&original, 42);
-        file(&old, "longshot_programs.bin", b"HSP1", 42, 1);
+        file(&old, "mastersword_programs.bin", b"HSP1", 42, 1);
         fs::rename(&original, &moved).unwrap(); // The old builder has never written a marker.
         assert!(!old.join(LEGACY_STORE).exists());
         assert_ne!(resolve(&cache, "translator", driver, &env), Some(old.clone()));
@@ -290,7 +290,7 @@ mod tests {
         let root = crate::scratch("shader-store-bounds");
         let dir = root.join("pack");
         let get = |k: &str| (k == "LONGSHOT_SHADER_STORE").then(|| dir.display().to_string());
-        file(&root, "longshot_programs.bin", b"HSP1", 7, 0);
+        file(&root, "mastersword_programs.bin", b"HSP1", 7, 0);
         for (name, len) in [("spirv.zpack", 16), ("spirv.zidx", 16), ("spirv.zidx", 47), ("spirv.zpack", 40)] {
             store(&dir, 7);
             let current = store_bounds(&root, get).unwrap();
@@ -326,9 +326,9 @@ mod tests {
     #[test]
     fn inline_programs_need_no_external_store() {
         let cache = crate::scratch("shader-cache-inline");
-        file(&cache, "longshot_programs.bin", b"HSP1", 0, 1);
+        file(&cache, "mastersword_programs.bin", b"HSP1", 0, 1);
         assert!(store_matches(&cache, |_| None));
-        file(&cache, "longshot_programs.bin", b"bad!", 0, 1);
+        file(&cache, "mastersword_programs.bin", b"bad!", 0, 1);
         assert!(!store_matches(&cache, |_| None));
     }
 }

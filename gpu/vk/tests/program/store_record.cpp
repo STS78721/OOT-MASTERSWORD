@@ -54,7 +54,7 @@ static int run_case(const char* name) {
               store_on ? store->id() : 0u, store_on ? store->folder().c_str() : "", disk_records.size());
   std::printf("log-begin\n%slog-end\n", test_log.c_str());
   // (whether another Longshot could take the cache's lock now: a start that goes without the cache gives it back)
-  const int fd = open((test_cache_dir + "longshot_programs.bin.lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0644);
+  const int fd = open((test_cache_dir + "mastersword_programs.bin.lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0644);
   std::printf("lock_free %d\n", fd >= 0 && flock(fd, LOCK_EX | LOCK_NB) == 0);
   return 0;
 }
@@ -119,7 +119,7 @@ struct Case {
     fs::create_directories(cache);
     env["HOME"] = (home / "user").string();
   }
-  fs::path bin() const { return cache / "longshot_programs.bin"; }
+  fs::path bin() const { return cache / "mastersword_programs.bin"; }
   fs::path ref() const { return cache / "longshot_shader_store_ref.txt"; }
   SelfRun run(const char* what, std::map<std::string, std::string> more = {}) {
     std::map<std::string, std::string> e = env;

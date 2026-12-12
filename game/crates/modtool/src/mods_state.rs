@@ -14,7 +14,7 @@
 //! - this Longshot's built-in mods: the Rust ones ([`crate::native`]) and the build's table of the script ones.
 //!
 //! What the game knows only when it runs is not decided here: the API features its build has (`requires` is not
-//! checked), its game build (`game.builds` is not), and a release it does not know (`longshot_version.txt` missing:
+//! checked), its game build (`game.builds` is not), and a release it does not know (`mastersword_version.txt` missing:
 //! a mod's need of a release is not checked).
 
 use std::cell::RefCell;
@@ -53,7 +53,7 @@ pub(crate) struct Places {
     /// `settings.toml`).
     pub(crate) options: PathBuf,
     /// The older file the game reads once when [`Places::options`] is not there yet (the profile's
-    /// `settings/settings.ini`, else the game folder's `longshot_options.ini`).
+    /// `settings/settings.ini`, else the game folder's `mastersword_options.ini`).
     pub(crate) options_old: PathBuf,
 }
 
@@ -72,7 +72,7 @@ impl Places {
         let parent = profile.as_deref().map(|p| crate::packs::parent(p).unwrap_or(p));
         let (options, options_old) = match parent {
             Some(p) => (profile_mods::Layout::new(p).settings(), profile_mods::Layout::new(p).settings_old()),
-            None => (game_dir.join("settings.toml"), game_dir.join("longshot_options.ini")),
+            None => (game_dir.join("settings.toml"), game_dir.join("mastersword_options.ini")),
         };
         let game_named = parent.is_none_or(names_game);
         Places {
@@ -443,7 +443,7 @@ const LINES: &str = "lines";
 /// `settings_file`), read and written by line: a key's text, from whichever table holds it. A line set goes in the table
 /// that held it, else its mod's (`owned_by`), else `[lines]`; the game, at its next start, reads each by its setting and
 /// writes the file again in its own form (a value at its default left out). With no `settings.toml` yet, the older
-/// file the game would read once (`old`: `settings.ini`, `longshot_options.ini`) gives the lines, under `[lines]`.
+/// file the game would read once (`old`: `settings.ini`, `mastersword_options.ini`) gives the lines, under `[lines]`.
 #[derive(Debug)]
 pub(crate) struct TomlFile {
     path: PathBuf,

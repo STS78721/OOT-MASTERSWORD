@@ -7,7 +7,7 @@
       that stay); no run of this program comes before the game's own;
    2. opens the plan's roots (the player's folders) itself, grants the ACLs the plan keeps (bin\, the shader store, the
       drivers' caches, DLSS's, the env and controller files), records them and takes back an older start's that it serves
-      now, makes the "Longshot.Game" AppContainer profile (no capability: no network, spec 12.5), opens the .nup, and
+      now, makes the "MasterSword.Game" AppContainer profile (no capability: no network, spec 12.5), opens the .nup, and
       starts the game in it: STARTUPINFOEX with the container's SID and a handle list of exactly the pipes it needs, in the
       builder's job, its standard handles the builder's own pipes. It serves the game's files (game_builder_file,
       build_core::files_windows) and controllers (game_builder_pad*, build_core::pads: SDL3 in the builder) on two of them;
@@ -165,7 +165,7 @@ static void inside(void) {
     bnet_use_builder(game_builder_net_running, game_builder_net_channel);   /* (the builder's engine; no builder: no link) */
 #endif
     if (!builder && !getenv("LONGSHOT_BUILDER_PIPES"))
-        say("sandbox: in an AppContainer that is not Longshot's (no builder's pipes): no links or mods' network and local IPC");
+        say("sandbox: in an AppContainer that is not MasterSword's (no launcher pipes): no links or mods' network and local IPC");
     else if (!builder)
         say("sandbox: the builder could not be reached: no links or mods' network and local IPC");
     else
@@ -191,9 +191,13 @@ int hos_sandbox_start(int argc, char **argv) {
         return 0;
     default: break;
     }
-    /* (SBXW_REFUSE: to be confined, and not in the container: the builder starts the game in it, never the game itself) */
-    fprintf(stderr, "sandbox: the game was not started in its AppContainer by the builder, and it never starts unconfined: "
-                    "it does not start (start it with the builder; HOS_SANDBOX=0 runs it unconfined, for debugging)\n");
+    /* Direct standalone launch of MasterSword.exe (no HOS_SANDBOX=1/strict requested): run unconfined cleanly. */
+    if (!value || !*value) {
+        say("sandbox: standalone direct launch (unconfined; launch via MasterSword Launcher for AppContainer isolation)");
+        return 0;
+    }
+    /* (SBXW_REFUSE: explicitly asked for confinement outside an AppContainer) */
+    fprintf(stderr, "sandbox: HOS_SANDBOX=%s requires AppContainer confinement via MasterSword Launcher\n", value);
     return -1;
 }
 #else

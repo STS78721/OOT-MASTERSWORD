@@ -1,0 +1,37 @@
+# OOT MasterSword (Kokiri): Kokiri forest greens, Master Sword hilt blue, Triforce gold, warm parchment ink.
+name = "OOT MasterSword (Kokiri)"
+
+[colors]
+ink = "#ece4c8"
+inkBright = "#fffae8"
+muted = "#8aa086"
+accent = "#eec644"
+accentInk = "#18160a"
+danger = "#e06469"
+warn = "#f0b44c"
+good = "#52d18c"
+surface = "#0f1b15f5"
+surfaceRaised = "#182c22f2"
+surfaceSunken = "#0a130ff8"
+border = "#3a5c42"
+focus = "#f8dc78"
+shade = "#040a07b9"
+selected = "#eec644"
+hover = "#40a4f028"
+backdrop = "#0a120e"
+backdropGlow = "#1e4c36"
+wordmark = "#f6eed0"
+card = "#0f1b15eb"
+cardCompact = "#0f1b15c2"
+sand = "#40a4f0"
+tab = "#226098"
+tabHover = "#1a3c2e"
+shadow = "#00000080"
+sandInk = "#0a141c"
+
+[corners]
+small = 7
+radius = 12
+tab = 12
+card = 20
+pill = 999

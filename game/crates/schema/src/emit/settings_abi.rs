@@ -30,7 +30,7 @@ pub const AREAS: [&str; 7] = ["audio", "controls", "developer", "fog", "gameplay
 /// One setting read natively.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Field {
-    /// Its key in `longshot_options.ini`.
+    /// Its key in `mastersword_options.ini`.
     pub key: String,
     /// Its field's name.
     pub name: String,
@@ -149,7 +149,7 @@ pub fn header(fields: &[Field]) -> String {
     o.push_str(
         "/* The game's settings a native side reads, as the game holds them now: the renderer gets one at its start and at\n   \
          each change (MkwVkRenderer.settings_apply), the host reads the latest (game.h game_settings). Each field is the\n   \
-         value as longshot_options.ini holds it (a choice's first plus its index). */\n\
+         value as mastersword_options.ini holds it (a choice's first plus its index). */\n\
          typedef struct LsSettings {\n    \
          uint32_t size;          /* sizeof(LsSettings) */\n    \
          uint32_t reserved;\n    \

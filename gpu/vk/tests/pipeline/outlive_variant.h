@@ -5,7 +5,7 @@
 #include "cut/outlive_open.inc"
 
 inline int run_role(const std::string& role) {
-    const std::string pcache = cache_path("longshot_vk_pipelines.bin");
+    const std::string pcache = cache_path("mastersword_vk_pipelines.bin");
     if (role == "write" || role == "write-legacy") {   // (write-legacy: the notes' head as before their own stamp)
         pcache_drop_stale();
         write_bytes(pcache, 3000);

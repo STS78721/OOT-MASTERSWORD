@@ -15,7 +15,7 @@ title. The game is driven through the control bridge (host/control.c, docs/dev/r
     python -I scripts/pipeline_tour.py value <run dir> ... [--sub] [--floor 10]
 
 run: one game. The game folder is used as it is, so give it a copy (cp -a --reflink=always): its cache/longshot_pipelines.bin (the
-pipeline notes), cache/longshot_pipeline_states.bin (and _v1) and longshot_pipeline_states_shipped.bin are moved aside for the run
+pipeline notes), cache/longshot_pipeline_states.bin (and _v1) and mastersword_pipeline_states_shipped.bin are moved aside for the run
 (a precompiled pipeline is not noted again, and only what this run meets counts) and put back after it. The run starts with no save
 at all (an empty data folder of its own, <out>/<name>/data): the title, New Game, the opening, then control of Link. Then every item, and each destination: the
 teleport, its loading, the camera all around, then on once no new pipeline came for --settle-quiet frames (60: a second of game
@@ -89,10 +89,10 @@ from tours.vkprofile import PGO_ENV, Profile, merge_profile, profile_end, refuse
 # game, which the game's start moves into cache/. longshot_computes.bin: the compute programs earlier play dispatched, which the
 # game writes into the list when it opens it (vk_draw.cpp state_open_locked): aside too, or every run's list starts with them)
 STATE_FILES = ("cache/longshot_pipelines.bin", "cache/longshot_pipeline_states.bin", "cache/longshot_pipeline_states_v1.bin",
-               "cache/longshot_computes.bin", "longshot_pipeline_states_shipped.bin", "longshot_pipelines.bin",
+               "cache/longshot_computes.bin", "mastersword_pipeline_states_shipped.bin", "longshot_pipelines.bin",
                "longshot_pipeline_states.bin", "longshot_pipeline_states_v1.bin", "longshot_computes.bin")
 LIST = "cache/longshot_pipeline_states.bin"
-OPTIONS = "longshot_options.ini"
+OPTIONS = "mastersword_options.ini"
 
 # no window, no sound, no controller, no pacing, the cap Uncapped with a 60th of a second of game time a frame, the smallest
 # output, the bridge's input alone, text at once, no frame generation
@@ -114,7 +114,7 @@ BASE_ENV = {
     "RX_VK_SHOT_H": "180",
 }
 
-# the options for the run (its own copy of longshot_options.ini, restored after it): the cheapest of each that does not take passes
+# the options for the run (its own copy of mastersword_options.ini, restored after it): the cheapest of each that does not take passes
 # or formats away. The output 640x360 (LONGSHOT_SET's), the upscaler the game's own (dlss=0), render scale 50% (resolution=4),
 # no frame generation, sharpening or HDR, the cap Uncapped (frame_rate_cap=6), Game speed Per frame, no V-Sync, text at once. Set
 # in the file before the game starts: several rows take effect only at a start
@@ -740,7 +740,7 @@ def parser():
     r.add_argument("--stops", type=int, help="only the first N stops")
     r.add_argument("--first", metavar="STOP", help="start the route at this stop (its name, or \"<name> (<age>)\"): after a failure")
     r.add_argument("--env", action="append", default=[], help="NAME=VALUE over the run's switches (NAME=- drops one)")
-    r.add_argument("--ini", action="append", default=[], help="key=value in longshot_options.ini for the run")
+    r.add_argument("--ini", action="append", default=[], help="key=value in mastersword_options.ini for the run")
     r.add_argument("--window", metavar="WxH", help="a window instead of the headless run")
     r.add_argument("--skip-opening", action="store_true", help="the game skips the new-game opening (LONGSHOT_SET system/skip-title:skip_opening=1)")
     r.add_argument("--dry-run", action="store_true", help="the route's steps, without the game")

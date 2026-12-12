@@ -161,7 +161,7 @@ pub struct SettingSpec {
     pub restart: bool,
     /// Its default, in its canonical JSON form ([`json_of`] of it).
     pub default: J,
-    /// Where its value is kept: `"store"` (`"options"`: `longshot_options.ini` under its id; `"run"`: for the run
+    /// Where its value is kept: `"store"` (`"options"`: `mastersword_options.ini` under its id; `"run"`: for the run
     /// alone), else its scope's storage ([`Store::Global`], [`Store::Profile`], [`Store::Save`]).
     pub store: Store,
     /// Its row's place in the Insert menu (`"place"`: tab, section, after or before a key, order); `None` for the mod's

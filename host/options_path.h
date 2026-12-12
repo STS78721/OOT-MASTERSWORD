@@ -12,7 +12,7 @@ void hos_options_choose(void);
 const char *hos_options_file(void);
 /* The file's path into the log ("options: the settings file is <path>"). Once the log is open */
 void hos_options_log(void);
-/* A line of the game's settings, as longshot_options.ini held it (key=text: the game's lines, game/game.h; the game reads
+/* A line of the game's settings, as mastersword_options.ini held it (key=text: the game's lines, game/game.h; the game reads
    settings.toml for them at the first ask), the run's value over the file's: its text into out, whether there is one. Any
    thread, from the start on (after hos_options_choose) */
 /* (the run's value: the game's --set and LONGSHOT_SET over the file's, game/crates/longshot-game/src/options.rs) */

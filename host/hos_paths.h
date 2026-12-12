@@ -96,7 +96,7 @@ static inline int hos_organized_build(void) {
 }
 
 /* (longshot) The window's title: the game's own name followed by " (Longshot)", the first line of
-   longshot_title.txt in the game folder (UTF-8), which the builder writes from the game's .nup (builder/crates/game-files/src/title.rs); fallback
+   mastersword_title.txt in the game folder (UTF-8), which the builder writes from the game's .nup (builder/crates/game-files/src/title.rs); fallback
    when the folder has none (a build from an unpacked dump, a development build). Read once */
 #include <stdio.h>
 static inline const char *hos_game_title(const char *fallback) {
@@ -110,7 +110,7 @@ static inline const char *hos_game_title(const char *fallback) {
         DWORD n = hos_game_path_w(path, HOS_PATH_CAP);
         if (n && n < HOS_PATH_CAP) {
             while (n && path[n - 1] != L'\\' && path[n - 1] != L'/') n--;
-            wcscpy(path + n, hos_organized_build() ? L"data/longshot_title.txt" : L"longshot_title.txt");
+            wcscpy(path + n, hos_organized_build() ? L"data/mastersword_title.txt" : L"mastersword_title.txt");
             f = _wfopen(path, L"rb");
         }
 #else
@@ -118,7 +118,7 @@ static inline const char *hos_game_title(const char *fallback) {
         DWORD n = hos_game_path_a(path, HOS_PATH_CAP);
         if (n && n < HOS_PATH_CAP) {
             while (n && path[n - 1] != '/') n--;
-            strcpy(path + n, hos_organized_build() ? "data/longshot_title.txt" : "longshot_title.txt");
+            strcpy(path + n, hos_organized_build() ? "data/mastersword_title.txt" : "mastersword_title.txt");
             f = fopen(path, "rb");
         }
 #endif

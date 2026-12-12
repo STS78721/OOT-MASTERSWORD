@@ -1,11 +1,11 @@
 // (longshot) The shader store: every program's SPIR-V kept once, by its content, for every game folder of the player.
 //
-// A game folder's longshot_programs.bin held each stage's SPIR-V itself: 7.5 GB a build, half of it the same SPIR-V again
+// A game folder's mastersword_programs.bin held each stage's SPIR-V itself: 7.5 GB a build, half of it the same SPIR-V again
 // (programs sharing a vertex or a fragment stage), and the same again in every other build. Two builds a player kept, stable
 // v3.0.0 and nightly-486, with different translator stamps: 47,592 of their 47,798 programs translated to byte-identical
 // SPIR-V, 14.7 GB stored for 3.5 GB distinct (Longshot #1649, #1759). So the SPIR-V goes here, once, and a record says where.
 //
-// Where: %LOCALAPPDATA%\Longshot\shaders\ (Windows), $XDG_CACHE_HOME/longshot/shaders/ else ~/.cache/longshot/shaders/
+// Where: %LOCALAPPDATA%\MasterSword\shaders\ (Windows), $XDG_CACHE_HOME/mastersword/shaders/ else ~/.cache/mastersword/shaders/
 // (Linux); LONGSHOT_SHADER_STORE names another folder, or 0 for none (each record keeps its SPIR-V, as before the store).
 //
 //   spirv.zpack  a 16-byte head ('LSPK', version, store id, compaction revision), then blobs: [hash a u64][hash b u64][sizes u64][bytes]
@@ -119,11 +119,11 @@ inline Hash hash_words(const uint32_t* w, size_t n) {
 inline std::string default_dir() {
     if (const char* s = std::getenv("LONGSHOT_SHADER_STORE"); s && *s) return std::strcmp(s, "0") == 0 ? std::string() : std::string(s);
 #ifdef _WIN32
-    if (const char* l = std::getenv("LOCALAPPDATA"); l && *l) return std::string(l) + "\\Longshot\\shaders";
+    if (const char* l = std::getenv("LOCALAPPDATA"); l && *l) return std::string(l) + "\\MasterSword\\shaders";
     return {};
 #else
-    if (const char* x = std::getenv("XDG_CACHE_HOME"); x && *x == '/') return std::string(x) + "/longshot/shaders";
-    if (const char* h = std::getenv("HOME"); h && *h) return std::string(h) + "/.cache/longshot/shaders";
+    if (const char* x = std::getenv("XDG_CACHE_HOME"); x && *x == '/') return std::string(x) + "/mastersword/shaders";
+    if (const char* h = std::getenv("HOME"); h && *h) return std::string(h) + "/.cache/mastersword/shaders";
     return {};
 #endif
 }

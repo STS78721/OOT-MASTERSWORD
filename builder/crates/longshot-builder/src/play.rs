@@ -43,9 +43,9 @@ pub const NOT_BUILT: i32 = 120;
 /// Exit status: the build or the update failed, or the game could not start.
 pub const FAILED: i32 = 121;
 /// The update's log, in the game folder's `logs/` beside the game's own.
-pub const LOG: &str = "logs/longshot_update.log";
+pub const LOG: &str = "logs/mastersword_update.log";
 /// The messages' title.
-const TITLE: &str = "Longshot";
+const TITLE: &str = "MasterSword";
 
 /// The builder's commands: under a play name, a first word that is none of these starts the game with it. Every
 /// command main.rs takes is here (main.rs's `every_command_it_takes_is_one_play_leaves_alone` checks it).

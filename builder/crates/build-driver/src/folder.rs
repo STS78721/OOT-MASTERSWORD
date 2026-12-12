@@ -581,7 +581,7 @@ pub fn noted(out: &Path) -> (Vec<Noted>, Vec<String>) {
 }
 
 /// The files the finish writes itself after the swap, noted by [`note_written`].
-pub const WRITTEN: [&str; 2] = ["exefs_patches.txt", "longshot_version.txt"];
+pub const WRITTEN: [&str; 2] = ["exefs_patches.txt", "mastersword_version.txt"];
 
 /// Files the finish wrote itself after the swap ([`WRITTEN`]), noted as the builder's with their hash, so `verify`
 /// checks them too; one that is not there taken out of the note. Best effort, as the note is: why it could not be
@@ -956,7 +956,7 @@ pub fn keep_chosen_language(old: Option<&str>, profile: &Path) -> Result<bool> {
 /// folder `out`: the settings folder's `settings.toml` (a profile's `settings/`, the game folder's `settings/` or organized
 /// `config/`: build_core::settings_folder) when it holds settings; else the older file the game reads into it once when it
 /// has none (settings_file::OLD_FILES): one there already (`settings.ini` first, as the game looks), else a profile's
-/// `settings.ini` or the game folder's `longshot_options.ini`, the file the game's one-time carry of a game folder's
+/// `settings.ini` or the game folder's `mastersword_options.ini`, the file the game's one-time carry of a game folder's
 /// settings from before fills (build_core::settings_folder::carry, which takes a file of that line alone for none).
 pub fn settings_path(profile: Option<&Path>, out: &Path) -> PathBuf {
     let dir = match profile {
@@ -968,7 +968,7 @@ pub fn settings_path(profile: Option<&Path>, out: &Path) -> PathBuf {
     if !blank {
         return toml;
     }
-    let old = ["settings.ini", "longshot_options.ini"].map(|n| dir.join(n));
+    let old = ["settings.ini", "mastersword_options.ini"].map(|n| dir.join(n));
     old.iter()
         .find(|p| p.is_file())
         .cloned()
@@ -1073,12 +1073,12 @@ pub fn language_text(code: &str) -> String {
     s
 }
 
-/// The game folder's `longshot_options.ini`, which the game's menu also writes.
+/// The game folder's `mastersword_options.ini`, which the game's menu also writes.
 pub fn options_path(out: &Path) -> PathBuf {
     if build_core::game_layout::organized(out) {
         out.join("config/build.ini")
     } else {
-        out.join("longshot_options.ini")
+        out.join("mastersword_options.ini")
     }
 }
 
@@ -1093,7 +1093,7 @@ pub fn folder_compile_shaders(out: &Path) -> Option<CompileShaders> {
     })
 }
 
-/// `compile_shaders=<n>` into the folder's `longshot_options.ini`, its other lines as they are. A file with only this
+/// `compile_shaders=<n>` into the folder's `mastersword_options.ini`, its other lines as they are. A file with only this
 /// line still makes the game's first start a first start (gpu/vk/settings/ settings_init).
 pub fn write_compile_shaders(out: &Path, level: CompileShaders) -> Result<()> {
     let path = options_path(out);
@@ -1105,7 +1105,7 @@ pub fn write_compile_shaders(out: &Path, level: CompileShaders) -> Result<()> {
     fsx::write_if_changed(&path, format!("{}\n", lines.join("\n")).as_bytes()).map(|_| ())
 }
 
-/// `longshot_version.txt`: which release these tools are (`version=`) and their sources' fingerprint (`source=`, the
+/// `mastersword_version.txt`: which release these tools are (`version=`) and their sources' fingerprint (`source=`, the
 /// game's first log line's: the crash report calls a build a release only when the two match a release's), and where
 /// the game sends what the player agreed to send (the tree's addresses).
 pub fn version_text(
@@ -1138,7 +1138,7 @@ pub fn features(tree_list: &str) -> Vec<String> {
 }
 
 /// The mods API's version of the tree (`game/modapi/schema/api.toml`'s `[api]` `version`), as
-/// `longshot_version.txt`'s line: `mods_api=<major.minor>\n`, or nothing when the schema is not there. The mod tools
+/// `mastersword_version.txt`'s line: `mods_api=<major.minor>\n`, or nothing when the schema is not there. The mod tools
 /// read it to warn of a mod whose `"api"` the game would keep off.
 pub fn mods_api_line(api_toml: &str) -> String {
     let mut in_api = false;
@@ -1171,10 +1171,10 @@ pub fn read_addresses(path: &Path) -> BTreeMap<String, String> {
 
 // ---- the build record
 
-/// The record a build leaves in the game folder (`longshot_build.json`): what `longshot-builder update` builds it again
+/// The record a build leaves in the game folder (`mastersword_build.json`): what `longshot-builder update` builds it again
 /// from, and the mods its code was built with (`"mods"`), which the builder compares the mods with before it starts the
 /// game.
-pub const RECORD_FILE: &str = "longshot_build.json";
+pub const RECORD_FILE: &str = "mastersword_build.json";
 /// The record's names in a game folder an earlier development builder made (`longshot_builder.json`, then for a while
 /// `longshot.json`, a name the game folder's record no longer has): read in this order
 /// when [`RECORD_FILE`] is missing, and removed when the record is next written (only one that is a record).
@@ -1205,7 +1205,7 @@ pub struct Record {
     pub stamp: Option<Stamp>,
     /// What the game built here can do that a launcher may ask of it, from the sources it was built from
     /// (`game/features.txt`, [`features`]): `longshot-builder info`'s game capabilities. Empty in a record of an
-    /// earlier builder (whose `longshot_version.txt` had a `features=` line, which `info` reads then).
+    /// earlier builder (whose `mastersword_version.txt` had a `features=` line, which `info` reads then).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub features: Vec<String>,
     /// NVIDIA Streamline's runtime, for a build asked for it (crate::runtimes::takes_streamline): `placed` beside the
@@ -1550,7 +1550,7 @@ mod tests {
 
     #[test]
     fn a_record_of_an_old_name_is_read_and_written_again_under_the_new_one() {
-        assert_eq!(RECORD_FILE, "longshot_build.json");
+        assert_eq!(RECORD_FILE, "mastersword_build.json");
         let d = scratch("record-old-name");
         let out = d.join("out");
         let rec = Record::new("v1", &GameSource::Nup("/g/x.nup".into()), &[]);
@@ -1625,7 +1625,7 @@ mod tests {
             "bin/longshot.exe",
             "bin/SDL2.dll",
             "longshot_damaged_files.txt",
-            ".longshot_romfs.idx",
+            ".mastersword_romfs.idx",
             ".longshot_romfs.json",
         ] {
             std::fs::write(out.join(f), b"old").unwrap();
@@ -1636,7 +1636,7 @@ mod tests {
             gone,
             [
                 ".longshot_exefs",
-                ".longshot_romfs.idx",
+                ".mastersword_romfs.idx",
                 "bin/",
                 "bin/SDL2.dll",
                 "bin/longshot.exe",

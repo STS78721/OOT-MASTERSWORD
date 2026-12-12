@@ -413,10 +413,10 @@ fn the_synthetic_game_builds_runs_and_builds_again_one_unit() {
     // the record and the version at the top)
     let game = d.join("game");
     let data = build_core::game_layout::data(&game);
-    for f in ["longshot-game", "longshot_build.json", "longshot_version.txt"] {
+    for f in ["longshot-game", "mastersword_build.json", "mastersword_version.txt"] {
         assert!(game.join(f).is_file(), "the game folder has no {f}");
     }
-    for f in ["image.bin", "longshot_romfs.idx"] {
+    for f in ["image.bin", "mastersword_romfs.idx"] {
         assert!(data.join(f).is_file(), "the game folder has no {f} in {}", data.display());
     }
     let (said, result) = play(&built.exe);

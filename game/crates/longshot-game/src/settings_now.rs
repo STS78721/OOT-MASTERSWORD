@@ -1,4 +1,4 @@
-//! The game as the owner of `longshot_options.ini` and of the settings the native sides read .
+//! The game as the owner of `mastersword_options.ini` and of the settings the native sides read .
 //!
 //! The settings service's options lines are [`DocOptions`]: the whole file as one [`OptionsDoc`], read at `game_init`
 //! (its old versions moved, [`options_store::migrate`]) and written again a moment after a change, by the game alone.
@@ -1966,13 +1966,13 @@ fog_sky_scattering_percent = 150
     #[test]
     fn the_file_is_replaced_whole_and_nothing_is_left_beside_it() {
         let dir = scratch("whole");
-        let file = dir.join("longshot_options.ini");
+        let file = dir.join("mastersword_options.ini");
         std::fs::write(&file, "vsync=0\n").expect("written");
         write_whole(&file, "vsync=1\nfps_counter=2\n").expect("saved");
         assert_eq!(std::fs::read_to_string(&file).expect("read"), "vsync=1\nfps_counter=2\n");
-        assert_eq!(names(&dir), ["longshot_options.ini"], "no .part left");
+        assert_eq!(names(&dir), ["mastersword_options.ini"], "no .part left");
         write_whole(&dir.join("new.ini"), "a=1\n").expect("a file that was not there");
-        assert_eq!(names(&dir), ["longshot_options.ini", "new.ini"]);
+        assert_eq!(names(&dir), ["mastersword_options.ini", "new.ini"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1982,7 +1982,7 @@ fog_sky_scattering_percent = 150
         use std::os::unix::fs::PermissionsExt;
         let dir = scratch("link");
         let target = dir.join("synced.ini");
-        let link = dir.join("longshot_options.ini");
+        let link = dir.join("mastersword_options.ini");
         std::fs::write(&target, "vsync=0\n").expect("written");
         std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o600)).expect("its mode");
         std::os::unix::fs::symlink(&target, &link).expect("a link");
@@ -1991,7 +1991,7 @@ fog_sky_scattering_percent = 150
         assert_eq!(std::fs::read_to_string(&target).expect("read"), "vsync=2\n", "its target saved");
         let mode = std::fs::metadata(&target).expect("there").permissions().mode() & 0o777;
         assert_eq!(mode, 0o600, "the file's mode kept");
-        assert_eq!(names(&dir), ["longshot_options.ini", "synced.ini"], "no .part left");
+        assert_eq!(names(&dir), ["mastersword_options.ini", "synced.ini"], "no .part left");
         std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o400)).expect("read-only");
         assert!(write_whole(&link, "vsync=1\n").is_err(), "a read-only file is refused");
         assert_eq!(std::fs::read_to_string(&target).expect("read"), "vsync=2\n", "and kept as it was");
@@ -2032,7 +2032,7 @@ fog_sky_scattering_percent = 150
     #[test]
     fn no_place_for_the_file_writes_nothing_and_says_so_once() {
         let dir = scratch("nowhere");
-        let file = dir.join("gone").join("longshot_options.ini");
+        let file = dir.join("gone").join("mastersword_options.ini");
         assert!(write_whole(&file, "vsync=1\n").is_err(), "no folder for it");
         assert!(!file.exists() && !dir.join("gone").exists(), "nothing written");
         let d = DocOptions::from_text("vsync=0\n", Some(file.clone()), options_store::area_decls(), None, &[]);

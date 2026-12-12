@@ -186,7 +186,7 @@ fn setting() -> J {
             "id",
             json!({"type": "string", "minLength": 1, "maxLength": ID_MAX, "description":
                 "A lower-case letter, then letters, digits and _ (and - with a store), at most 64; unique in the mod. \
-                 What get and set take, and with store options its line's key in longshot_options.ini"}),
+                 What get and set take, and with store options its line's key in mastersword_options.ini"}),
         ),
         (
             "type",
@@ -250,7 +250,7 @@ fn setting() -> J {
         (
             "store",
             json!({"enum": ["options", "run"], "description":
-                "In place of scope: options, kept in longshot_options.ini under its id (a key no other mod's setting \
+                "In place of scope: options, kept in mastersword_options.ini under its id (a key no other mod's setting \
                  holds, and none of Longshot's own); run, kept for the run alone"}),
         ),
         ("place", place),
@@ -329,7 +329,7 @@ fn setting() -> J {
         (
             "codec",
             json!({"enum": ["int", "size", "device", "monitor", "mic", "gpu", "aspect", "view", "language", "outputText", "preset", "theme"],
-                   "description": "(Longshot's own area mods only) how its line in longshot_options.ini is written, \
+                   "description": "(Longshot's own area mods only) how its line in mastersword_options.ini is written, \
                                    when not as its whole number"}),
         ),
         (

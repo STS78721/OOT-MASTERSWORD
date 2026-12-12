@@ -1,6 +1,6 @@
 //! The pipeline state lists (`gpu/vk/vk_draw.cpp`: `longshot_pipeline_states.bin`, written as the game is played), and
 //! the one a release ships: the repository's sources in `assets/pipeline_states/` merged into the game folder's
-//! `longshot_pipeline_states_shipped.bin`, whose pipelines the first start's shader preparation builds before the
+//! `mastersword_pipeline_states_shipped.bin`, whose pipelines the first start's shader preparation builds before the
 //! title (`assets/pipeline_states/README.md`).
 //!
 //! The sources: `tour.bin.xz` (the pipeline tour's), then `contrib/<name>.bin.xz` (one a contributed list) by name,
@@ -47,7 +47,7 @@ pub const SENT_COMPUTE_MOST: usize = 8192;
 /// The bytes of one list someone sent, packed or unpacked.
 pub const SENT_MOST: usize = 256 << 20;
 /// The shipped list, in the game folder.
-pub const SHIPPED: &str = "longshot_pipeline_states_shipped.bin";
+pub const SHIPPED: &str = "mastersword_pipeline_states_shipped.bin";
 /// `VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST`: what a mesh draw is given.
 const TRIANGLE_LIST: u32 = 3;
 const XZ_MAGIC: &[u8] = b"\xfd7zXZ\x00";

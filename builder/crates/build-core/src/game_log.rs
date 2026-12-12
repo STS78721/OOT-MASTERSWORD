@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 /// The log's name.
-pub const NAME: &str = "longshot_log.txt";
+pub const NAME: &str = "mastersword_log.txt";
 /// The most of a run's log kept: its first [`HEAD`] bytes in `longshot_log.txt` as they come, then its most recent
 /// bytes in two halves of [`HALF`] on disk (`longshot_log.tail.txt`, which when full replaces `longshot_log.tail.old.txt`
 /// and starts again) in a folder of the builder's own (the profile's `builder/logs`, which nothing grants the game: the

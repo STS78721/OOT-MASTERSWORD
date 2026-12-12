@@ -70,7 +70,7 @@ fn payload_path(s: &Shown) -> Option<std::path::PathBuf> {
     Some(s.paths.pending().join(format!("sending-{}.json", s.record_name.as_deref()?)))
 }
 
-/// Report automatically with no window, as the player chose in the launcher (`send=1` in longshot_crash.ini): the
+/// Report automatically with no window, as the player chose in the launcher (`send=1` in mastersword_crash.ini): the
 /// same report, posted the same way, its answer kept and a line in the run's log. Whether it was sent (when not, the
 /// window shows as it would have).
 pub fn send_quietly(s: &Shown, desk: &mut Desk) -> bool {
@@ -97,7 +97,7 @@ pub fn send_quietly(s: &Shown, desk: &mut Desk) -> bool {
         if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(log) {
             let _ = writeln!(
                 f,
-                "[builder crash] sent on its own (longshot_crash.ini): {}",
+                "[builder crash] sent on its own (mastersword_crash.ini): {}",
                 result.replace(['\n', '\r'], " ")
             );
         }

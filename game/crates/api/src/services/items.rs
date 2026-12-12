@@ -28,7 +28,7 @@
 //! other run reads that one, which held every profile's grants (an older Longshot's): its grants of no slot would be
 //! given in whatever is played.
 //!
-//! The queue is one file of its tree, `longshot_mod_items.txt`, written whole at a frame's end when it
+//! The queue is one file of its tree, `mastersword_mod_items.txt`, written whole at a frame's end when it
 //! changed: one line a grant, `<q|g|s> <slot> <count> <mod id> <item> <key>`, the slot `-` for none, `*` for every slot
 //! and the key %-escaped and `-` for none. A line of five fields (an older file's, with no slot) reads as belonging to
 //! none, and a saved one with a key as known in every slot (`*`), so nothing granted before is granted twice in any slot.
@@ -71,7 +71,7 @@ pub const GIVEN_GRACE_FRAMES: i64 = 600;
 /// Frames a grant waits after a full pouch took nothing of it.
 pub const FULL_RETRY_FRAMES: i64 = 300;
 /// The queue's file's name, in its save tree's folder ([`journal_path`]).
-pub const JOURNAL_NAME: &str = "longshot_mod_items.txt";
+pub const JOURNAL_NAME: &str = "mastersword_mod_items.txt";
 /// The file's most bytes read.
 pub const JOURNAL_MAX: usize = GRANTS_MAX * 820;
 /// Frames giving waits after a save was loaded for storage to see which slot it was.
@@ -1383,7 +1383,7 @@ mod tests {
         }
         // (the user folder's file from before: one grant of no slot, one of slot 4)
         let old = b"q - 1 me/mod Item_Bow -\nq 4 1 me/mod Item_Boomerang -\n";
-        assert!(disk.write_atomic(Path::new("/u/longshot_mod_items.txt"), old));
+        assert!(disk.write_atomic(Path::new("/u/mastersword_mod_items.txt"), old));
         // (a run over user folder `user`, its saves in `saves` when not the user folder, `launcher` when it plays a
         // launcher profile)
         let run_in = |user: &str, saves: Option<&str>, profile: Option<&str>, launcher: bool| {
@@ -1425,14 +1425,14 @@ mod tests {
         assert_eq!(pending(&run(Some("/p/one/saves"), None), &mut cx), 1, "profile one's grant is kept for it");
         let none = run(None, None);
         assert_eq!(pending(&none, &mut cx), 2, "a run with no profile reads the user folder's file, as before");
-        assert_eq!(disk.read(Path::new("/u/longshot_mod_items.txt"), 1 << 16).ok().as_deref(), Some(&old[..]));
+        assert_eq!(disk.read(Path::new("/u/mastersword_mod_items.txt"), 1 << 16).ok().as_deref(), Some(&old[..]));
 
         // (a launcher profile whose saves folder is its user folder too, `--user <profile>/saves`: no per-save store
         // apart, and still the profile's queue, in that folder's modstore/, which a confined game writes; never the
         // file beside it, a user folder's from before)
         let three = Path::new("/p/three/saves");
         assert!(disk.make_dirs(&three.join("modstore")));
-        assert!(disk.write_atomic(&three.join("longshot_mod_items.txt"), old));
+        assert!(disk.write_atomic(&three.join("mastersword_mod_items.txt"), old));
         let own = run_in("/p/three/saves", None, None, true);
         assert_eq!(pending(&own, &mut cx), 0, "a profile's run over its own saves folder read the file beside it");
         let p = cx.host.promise();

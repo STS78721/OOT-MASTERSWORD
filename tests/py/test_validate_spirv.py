@@ -81,7 +81,7 @@ class ValidateSpirv(unittest.TestCase):
             rec = struct.pack("<I", vs.FALLBACK | 2) + struct.pack("<Q", 0) + struct.pack("<3I", 64, 1, 1) + bytes(24)
             rec += struct.pack("<Q", 1) + struct.pack("<iI", 7, 0x20) + struct.pack("<QqQQ", len(fine) // 4 | vs.STORE_WORDS, 40, 1, 2)
             rec += struct.pack("<Q", 0) + bytes(40)
-            cache = os.path.join(tmp, "longshot_programs.bin")
+            cache = os.path.join(tmp, "mastersword_programs.bin")
             with open(cache, "wb") as f:
                 f.write(struct.pack("<IIQ", vs.CACHE_MAGIC, 7, 1))
                 f.write(struct.pack("<QQ", 0xA5DA9F84B72D1471, len(rec)) + rec)
@@ -96,7 +96,7 @@ class ValidateSpirv(unittest.TestCase):
                     f.write(struct.pack("<4I", 0x4B50534C, 2, 8, 0))   # (another store's id)
                 assert vs.main([cache, "--store", tmp, "--out", out]) == 1
         with tempfile.TemporaryDirectory() as tmp:
-            cache = os.path.join(tmp, "longshot_programs.bin")
+            cache = os.path.join(tmp, "mastersword_programs.bin")
             with open(cache, "wb") as f:
                 f.write(struct.pack("<IIQ", vs.CACHE_MAGIC, 0, 1))
                 f.write(struct.pack("<QQ", 0xA5DA9F84B72D1471, len(data)) + data)

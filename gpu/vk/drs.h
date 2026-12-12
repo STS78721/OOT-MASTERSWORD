@@ -4,7 +4,7 @@
 //
 // Unlike auto_settings::tune() (one-shot hardware profiler for Auto (this PC)), DRS runs continuously whenever
 // Render resolution is Auto (including with Frame Generation and Custom presets) without ever mutating the saved
-// opts.resolution == 0 in longshot_options.ini. It measures native game FPS (never FG-multiplied display FPS) and
+// opts.resolution == 0 in mastersword_options.ini. It measures native game FPS (never FG-multiplied display FPS) and
 // total GPU time (including upscaler + FG) against the native target budget:
 // - Fast step-down: 3 consecutive ~1 s play windows of GPU overload (>92% budget and native FPS <98.5% target) drop 1
 //   stop. Severe overload (>=125% of budget) is sustained for 2 consecutive windows instead (a single spike still

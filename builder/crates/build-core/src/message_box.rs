@@ -14,8 +14,8 @@ pub fn text(title: &str, text: &str) -> Option<(String, String)> {
     if title.len() > 128 || text.is_empty() || text.len() > 4096 || bad(title, false) || bad(text, true) {
         return None;
     }
-    let title = title.strip_prefix("Longshot").map_or(title, |t| t.trim_start_matches([':', ' ']));
-    let title = if title.is_empty() { "Longshot".to_owned() } else { format!("Longshot: {title}") };
+    let title = title.strip_prefix("MasterSword").map_or(title, |t| t.trim_start_matches([':', ' ']));
+    let title = if title.is_empty() { "MasterSword".to_owned() } else { format!("MasterSword: {title}") };
     Some((title, text.to_owned()))
 }
 
@@ -32,7 +32,7 @@ mod tests {
     #[test]
     fn a_game_s_message_box_is_always_the_game_s() {
         assert_eq!(text("graphics card", "a\nb").unwrap().0, "Longshot: graphics card");
-        assert_eq!(text("Longshot", "t").unwrap().0, "Longshot");
+        assert_eq!(text("MasterSword", "t").unwrap().0, "MasterSword");
         assert_eq!(text("Longshot: out of memory", "t").unwrap().0, "Longshot: out of memory");
         assert!(text("t", "").is_none() && text("t", &"x".repeat(4097)).is_none());
         assert!(text("a\nb", "t").is_none() && text("t", "a\u{1b}[2J").is_none());

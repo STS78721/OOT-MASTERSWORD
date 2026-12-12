@@ -377,7 +377,7 @@ def machine(folder):
                                                               "HOS_HANDHELD"))}
         if rendering:
             info["switches"] += " " + " ".join("%s=%s" % kv for kv in sorted(rendering.items()))
-    ini = read_text(os.path.join(folder, "longshot_options.ini"))   # (a runner may copy the game folder's options into the run)
+    ini = read_text(os.path.join(folder, "mastersword_options.ini"))   # (a runner may copy the game folder's options into the run)
     if ini:
         opts = dict(l.strip().split("=", 1) for l in ini.splitlines() if "=" in l)
         info["menu"] = " ".join("%s=%s" % (k, opts[k]) for k in ("quality_preset", "frame_generation", "vsync", "dlss",

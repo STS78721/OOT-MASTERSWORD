@@ -6,7 +6,7 @@
 //! - On, the game writes a summary (JSON, the relay's version 1) every 5 minutes and at exit into `perf_pending/`. The
 //!   launcher sends them at its next start, in a process of its own (`perf-report <folder> --send`, left running), to
 //!   the relay the builder's own tree names (its `assets/addresses.ini`'s `perf_reports`, a release's alone: a
-//!   developer's checkout names none, and nothing is sent; never the game folder's `longshot_version.txt`, which
+//!   developer's checkout names none, and nothing is sent; never the game folder's `mastersword_version.txt`, which
 //!   anyone who can write the folder can change), oldest first, and deletes each one the relay took or refused; one it
 //!   couldn't reach stays for next time. A file there that is not a summary as the game writes one ([`schema`]) is
 //!   dropped unsent. What is sent is the game's summary as it is, `version` and `release` filled in.
@@ -41,7 +41,7 @@ pub const CHOICE: &str = "longshot_perf.ini";
 pub const PENDING: &str = "perf_pending";
 /// A copy of each summary the relay took, as sent: the newest [`MAX_PENDING`].
 pub const SENT: &str = "perf_sent";
-const VERSION_FILE: &str = "longshot_version.txt";
+const VERSION_FILE: &str = "mastersword_version.txt";
 /// The newest kept when the launcher hasn't been back for long: older ones go unsent.
 pub const MAX_PENDING: usize = 48;
 /// The relay's limit is 64 KiB: a bigger one is refused there anyway (`gpu/vk/perf_report.h`'s, the same).
@@ -85,7 +85,7 @@ pub struct Status {
     pub sent: usize,
     /// Dropped now (the relay refused them, or they did not read).
     pub refused: usize,
-    /// The game folder's version (`longshot_version.txt`, else the log's first line).
+    /// The game folder's version (`mastersword_version.txt`, else the log's first line).
     pub version: String,
     /// Whether it is a release's, built from the release's own sources.
     pub release: bool,
@@ -218,7 +218,7 @@ fn release_version(v: &str) -> bool {
     }
 }
 
-/// `(version, release, relay)` of the game in that folder: `longshot_version.txt`'s version and `perf_reports=` (an
+/// `(version, release, relay)` of the game in that folder: `mastersword_version.txt`'s version and `perf_reports=` (an
 /// https address, else none), and the release flag (a release's version, and the log's source fingerprint the same as
 /// the release's own `source=` line).
 pub fn build_facts(folder: &Path) -> (String, bool, String) {

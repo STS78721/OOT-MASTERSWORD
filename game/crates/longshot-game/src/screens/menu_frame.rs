@@ -33,7 +33,7 @@ const LOGOS: [(u32, &str, &[u8]); 2] = [
 ];
 const MODERN_DARK: i32 = 0;
 const RIBBON: [[u8; 3]; 5] =
-    [[0xa2, 0x46, 0x28], [0xf6, 0xc4, 0x53], [0xe6, 0xc9, 0xa0], [0x7c, 0xc2, 0x43], [0x50, 0x65, 0x2d]];
+    [[0x1e, 0x4b, 0x8a], [0x38, 0xa3, 0xf1], [0xf2, 0xc9, 0x4c], [0x3f, 0xb9, 0x7a], [0x1a, 0x5c, 0x45]];
 
 /// What the frame is drawn from.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -357,7 +357,7 @@ fn build(f: &FrameIn) -> Built {
     } else {
         format!(r#""fontSize":{word_size:.1},"fontWeight":"bold","color":"$ink""#)
     };
-    t.text(left, &word_style, "Longshot");
+    t.text(left, &word_style, "MASTERSWORD");
     // (left of the banner's action, the page's power menu, and right of the tabs' room while a page is hosted: the
     //  action's word makes it wider than its icon alone)
     let (name_w, name_margin) = if f.hosted {
@@ -662,7 +662,7 @@ impl MenuFrame {
             changes.push(Change::Mount(over, Surface::ScreenOverHost));
         }
         if !changes.is_empty() {
-            send(Msg::Batch { mod_serial: SERIAL, id: Arc::from(ID), name: Arc::from("Longshot"), changes });
+            send(Msg::Batch { mod_serial: SERIAL, id: Arc::from(ID), name: Arc::from("MasterSword"), changes });
         }
         let logo = usize::from(f.branded());
         if !self.logo_sent[logo] {
@@ -687,7 +687,7 @@ impl MenuFrame {
                 match self.line.commit(&batch, Grants::default(), &|_| Ok(())) {
                     Ok(mut changes) => {
                         changes.push(Change::Mount(root, Surface::Screen));
-                        let (id, name) = (Arc::from(LINE_ID), Arc::from("Longshot"));
+                        let (id, name) = (Arc::from(LINE_ID), Arc::from("MasterSword"));
                         send(Msg::Batch { mod_serial: LINE_SERIAL, id, name, changes });
                     }
                     Err(e) => host_sys::log::warn(&format!("mods: UI: the menu's line was refused: {e}")),

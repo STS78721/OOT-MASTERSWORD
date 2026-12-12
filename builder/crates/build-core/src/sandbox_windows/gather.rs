@@ -210,9 +210,9 @@ fn nup_of(image: Option<&str>, game: &str, cwd: &Path) -> Option<String> {
         Some(im) => &im[..im.rfind(['\\', '/'])?],
         None => game,
     };
-    let mut index = format!("{dir}\\longshot_romfs.idx");
+    let mut index = format!("{dir}\\mastersword_romfs.idx");
     if !exists(&index) && image.is_none() {
-        index = format!("{dir}\\data\\longshot_romfs.idx"); // (an organized folder's, #2708)
+        index = format!("{dir}\\data\\mastersword_romfs.idx"); // (an organized folder's, #2708)
     }
     exists(&index).then(|| nup_named(Path::new(&index))).flatten().and_then(|n| whole(Some(&n), cwd))
 }
@@ -305,9 +305,9 @@ fn layer_manifest(dll: &str) -> String {
 /// Best effort: without it the game starts without the layer, and says so.
 fn prepare_layer(program_dir: &str, resolve: impl Fn(&str, bool) -> Result<String, &'static str>) -> Option<PathBuf> {
     let program = path_norm(program_dir)?;
-    let dll = format!("{program}\\longshot_vk.dll");
+    let dll = format!("{program}\\mastersword_vk.dll");
     let real_program = path_norm(&resolve(&program, true).ok()?)?;
-    if !is_dir(Some(&real_program)) || !exists(&format!("{real_program}\\longshot_vk.dll")) {
+    if !is_dir(Some(&real_program)) || !exists(&format!("{real_program}\\mastersword_vk.dll")) {
         return None;
     }
     let dir = format!("{real_program}\\{LAYER_DIR}");
@@ -424,7 +424,7 @@ pub(crate) fn plan_for(cmd: &std::process::Command, settings: Option<&Path>) -> 
     let shader_store = match env.get("LONGSHOT_SHADER_STORE") {
         Some("0") => None,
         Some(s) => whole(Some(s), &cwd),
-        None => local.as_ref().map(|l| format!("{l}\\Longshot\\shaders")),
+        None => local.as_ref().map(|l| format!("{l}\\MasterSword\\shaders")),
     };
     let shader_cache = whole(env.get(crate::files_rules::SHADER_CACHE), &cwd);
     // (the diagnostic switches' folders, and the folders of the files they name: the plan guards them as the store)
@@ -436,9 +436,9 @@ pub(crate) fn plan_for(cmd: &std::process::Command, settings: Option<&Path>) -> 
     }
     let nfc_dir = match env.get("LONGSHOT_NFC_DIR") {
         Some(d) => whole(Some(d), &cwd),
-        None => whole(Some(&format!("{}\\Longshot\\nfc", local.as_deref().unwrap_or("."))), &cwd),
+        None => whole(Some(&format!("{}\\MasterSword\\nfc", local.as_deref().unwrap_or("."))), &cwd),
     };
-    let ngx = local.as_ref().map(|l| format!("{l}\\Longshot\\ngx"));
+    let ngx = local.as_ref().map(|l| format!("{l}\\MasterSword\\ngx"));
     let dlss = whole(env.get("RX_VK_DLSS_DIR"), &cwd);
     let portable = crate::portable::data_of(&get, Path::new(cmd.get_program()));
     let record = super::record_path_for(portable.as_deref().and_then(Path::to_str), local.as_deref());

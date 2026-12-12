@@ -44,7 +44,7 @@ SDL_DYNAMIC_API=/x.so\nHOS_ENV_FILE=other.txt\nHOS_SAMPLE_FILE=/home/x/.bashrc\n
 RX_VK_SKIP_CODE=2c56,ab\nRX_VK_DLSS_DIR=/opt/ngx\nHOS_T_HOME=~\nSDL_VULKAN_LIBRARY=x.dll\nSDL_VIDEO_EGL_DRIVER=x.so\n\
 SDL_AUDIODRIVER=pulseaudio\nHOS_T_UP=..\nHOS_SAMPLE_FILE=longshot_vk.dll\nRX_VK_FRAME_LOG=x.txt\nRX_VK_DUMP_DIR=dumps\n\
 HOS_PRESENT_TRACE=t.txt\nRX_VK_DLSS_DIR=\\\\server\\share\nHOS_AUDIO_DUMP=image.bin\nLONGSHOT_PROFILE=p\n\
-LONGSHOT_SHADER_CACHE=c\nRX_VK_HANG_DUMP=longshot_options.ini\nRX_VK_SHOTS=user\nHOS_INPUT_SCRIPT=1:A,2:A\n\
+LONGSHOT_SHADER_CACHE=c\nRX_VK_HANG_DUMP=mastersword_options.ini\nRX_VK_SHOTS=user\nHOS_INPUT_SCRIPT=1:A,2:A\n\
 RX_VK_MENU_SCRIPT=1:INS\nHOS_CONTROL_PEER_SID=S-1-5-21-1-2-3-1001\nHOS_SANDBOX=0\n\
 HOS_T_NOTE=0  # mute\nHOS_T_TAB=off\t# a tab before it\nHOS_T_HASH=a#b\nHOS_T_ONLY= # nothing but a note\n";
 

@@ -589,7 +589,7 @@ static int run(const std::string& name) {
 
 static int run_case(const std::string& name) {
     pcache_dir = std::string(getenv("PLAY_DIR")) + "/";
-    pcache_path = pcache_dir + "longshot_vk_pipelines.bin";
+    pcache_path = pcache_dir + "mastersword_vk_pipelines.bin";
     return run(name);
 }
 

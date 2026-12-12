@@ -43,8 +43,8 @@ TEST_CASE("the save's rules") {
     CHECK_MESSAGE(said(o).find("nothing new") != std::string::npos, "nothing new");
     o.what = Outcome::kOff;
     CHECK_MESSAGE(said(o).find("RX_VK_PCACHE_LOAD=0") != std::string::npos, "off, and why");
-    o.what = Outcome::kWriteFailed, o.detail = "cache/longshot_vk_pipelines.bin";
-    CHECK_MESSAGE(said(o).find("cache/longshot_vk_pipelines.bin could not be written") != std::string::npos, "the file named");
+    o.what = Outcome::kWriteFailed, o.detail = "cache/mastersword_vk_pipelines.bin";
+    CHECK_MESSAGE(said(o).find("cache/mastersword_vk_pipelines.bin could not be written") != std::string::npos, "the file named");
     o.what = Outcome::kError, o.detail = "disk full";
     CHECK_MESSAGE(said(o).find("disk full") != std::string::npos, "the error's words");
     for (Outcome::What w : {Outcome::kNoCache, Outcome::kFetchFailed})

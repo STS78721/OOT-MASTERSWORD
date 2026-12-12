@@ -148,10 +148,23 @@ pub fn frame_cap() -> Option<u32> {
 /// The return address [`clock_read`] looks for (the host compares it inline and calls only there).
 pub const CLOCK_READ_LR: u64 = layout::GRAPHICS_MODULE_CLOCK_READ_RETURN;
 
+/// Build-aware clock read return address (1.1.1 `e0f3ccfa` and 1.1.3 `b2881798`).
+#[must_use]
+pub fn clock_read_lr() -> u64 {
+    static LR: OnceLock<u64> = OnceLock::new();
+    *LR.get_or_init(|| {
+        if host_sys::info::build_id().starts_with("b2881798") {
+            layout::GRAPHICS_MODULE_CLOCK_READ_RETURN_113
+        } else {
+            layout::GRAPHICS_MODULE_CLOCK_READ_RETURN
+        }
+    })
+}
+
 /// The host's `GetSystemTick` was called (host/hos_thread.c): when the call returns to the graphics module's frame-end
 /// clock read, `x19` is the module, which the real-time step and the counters read.
 pub fn clock_read(lr: u64, x19: u64) {
-    if lr == CLOCK_READ_LR {
+    if lr == clock_read_lr() || lr == CLOCK_READ_LR {
         GRAPHICS_MODULE.store(x19, Ordering::Relaxed);
     }
 }

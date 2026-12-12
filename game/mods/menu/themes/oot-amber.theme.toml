@@ -1,0 +1,37 @@
+# OOT Options (Amber): native OoT Options warm mahogany leather, terracotta-copper accents, amber-gold highlights.
+name = "OOT Options (Amber)"
+
+[colors]
+ink = "#f8f0e6"
+inkBright = "#fffcf6"
+muted = "#b8a294"
+accent = "#ee9a1c"
+accentInk = "#261509"
+danger = "#ec6e5a"
+warn = "#f8c05c"
+good = "#78c870"
+surface = "#422a27f2"
+surfaceRaised = "#5a3a31f0"
+surfaceSunken = "#2a1a18f8"
+border = "#a67a5e"
+focus = "#fffaf2"
+shade = "#120a09b2"
+selected = "#dc8814"
+hover = "#f0a83828"
+backdrop = "#221512"
+backdropGlow = "#ae662e"
+wordmark = "#fcecd8"
+card = "#38221feb"
+cardCompact = "#38221fc2"
+sand = "#f8c05c"
+tab = "#dc8814"
+tabHover = "#6e4638"
+shadow = "#0000008c"
+sandInk = "#26160c"
+
+[corners]
+small = 5
+radius = 9
+tab = 9
+card = 16
+pill = 999

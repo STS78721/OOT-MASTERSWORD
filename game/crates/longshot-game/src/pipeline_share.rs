@@ -20,12 +20,12 @@ mod platform;
 mod tests;
 
 /// The issue the zip goes to.
-pub const ISSUE_URL: &str = "https://git.magicbean.dev/MagicBeanDev/Longshot/issues/14";
+pub const ISSUE_URL: &str = "https://github.com/STS78721/OOT-MASTERSWORD/issues/14";
 const LIST_NAME: &str = "longshot_pipeline_states.bin";
 const REPORT_NAME: &str = "longshot_pipeline_report.txt";
 /// The issue's template, its lines in its order.
 const FIELDS: [&str; 8] = [
-    "Longshot version",
+    "MasterSword version",
     "OS, GPU and driver",
     "Output resolution",
     "Upscaler + render resolution",

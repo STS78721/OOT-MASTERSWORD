@@ -132,7 +132,7 @@ int hos_game_module_load(char *why, size_t n) {
     const char *path = env && *env ? env : NULL;
     if (!path && !ls_game_module) {
         if (!beside_exe(beside, sizeof beside)) {
-            snprintf(why, n, "This Longshot has no game in it, and LONGSHOT_GAME_MODULE names no game module: start the "
+            snprintf(why, n, "This MasterSword has no game in it, and LONGSHOT_GAME_MODULE names no game module: start the "
                              "game with the builder's play.");
             return 0;
         }
@@ -141,7 +141,7 @@ int hos_game_module_load(char *why, size_t n) {
     if (path) {
         HMODULE lib = open_module(path, why, n);
         if (!lib && path == beside)
-            snprintf(why, n, "This Longshot has no game in it, LONGSHOT_GAME_MODULE names no game module and %s did not "
+            snprintf(why, n, "This MasterSword has no game in it, LONGSHOT_GAME_MODULE names no game module and %s did not "
                              "load: start the game with the builder's play.", beside);
         if (!lib) return 0;
         typedef const A64Module *(*Entry)(uint32_t);
@@ -153,7 +153,7 @@ int hos_game_module_load(char *why, size_t n) {
         m = entry(A64_MODULE_ABI);
         const char *bad = hos_game_module_check(m);
         if (bad) {
-            snprintf(why, n, "The game module %s does not fit this Longshot: %s. Build the game again.", path, bad);
+            snprintf(why, n, "The game module %s does not fit this MasterSword: %s. Build the game again.", path, bad);
             return 0;
         }
         take(m, 2);
@@ -163,7 +163,7 @@ int hos_game_module_load(char *why, size_t n) {
     m = ls_game_module(A64_MODULE_ABI);
     const char *bad = hos_game_module_check(m);
     if (bad) {
-        snprintf(why, n, "The game built into this Longshot does not fit it: %s.", bad);
+        snprintf(why, n, "The game built into this MasterSword does not fit it: %s.", bad);
         return 0;
     }
     take(m, 1);

@@ -1373,7 +1373,7 @@ class RepoSaves(unittest.TestCase):
         cases = [
             ("extra in slot", lambda: (save / "slot_00" / "x.bin").write_bytes(b"x"), "not expected: x.bin"),
             ("second slot", lambda: shutil.copytree(save / "slot_00", save / "slot_01"), "not expected: slot_01"),
-            ("settings", lambda: (save / "longshot_options.ini").write_text("x"), "not expected: longshot_options.ini"),
+            ("settings", lambda: (save / "mastersword_options.ini").write_text("x"), "not expected: mastersword_options.ini"),
             ("account in slot", lambda: (save / "slot_00" / "account.sav").write_bytes(b"x"), "not expected: account.sav"),
             ("option in save", lambda: (save / "option.sav").write_bytes(b"x"), "not expected: option.sav"),
             ("old profile", old_profile, "_profile is not shipped any more"),

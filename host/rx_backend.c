@@ -921,7 +921,7 @@ static const MkwVkRenderer *load_vulkan(const char *dll) {
 
 int rx_start(void *hwnd) {
     /* (longshot: Vulkan, the only renderer; RX_BACKEND, which once picked the WebGPU one, is not read) */
-    const char *dll = "longshot_vk.dll";
+    const char *dll = "mastersword_vk.dll";
     const MkwVkRenderer *r = load_vulkan(dll);
     /* (the crash report's renderer: builder/crates/crash/src/facts.rs reads it. Before start(), which prepares the shaders: a crash in there
        is a crash of this renderer too) */
@@ -942,7 +942,7 @@ int rx_start(void *hwnd) {
 /* (longshot) longshot --prepare-shaders: the Vulkan back end started with no window and no game, which prepares
    every shader in its start (gpu/vk/vk_main.cpp started_up) and is then let go. 0 when there is no usable Vulkan */
 int rx_prepare_shaders(void) {
-    const MkwVkRenderer *r = load_vulkan("longshot_vk.dll");
+    const MkwVkRenderer *r = load_vulkan("mastersword_vk.dll");
     return r && r->start(NULL);
 }
 /* (longshot) the window is being closed: a back end still preparing its shaders stops and keeps what it made first (a few

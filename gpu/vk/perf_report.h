@@ -327,7 +327,7 @@ inline std::string kernel_of(const std::string& os_text) {
     return "";
 }
 
-/// The relay's address in a game folder's longshot_version.txt stamp (longshot-builder writes it from assets/addresses.ini):
+/// The relay's address in a game folder's mastersword_version.txt stamp (longshot-builder writes it from assets/addresses.ini):
 /// only an https:// address on a line of its own, like the crash window's (builder/crates/crash/src/names.rs stamp_address).
 /// False when there is no such key
 inline bool stamp_address(const std::string& stamp, const std::string& key, std::string& out) {
@@ -380,7 +380,7 @@ inline bool is_release_version(const std::string& v) {
 }
 
 /// The release flag the launcher's Python sender used to fill in: a release's version, built from the release's own sources
-/// (the game's first log line names the source fingerprint that longshot_version.txt's source= names)
+/// (the game's first log line names the source fingerprint that mastersword_version.txt's source= names)
 inline bool is_release(const std::string& version, const std::string& source, const std::string& stamp_source) {
     return is_release_version(version) && !source.empty() && source == stamp_source;
 }

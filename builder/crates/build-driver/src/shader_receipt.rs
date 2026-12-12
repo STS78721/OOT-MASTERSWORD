@@ -21,7 +21,7 @@ fn grown_receipt(cache: &Path, key: &str, revision: u32) -> PathBuf {
 /// The two expensive artifacts the game goes on writing in play: the program cache (it appends each program it
 /// translates) and the Vulkan pipeline cache (written whole again from what it read and what play added: a save once it
 /// has grown, and the play files merged in at a start).
-const GROWING: [&str; 2] = ["longshot_programs.bin", "longshot_vk_pipelines.bin"];
+const GROWING: [&str; 2] = ["mastersword_programs.bin", "mastersword_vk_pipelines.bin"];
 
 /// Fingerprint the renderer's small completion record: its translator, seed hash and size, and driver warmup stamp.
 /// prepare_check updates the seed file time and the recording time when an identical seed is copied; those are left out.
@@ -160,8 +160,8 @@ mod tests {
         let cache = crate::scratch("shader-receipt-revision");
         fs::create_dir_all(&cache).unwrap();
         fs::write(cache.join("longshot_prepared.bin"), [0; 48]).unwrap();
-        fs::write(cache.join("longshot_programs.bin"), b"programs").unwrap();
-        fs::write(cache.join("longshot_vk_pipelines.bin"), b"pipelines").unwrap();
+        fs::write(cache.join("mastersword_programs.bin"), b"programs").unwrap();
+        fs::write(cache.join("mastersword_vk_pipelines.bin"), b"pipelines").unwrap();
         let original = StoreBounds { pack: 100, index: 100, revision: 0 };
         let regrown = StoreBounds { pack: 200, index: 200, revision: 1 };
         publish(&cache, "key", &original);

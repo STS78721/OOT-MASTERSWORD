@@ -144,12 +144,12 @@ static int beside(const char *image, const char *name, char *out, size_t cap) {
     const int w = snprintf(out, cap, "%.*s%s", slash ? (int)(slash - image + 1) : 0, image, name);
     return w > 0 && (size_t)w < cap;
 }
-int hos_romfs_index_beside(const char *image, char *out, size_t cap) { return beside(image, "longshot_romfs.idx", out, cap); }
+int hos_romfs_index_beside(const char *image, char *out, size_t cap) { return beside(image, "mastersword_romfs.idx", out, cap); }
 int hos_romfs_dir_beside(const char *image, char *out, size_t cap) { return beside(image, "romfs", out, cap); }
 
 int hos_romfs_dir_noted(const char *image, char *out, size_t cap) {
     char note[2048];
-    if (!cap || !beside(image, "longshot_romfs.dir", note, sizeof note)) return 0;
+    if (!cap || !beside(image, "mastersword_romfs.dir", note, sizeof note)) return 0;
     const RomfsFile f = romfs_os_open(note);
     if (f == ROMFS_NO_FILE) return 0;
     const int64_t size = romfs_os_size(f);

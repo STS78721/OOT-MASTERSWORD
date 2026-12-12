@@ -56,7 +56,7 @@ pub struct Run {
 }
 
 fn address(paths: &Paths) -> Option<String> {
-    store::read_text(&paths.game.join("longshot_version.txt"), 16 << 10)
+    store::read_text(&paths.game.join("mastersword_version.txt"), 16 << 10)
         .and_then(|s| names::stamp_address(&s, "crash_reports"))
 }
 

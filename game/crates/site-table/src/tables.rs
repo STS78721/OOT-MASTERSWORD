@@ -257,10 +257,26 @@ pub fn load(tables: &Tables, build_id: &str, host: Option<&HostList>) -> Result<
     }
     let owned = tables.owned_definitions()?;
     let named = owned.iter().any(|(o, d)| o == CORE && build_entry(d, &id).is_some());
+    // For incremental multi-build ports (e.g. OoT 1.1.3 `b2881798`), only load rows explicitly audited
+    // with a `builds.<id>` entry so unported 1.1.1 callbacks never fire on stale global addresses.
+    let explicit_only = id.starts_with("b2881798");
     let mut out = Loaded::default();
     let mut raws = Vec::new();
     for folder in tables.folders() {
-        let rows: Vec<Table> = owned.iter().filter(|(o, _)| *o == folder.owner).map(|(_, d)| d.clone()).collect();
+        let rows: Vec<Table> = owned
+            .iter()
+            .filter(|(o, d)| *o == folder.owner && (!explicit_only || build_entry(d, &id).is_some()))
+            .map(|(_, d)| d.clone())
+            .collect();
+        if explicit_only && rows.is_empty() {
+            if !folder.is_core() {
+                out.left_out.push(LeftOut {
+                    owner: folder.owner.clone(),
+                    why: format!("no audited entries for build {} yet", &id[..id.len().min(8)]),
+                });
+            }
+            continue;
+        }
         let shown = tables.shown(&folder.file);
         let (mine, unlocated) = merge(&rows, &id, &shown)?;
         if unlocated.is_empty() {

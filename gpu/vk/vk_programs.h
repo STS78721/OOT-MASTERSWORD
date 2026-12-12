@@ -101,7 +101,7 @@ struct ProgramCensus {
     // ... for the first uses that needed something (a load, a translation, a pipeline made)
     std::atomic<int64_t> needy{0}, needy_after_100{0}, needy_in_load{0};
     // everything play makes, first use or not
-    std::atomic<int64_t> play_loads{0}, play_load_ns{0};   // (program records read from longshot_programs.bin in play)
+    std::atomic<int64_t> play_loads{0}, play_load_ns{0};   // (program records read from mastersword_programs.bin in play)
     std::atomic<int64_t> play_pipes_new{0};                // (graphics pipelines play asked for that were not ready)
     std::atomic<int64_t> play_from_driver{0}, play_from_start{0}, play_compiled{0};   // (create_cached, graphics and compute)
     // the load at create (RX_VK_LOAD=create)

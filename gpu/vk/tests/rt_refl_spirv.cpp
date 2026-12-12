@@ -1,7 +1,7 @@
 // rt_refl_spirv.h alone: each module named is patched and written beside it as <name>.refl.spv, for spirv-val.
 //   rt_refl_spirv_test [--set N] [--gi] <module.spv> ...        (--gi: rt_gi_spirv.h's patch first, as vk_progcache.cpp does)
 //   rt_refl_spirv_test --cache <run folder> [--val <spirv-val> <every Nth>]
-// --cache: every fragment module of a program cache (longshot_programs.bin),
+// --cache: every fragment module of a program cache (mastersword_programs.bin),
 #include "std_all.h"
 
 #include "rt_gi_spirv.h"
@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
             std::string val;
             int every = 0;
             if (i + 3 < argc && std::string(argv[i + 1]) == "--val") val = argv[i + 2], every = atoi(argv[i + 3]), i += 3;
-            FILE* f = fopen((run + "/longshot_programs.bin").c_str(), "rb");
+            FILE* f = fopen((run + "/mastersword_programs.bin").c_str(), "rb");
             if (!f) return printf("no program cache in %s\n", run.c_str()), 1;
             std::map<std::string, long long> said;
             std::vector<uint8_t> buf(64 << 20);

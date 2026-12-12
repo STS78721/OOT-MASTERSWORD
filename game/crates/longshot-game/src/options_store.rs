@@ -1,4 +1,4 @@
-//! `longshot_options.ini` read and written by the game as one document of lines, and the values of the area mods'
+//! `mastersword_options.ini` read and written by the game as one document of lines, and the values of the area mods'
 //! settings (`game/mods/<area>`, [`api::settings::AREA_MODS`]) in it, each by its declaration's [`Codec`].
 //!
 //! The file reads the same as the renderer's did, so a player's file keeps its meaning and its keys

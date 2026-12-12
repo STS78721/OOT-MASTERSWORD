@@ -34,7 +34,7 @@ if a[:2] == ["dev", "runtime"] and code == 0:
         open(os.path.join(base, "cache", "longshot_given.bin"), "w").write("grown")
     else:
         os.makedirs(os.path.join(a[2], "cache"), exist_ok=True)
-        open(os.path.join(a[2], "longshot_build.json"), "w").write("{}")
+        open(os.path.join(a[2], "mastersword_build.json"), "w").write("{}")
 sys.exit(code)
 '''
 
@@ -184,22 +184,22 @@ class Packs(unittest.TestCase):
     def test_seed(self):
         game = self.d / "old"
         (game / "cache" / "prompts").mkdir(parents=True)
-        for name in ("longshot_programs.bin", "longshot_vk_pipelines_play_3.bin", "prompts/a.png"):
+        for name in ("mastersword_programs.bin", "longshot_vk_pipelines_play_3.bin", "prompts/a.png"):
             (game / "cache" / name).write_text("old")
         (game / "longshot-game").write_text("program")
-        (game / "longshot_shaders.bin").write_text("list")
+        (game / "mastersword_shaders.bin").write_text("list")
         (self.base / "game" / "cache").mkdir(parents=True)
-        (self.base / "game" / "cache" / "longshot_programs.bin").write_text("mine")
+        (self.base / "game" / "cache" / "mastersword_programs.bin").write_text("mine")
         self.packs("base", self.base, "--game", "g", "--tree", self.tree, "--seed", game)
         got = sorted(os.listdir(self.base / "game" / "cache"))
-        self.assertEqual(got, ["longshot_programs.bin", "longshot_vk_pipelines_play_3.bin"])
-        self.assertEqual((self.base / "game" / "cache" / "longshot_programs.bin").read_text(), "mine")
+        self.assertEqual(got, ["mastersword_programs.bin", "longshot_vk_pipelines_play_3.bin"])
+        self.assertEqual((self.base / "game" / "cache" / "mastersword_programs.bin").read_text(), "mine")
         caches = self.d / "caches"
         (caches / "cache").mkdir(parents=True)
-        (caches / "cache" / "longshot_programs.bin").write_text("a")
-        (caches / "longshot_vk_pipelines.bin").write_text("b")
+        (caches / "cache" / "mastersword_programs.bin").write_text("a")
+        (caches / "mastersword_vk_pipelines.bin").write_text("b")
         self.assertEqual(packs.seed_caches(str(caches), str(self.d / "g2")), 2)
-        self.assertEqual(sorted(os.listdir(self.d / "g2" / "cache")), ["longshot_programs.bin", "longshot_vk_pipelines.bin"])
+        self.assertEqual(sorted(os.listdir(self.d / "g2" / "cache")), ["mastersword_programs.bin", "mastersword_vk_pipelines.bin"])
 
     def test_pack(self):
         self.make_base(LONGSHOT_FSR="1")
@@ -217,7 +217,7 @@ class Packs(unittest.TestCase):
         self.assertEqual((meta["generated"], meta["deleted"], meta["base"], meta["game"]), ([], [], "c" * 40, str(old / "game")))
         self.assertFalse((old / "files").exists() or (old / "longshot-game").exists())
         self.packs("pack", self.base, "pr", "--tree", self.tree)   # (again: its game folder kept, for the builder to refresh)
-        self.assertTrue((old / "game" / "longshot_build.json").is_file())
+        self.assertTrue((old / "game" / "mastersword_build.json").is_file())
         self.refused(["pack", self.base, "../x", "--tree", self.tree], "a pack's name")
 
     def test_pack_own_work(self):
@@ -651,7 +651,7 @@ class Files(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="dev-program-") as d:
             g = Path(d, "old")
             g.mkdir()
-            (g / "longshot_build.json").write_text(json.dumps({"files": {b.OLD_GAME_EXE: {}, "longshot_vk.so": {}}}))
+            (g / "mastersword_build.json").write_text(json.dumps({"files": {b.OLD_GAME_EXE: {}, "longshot_vk.so": {}}}))
             (g / b.GAME_EXE).write_text("")
             (g / b.OLD_GAME_EXE).write_text("")
             self.assertEqual(b.game_exe(str(g)), os.path.join(str(g), b.OLD_GAME_EXE))

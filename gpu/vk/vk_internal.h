@@ -119,7 +119,11 @@ struct Device {
          // (longshot) VK_VALVE_shader_mixed_float_dot_product with shaderMixedFloatDotProductFloat16AccFloat32: the software
          // multiplies' Dot2 form (mma_software.h; v_dot2_f32_f16 on RADV, RDNA 2 and later)
          mixed_dot_f16 = false,
-         maintenance5 = false;  // (VK_KHR_maintenance5 with A1B5G5R5 sampled and rendered to: NVN's RGB5A1 as is)
+         maintenance5 = false,  // (VK_KHR_maintenance5 / Vulkan 1.4 core with A1B5G5R5 sampled and rendered to: NVN's RGB5A1 as is)
+         vk14_active = false,   // (Vulkan 1.4 negotiated at runtime; 1.3 baseline fallback on older drivers)
+         host_image_copy = false,   // (Vulkan 1.4 core VK_EXT_host_image_copy: direct CPU <-> VRAM tiled texture upload over ReBAR/UMA)
+         maintenance5_core = false, // (Vulkan 1.4 core maintenance5: inline SPIR-V shader modules + vkCmdBindIndexBuffer2)
+         maintenance6 = false;      // (Vulkan 1.4 core maintenance6: vkCmdPushDescriptorSet2 + standardized null descriptors)
     bool float_atomic_add = false;   // (longshot) VK_EXT_shader_atomic_float's shaderBufferFloat32AtomicAdd: the translator's float adds
     bool eds3_polygon = false, eds3_clamp = false, eds3_blend = false, eds3_a2c = false;
     bool swapchain_colorspace = false;   // (longshot) VK_EXT_swapchain_colorspace: HDR10 surfaces are listed
@@ -725,7 +729,7 @@ void state_list_run();                        // (an update: the state list's pi
 bool predict_pending();   // vk_draw.cpp
 void predict_run(void (*progress)(size_t done, size_t total));   // (after a prepare_run that prepared: the notes' predictions)
 /// (longshot) Compile shaders: whether a preparation builds the predicted pipelines too (All), or leaves them out (Most, the
-/// default). RX_VK_COMPILE_SHADERS=all or most (the game's --compile-shaders), else compile_shaders= in longshot_options.ini
+/// default). RX_VK_COMPILE_SHADERS=all or most (the game's --compile-shaders), else compile_shaders= in mastersword_options.ini
 /// (1 All, 0 Most)
 bool compile_all();   // vk_draw.cpp
 /// (longshot) The CPUs this process may run on: its affinity mask (sched_getaffinity on Linux, through host/posix), not every CPU

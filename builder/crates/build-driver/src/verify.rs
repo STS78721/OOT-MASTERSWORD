@@ -1,7 +1,7 @@
 //! `longshot-builder verify`: a game folder checked against what the builder put there, and with `--repair` the
 //! damaged files put back.
 //!
-//! The installed note (the record's `files`, `longshot_build.json`: [`folder::FILES_KEY`]; an earlier builder's own
+//! The installed note (the record's `files`, `mastersword_build.json`: [`folder::FILES_KEY`]; an earlier builder's own
 //! `.longshot_installed.json`, [`folder::INSTALLED_NOTE`], until the next write merges it) lists every file the finish
 //! put in the folder with its size and SHA-256, written at the swap; [`verify`] checks each against it: missing, changed (another
 //! size, else another SHA-256), or as put there. Every other file is the game's or the player's ([`USER_DATA`]: the
@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 
 /// What the game and the player write in a game folder, by its name there (a file, or a folder and all in it):
 /// `verify` never checks, repairs nor counts it as extra. The saves (`user/`), the mods (`mods/`, the mods' own
-/// cache), the settings (`settings.toml` and an older `longshot_options.ini`, `longshot_env.txt`, the
+/// cache), the settings (`settings.toml` and an older `mastersword_options.ini`, `longshot_env.txt`, the
 /// mouse's), the caches and logs the game makes (`cache/`, `logs/`, its bug reports), the performance statistics; in
 /// an organized folder, `config/` and `diagnostics/` (all of them under those).
 pub const USER_DATA: [&str; 18] = [
@@ -33,7 +33,7 @@ pub const USER_DATA: [&str; 18] = [
     "perf_pending",
     "perf_sent",
     "longshot_perf.ini",
-    "longshot_options.ini",
+    "mastersword_options.ini",
     "settings.toml",
     "settings.toml.part",
     "settings.toml.unreadable",
@@ -265,8 +265,8 @@ mod tests {
         // (the player's: a save, the settings, the game's caches and logs)
         for (rel, bytes) in [
             ("user/save/slot0.bin", &b"save"[..]),
-            ("longshot_options.ini", b"[video]"),
-            ("cache/longshot_programs.bin", b"programs"),
+            ("mastersword_options.ini", b"[video]"),
+            ("cache/mastersword_programs.bin", b"programs"),
             ("logs/longshot_log.txt", b"log"),
             ("mods/a/mod.toml", b""),
         ] {
@@ -281,7 +281,7 @@ mod tests {
     }
 
     fn user_files(out: &Path) -> Vec<(PathBuf, Vec<u8>, std::time::SystemTime)> {
-        ["user/save/slot0.bin", "longshot_options.ini", "cache/longshot_programs.bin", "logs/longshot_log.txt"]
+        ["user/save/slot0.bin", "mastersword_options.ini", "cache/mastersword_programs.bin", "logs/longshot_log.txt"]
             .iter()
             .map(|r| {
                 let p = out.join(r);
@@ -300,7 +300,7 @@ mod tests {
         assert_eq!(v.checked, 3);
         // (a leftover language.txt, a folder from before: no longer the player's, said as an extra and left as it is)
         assert_eq!(v.extra, ["language.txt"], "{v:?}");
-        assert_eq!(v.excluded, ["cache/", "logs/", "longshot_options.ini", "mods/", "user/"]);
+        assert_eq!(v.excluded, ["cache/", "logs/", "mastersword_options.ini", "mods/", "user/"]);
     }
 
     #[test]

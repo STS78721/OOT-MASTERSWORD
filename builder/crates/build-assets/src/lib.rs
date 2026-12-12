@@ -4,8 +4,8 @@
 //! - [`texts`]: the text that names the console, reworded for a PC in every language (`texts/`);
 //! - [`prompts`]: the button prompts of other controllers: the icon font, the textures, the layouts' places
 //!   (`prompts/`);
-//! - [`census`]: every shader program of the game, for the first start's precompile (`longshot_shaders.bin`);
-//! - [`pipelines`]: the pipeline lists a release ships (`longshot_pipeline_states_shipped.bin`,
+//! - [`census`]: every shader program of the game, for the first start's precompile (`mastersword_shaders.bin`);
+//! - [`pipelines`]: the pipeline lists a release ships (`mastersword_pipeline_states_shipped.bin`,
 //!   `cache/longshot_pipelines.bin`);
 //! - [`icon`]: the window's icon (`longshot.png`) and the name Windows shows for the exe (a `.res`);
 //! - [`share`]: the player's pipeline list zipped for the "Submit your pipelines" issue (`longshot-builder share`).
@@ -82,7 +82,7 @@ impl<'a> Finish<'a> {
         Ok(())
     }
 
-    /// The shader list (`longshot_shaders.bin`), made again only when the files it reads changed.
+    /// The shader list (`mastersword_shaders.bin`), made again only when the files it reads changed.
     pub fn shader_list(&self, r: &Reporter) -> Result<()> {
         let mut key = Key::new();
         key.text("recipe", CENSUS_RECIPE);
@@ -106,7 +106,7 @@ impl<'a> Finish<'a> {
         Ok(())
     }
 
-    /// The merged pipeline state list shipped with the tools (`longshot_pipeline_states_shipped.bin`). The seed list
+    /// The merged pipeline state list shipped with the tools (`mastersword_pipeline_states_shipped.bin`). The seed list
     /// goes in the game's own cache, not with the assets: [`seed_pipelines`].
     pub fn pipelines(&self, r: &Reporter) -> Result<()> {
         let n = pipelines::ship(&self.root.join("assets/pipeline_states"), &self.game, &mut |l| r.log(l))?;

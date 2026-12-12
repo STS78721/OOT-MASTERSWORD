@@ -215,9 +215,9 @@ impl GameFiles for FakeGame {
     }
     fn romfs(&self, _: &GameSource, out: &Path, staging: &Path, _: &Reporter) -> Result<RomfsPlaced> {
         // (staged: nothing of the game folder changes before the swap)
-        assert!(!out.join("longshot_romfs.idx").exists() || out.join("longshot_build.json").is_file());
+        assert!(!out.join("mastersword_romfs.idx").exists() || out.join("mastersword_build.json").is_file());
         std::fs::create_dir_all(staging).unwrap();
-        std::fs::write(staging.join("longshot_romfs.idx"), b"LSRI").unwrap();
+        std::fs::write(staging.join("mastersword_romfs.idx"), b"LSRI").unwrap();
         self.romfs_done.store(true, Ordering::SeqCst);
         Ok(RomfsPlaced { files: 1, bytes: 4, ..RomfsPlaced::default() })
     }
@@ -471,20 +471,20 @@ fn a_build_an_update_and_a_failed_link() {
     assert!(ev.iter().any(|e| e["type"] == "warning" && e["code"] == "shaders_not_prepared"));
     assert!(ev.iter().any(|e| e["type"] == "warning" && e["code"] == "low_disk_space"));
     assert!(game.romfs_done.load(Ordering::SeqCst));
-    for f in ["data/image.bin", "longshot_vk.so", "longshot_build.json", "data/longshot_romfs.idx"] {
+    for f in ["data/image.bin", "longshot_vk.so", "mastersword_build.json", "data/mastersword_romfs.idx"] {
         assert!(out.join(f).is_file(), "{f} in the game folder");
     }
     assert!(built.exe.is_file());
     assert!(out.join("data/licenses/stb_image/LICENSE").is_file());
     assert_eq!(build_driver::folder::folder_language(&out), None, "no language.txt");
     assert!(
-        std::fs::read_to_string(out.join("config/longshot_options.ini"))
+        std::fs::read_to_string(out.join("config/mastersword_options.ini"))
             .unwrap()
             .lines()
             .any(|l| l == "game_language=de"),
         "a build without a profile: the older settings file the game reads into config/settings.toml holds its language"
     );
-    let version = std::fs::read_to_string(out.join("longshot_version.txt")).unwrap();
+    let version = std::fs::read_to_string(out.join("mastersword_version.txt")).unwrap();
     assert!(version.starts_with("version=v9.9-test\nsource=v9.9-test (source "), "{version}");
     let units = std::fs::read_to_string(&built.exe).unwrap();
     assert!(units.contains("lifted_80000010.ll"), "{units}");
@@ -500,7 +500,7 @@ fn a_build_an_update_and_a_failed_link() {
     assert!(ev.last().unwrap()["previous_seconds"].is_number());
     assert_eq!(build_driver::folder::folder_language(&out), None, "no language.txt");
     assert!(
-        std::fs::read_to_string(out.join("config/longshot_options.ini"))
+        std::fs::read_to_string(out.join("config/mastersword_options.ini"))
             .unwrap()
             .lines()
             .any(|l| l == "game_language=de"),
@@ -519,10 +519,10 @@ fn a_build_an_update_and_a_failed_link() {
     std::fs::write(out.join("user/save.bin"), b"the player's").unwrap();
     std::fs::write(out.join("data/image.bin"), b"damaged").unwrap();
     std::fs::write(out.join("data/licenses/stb_image/LICENSE"), b"MIT, changed\n").unwrap();
-    std::fs::remove_file(out.join("longshot_version.txt")).unwrap();
+    std::fs::remove_file(out.join("mastersword_version.txt")).unwrap();
     std::fs::remove_file(out.join(ofl)).unwrap();
     let v = verify::verify(&out, 2).unwrap();
-    assert_eq!(v.missing, [ofl, "longshot_version.txt"]);
+    assert_eq!(v.missing, [ofl, "mastersword_version.txt"]);
     assert_eq!(v.changed, ["data/image.bin", "data/licenses/stb_image/LICENSE"]);
     assert_eq!(verify::repair(&out, &p.work.dir, &v, &r).unwrap(), ["data/image.bin"], "the work folder's image");
     build::build(&u, &p, &st, &r).unwrap();

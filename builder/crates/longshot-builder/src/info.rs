@@ -15,7 +15,7 @@
 //!  "build": {"folder", "present", "up_to_date", "stale": null | "<why>", "builder", "stamp": {...} | null,
 //!            "game", "upscalers", "left_out": [...], "archives": {"dlss": "<the ZIP>", ...},
 //!            "streamline": "placed" | "kept" | "skipped" | "deferred" | null},
-//!  "features": [...],                        (the game's, as capabilities.game: longshot_version.txt's features= today)
+//!  "features": [...],                        (the game's, as capabilities.game: mastersword_version.txt's features= today)
 //!  "game": {"path": "<the profile's copy, resolved>" | null, "exists": bool},
 //!  "upscalers": [...]}                       (the choices used for this build)
 //! ```
@@ -66,12 +66,12 @@ pub struct Me<'a> {
 }
 
 /// The game's capabilities of a game folder: its record's (from the sources it was built from), else its
-/// `longshot_version.txt`'s `features=` line (a folder built before the record kept them).
+/// `mastersword_version.txt`'s `features=` line (a folder built before the record kept them).
 fn game_features(folder: &Path, rec: Option<&Record>) -> Vec<String> {
     if let Some(r) = rec.filter(|r| !r.features.is_empty()) {
         return r.features.clone();
     }
-    std::fs::read_to_string(folder.join("longshot_version.txt"))
+    std::fs::read_to_string(folder.join("mastersword_version.txt"))
         .unwrap_or_default()
         .lines()
         .find_map(|l| l.strip_prefix("features="))
@@ -259,7 +259,7 @@ mod tests {
         // (a folder built before the record kept the features: its version file's line)
         let folder = d.join("builds/default");
         std::fs::create_dir_all(&folder).unwrap();
-        std::fs::write(folder.join("longshot_version.txt"), "version=x\nfeatures=save_dir,profile\n").unwrap();
+        std::fs::write(folder.join("mastersword_version.txt"), "version=x\nfeatures=save_dir,profile\n").unwrap();
         let me = Me {
             exe: &exe,
             release: Some("nightly-12-aaaaaaaa"),

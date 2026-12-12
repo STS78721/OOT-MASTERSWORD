@@ -1381,7 +1381,7 @@ fn link_renderer(
         return Ok(Ok(None));
     }
     let threads = tc.linker(&[if linux { format!("--threads={jobs}") } else { format!("/threads:{jobs}") }]);
-    let vdll = l.out.join(if linux { "longshot_vk.so" } else { "longshot_vk.dll" });
+    let vdll = l.out.join(if linux { "mastersword_vk.so" } else { "mastersword_vk.dll" });
     let vrsp = l.out.join("vk_objs.rsp");
     link::response_file(&vrsp, &vk_objs)?;
     let mut cmd: Vec<String>;
@@ -1467,7 +1467,7 @@ fn link_renderer(
 
 /// (longshot) DLSS 5's forwarder, a library of its own beside the renderer: the renderer calls the community FP16 model
 /// through it (gpu/vk/vk_dlss.cpp `NrDirect`; the model refuses a caller whose module name lacks "nvngx.dll").
-pub const NR_FORWARDER: &str = "longshot_nvngx.dll_nr.dll";
+pub const NR_FORWARDER: &str = "mastersword_nvngx.dll_nr.dll";
 
 /// [`NR_FORWARDER`] linked in the build's folder (or found as the last link left it): its one C file,
 /// gpu/vk/dlss_nr_forwarder.c, compiled and linked in one command, run again only when that command or the file

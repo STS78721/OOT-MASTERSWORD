@@ -96,7 +96,7 @@ def source(tour, a):
     for p in mod_manifest.folders(ROOT / "game" / "mods"):   # (a system mod's settings: their ids)
         keys.update(s["id"] for s in mod_manifest.read(p).get("settings", []) if "id" in s)
     for key in tour.BASE_INI:
-        assert not (key not in keys), "%s: no Insert menu row writes it to longshot_options.ini" % key
+        assert not (key not in keys), "%s: no Insert menu row writes it to mastersword_options.ini" % key
     cap = next(s for s in mod_manifest.read(ROOT / "game" / "mods" / "graphics")["settings"] if s["id"] == "frame_rate_cap")
     assert not (tour.BASE_INI["frame_rate_cap"] != "6" or cap["options"][6 - cap.get("first", 0)] != "Uncapped"), "frame_rate_cap=6 is not Uncapped"
     draw, paths, layout = text("gpu/vk/vk_draw.cpp"), text("gpu/vk/vk_paths.h"), text("game/crates/longshot-game/src/layout.rs")
@@ -108,7 +108,7 @@ def source(tour, a):
     for name in ("longshot_pipelines.bin", "longshot_pipeline_states.bin", "longshot_pipeline_states_v1.bin", "longshot_computes.bin"):
         assert (not ('"%s"' % name not in layout.split("const TO_CACHE: &[&str] = &[", 1)[1].split("];", 1)[0] or "cache/" + name not in tour.STATE_FILES \
                 or name not in tour.STATE_FILES)), "%s: not put aside in cache/ and beside the game, or the game no longer moves it into cache/" % name
-    assert (not ("longshot_pipeline_states_shipped.bin" not in tour.STATE_FILES or len({tour.aside_name(n) for n in tour.STATE_FILES}) != \
+    assert (not ("mastersword_pipeline_states_shipped.bin" not in tour.STATE_FILES or len({tour.aside_name(n) for n in tour.STATE_FILES}) != \
             len(tour.STATE_FILES))), "the shipped list is not put aside, or two files are put aside under one name"
     pgo, build = text("host/pgo_rt.c"), text("builder/crates/build-compile/src/plan.rs")
     assert (not ('"-DPGO_ENV=\\"RX_VK_PGO_FILE\\""' not in build or vkprofile.PGO_ENV != "RX_VK_PGO_FILE" or \
@@ -307,7 +307,7 @@ def list_tools(tour, states, rec):
         assert not (ran.returncode or "lost): 1 pipelines" not in ran.stdout or "gained): 1 pipelines" not in ran.stdout), "compare: %s%s" % (ran.stdout, ran.stderr)
         ran = subprocess.run([sys.executable, "-I", str(TOUR), "compare", out, one], capture_output=True, text=True)
         assert not (ran.returncode or "lost): none" not in ran.stdout), "compare against a list it holds whole: %s%s" % (ran.stdout, ran.stderr)
-        ini = os.path.join(d, "longshot_options.ini")
+        ini = os.path.join(d, "mastersword_options.ini")
         open(ini, "w").write("dlss=1\nhdr=0\n")
         old = tour.set_ini(ini, [("hdr", "1"), ("handheld_profile", "1")])
         assert not (old != "dlss=1\nhdr=0\n" or open(ini).read() != "dlss=1\nhdr=1\nhandheld_profile=1\n"), "set_ini: %r" % open(ini).read()
@@ -545,7 +545,7 @@ def folder_kept(tour):
         os.makedirs(os.path.join(game, "cache"))
         os.makedirs(run_dir)
         for name, body in (("cache/longshot_pipeline_states.bin", "player's list"), ("cache/longshot_computes.bin", "player's"),
-                           ("longshot_pipeline_states_shipped.bin", "shipped")):
+                           ("mastersword_pipeline_states_shipped.bin", "shipped")):
             open(os.path.join(game, name), "w").write(body)
         aside = os.path.join(game, ".pipeline_tour_aside")
         tour.set_aside(game, aside)
@@ -866,7 +866,7 @@ def game_copy(tour):
         with tempfile.TemporaryDirectory() as d:
             game = os.path.join(d, "game")
             for rel, data in (("romfs/Pack/a.pack", b"A" * 4096), ("romfs/b.bin", b"B"), ("longshot-game", b"\x7fELF"),
-                              ("cache/longshot_programs.bin", b"P"), ("longshot_options.ini", b"dlss=2\n"), ("image.bin", b"I")):
+                              ("cache/mastersword_programs.bin", b"P"), ("mastersword_options.ini", b"dlss=2\n"), ("image.bin", b"I")):
                 os.makedirs(os.path.dirname(os.path.join(game, rel)), exist_ok=True)
                 with open(os.path.join(game, rel), "wb") as f:
                     f.write(data)
@@ -881,12 +881,12 @@ def game_copy(tour):
             assert not (not seal or sorted(seal) != [os.path.join("Pack", "a.pack"), "b.bin"]), "the copy's romfs/ stamp is %s" % seal
             for rel in ("romfs/Pack/a.pack", "romfs/b.bin"):
                 assert not (os.stat(os.path.join(game, rel)).st_ino != os.stat(os.path.join(copy, rel)).st_ino), "%s is not hard-linked in the copy" % rel
-            for rel in ("longshot-game", "cache/longshot_programs.bin", "longshot_options.ini", "image.bin"):
+            for rel in ("longshot-game", "cache/mastersword_programs.bin", "mastersword_options.ini", "image.bin"):
                 p = os.path.join(copy, rel)
                 assert not (os.path.islink(p) or os.stat(p).st_ino == os.stat(os.path.join(game, rel)).st_ino), "%s in the copy is not a file of its own" % rel
-            with open(os.path.join(copy, "cache/longshot_programs.bin"), "ab") as f:   # (as the program cache appends)
+            with open(os.path.join(copy, "cache/mastersword_programs.bin"), "ab") as f:   # (as the program cache appends)
                 f.write(b"more")
-            assert not (open(os.path.join(game, "cache/longshot_programs.bin"), "rb").read() != b"P"), "a write to the copy's cache reached the game folder"
+            assert not (open(os.path.join(game, "cache/mastersword_programs.bin"), "rb").read() != b"P"), "a write to the copy's cache reached the game folder"
             assert not (tour.romfs_changed(copy, seal)), "an untouched romfs/ was reported changed"
             with open(os.path.join(copy, "romfs/b.bin"), "r+b") as f:   # (a write the game should never make)
                 f.write(b"X")

@@ -29,7 +29,7 @@ const TO_LOGS: &[&str] = &[
 
 /// The caches moved into `cache/`.
 const TO_CACHE: &[&str] = &[
-    "longshot_programs.bin",
+    "mastersword_programs.bin",
     "longshot_programs.idx",
     "longshot_programs.zst.bin",
     "longshot_programs.zst.idx",
@@ -58,7 +58,7 @@ const OLD_PCACHE: &str = "mkw_vk_pipelines";
 const NEW_PCACHE: &str = "longshot_vk_pipelines";
 
 /// The program cache's old lock files: nothing holds them now.
-const OLD_LOCKS: &[&str] = &["longshot_programs.bin.lock", "longshot_programs.zst.bin.lock"];
+const OLD_LOCKS: &[&str] = &["mastersword_programs.bin.lock", "longshot_programs.zst.bin.lock"];
 
 /// The button prompts an older build made beside the game: made again in `cache/prompts`.
 const MADE_AGAIN: &[&str] =
@@ -178,13 +178,13 @@ mod tests {
         std::fs::create_dir_all(game.join("logs")).unwrap();
         std::fs::write(game.join("longshot_log.txt"), b"old").unwrap();
         std::fs::write(game.join("logs/longshot_log.txt"), b"there").unwrap();
-        std::fs::write(game.join("longshot_programs.bin"), b"p").unwrap();
+        std::fs::write(game.join("mastersword_programs.bin"), b"p").unwrap();
         std::fs::write(game.join("mkw_vk_pipelines_play_2.bin"), b"v").unwrap();
         std::fs::write(game.join("mkw_vk_pipelines.bin.tmp"), b"cut").unwrap();
         let m = arrange(&game);
         assert_eq!(m.moved, 2);
         assert_eq!(m.kept, 1, "the log already in logs/ is not overwritten");
-        assert!(game.join("cache/longshot_programs.bin").is_file());
+        assert!(game.join("cache/mastersword_programs.bin").is_file());
         assert!(game.join("cache/longshot_vk_pipelines_play_2.bin").is_file());
         assert!(!game.join("mkw_vk_pipelines.bin.tmp").exists());
         assert_eq!(std::fs::read(game.join("logs/longshot_log.txt")).unwrap(), b"there");

@@ -1,5 +1,5 @@
 // (longshot) The performance summary (perf_report.h): on only when the launcher's "Send performance statistics" tick wrote
-// send=1 to the game folder's longshot_perf.ini. Then the FPS counter's Breakdown measures every frame whatever level the
+// send=1 to the game folder's mastersword_perf.ini. Then the FPS counter's Breakdown measures every frame whatever level the
 // counter shows (vk_fps.h fps_breakdown_on), and each frame is added here, on the thread that presents, to its map's totals:
 // a bucket, a few sums and the renderer's counters read since the frame before. No allocation, no file and no lookup a
 // frame: the map is asked of the host about once a second, the memory once a summary, and a summary's JSON is made and
@@ -67,9 +67,9 @@ bool latest_pose_valid = false;
 pr::PositionSample collecting;
 bool collecting_pose_valid = false;
 pr::Machine machine;
-std::string send_url;                 // perf_reports= from the game folder's longshot_version.txt (the launcher stamps it)
+std::string send_url;                 // perf_reports= from the game folder's mastersword_version.txt (the launcher stamps it)
 std::string stamp_source, game_source; // (the release flag, the launcher's Python sender used to fill in)
-bool keep_sent = true;                // keep_sent=0 in longshot_perf.ini turns off the copies (the launcher's setting)
+bool keep_sent = true;                // keep_sent=0 in mastersword_perf.ini turns off the copies (the launcher's setting)
 std::mutex send_mu;                   // one curl at a time: a start's retry can't meet a short interval's send
 std::atomic<bool> shutting_down{false};  // (exit or lost device: never queue behind a curl, leave the last summary waiting)
 std::filesystem::path folder;   // (the game folder: vk_paths.h, wide on Windows)
@@ -82,7 +82,7 @@ int64_t l_failed = 0;   // (the renderer's counts at the summary before: at the 
 uint64_t l_swap = 0;
 
 bool ticked(const std::filesystem::path& dir) {
-    std::ifstream f(dir / (organized_game() ? "config/longshot_perf.ini" : "longshot_perf.ini"));
+    std::ifstream f(dir / (organized_game() ? "config/mastersword_perf.ini" : "mastersword_perf.ini"));
     bool on = false;
     for (std::string line; std::getline(f, line);)
         if (!line.compare(0, 5, "send=")) on = atoi(line.c_str() + 5) == 1;
@@ -395,7 +395,7 @@ bool perf_report_init() {
     folder = game_dir_path();
     if (!ticked(folder)) return false;
     {   // (what the launcher configured: the relay's address, the source fingerprint and the copies setting)
-        std::ifstream stamp_file(folder / "longshot_version.txt");
+        std::ifstream stamp_file(folder / "mastersword_version.txt");
         const std::string stamp((std::istreambuf_iterator<char>(stamp_file)), std::istreambuf_iterator<char>());
         if (!pr::stamp_address(stamp, "perf_reports", send_url)) send_url.clear();
         size_t at = 0;
@@ -407,10 +407,10 @@ bool perf_report_init() {
             if (line.compare(0, 7, "source=") == 0) stamp_source = line.substr(7);
             at = end + 1;
         }
-        std::ifstream choice(folder / (organized_game() ? "config/longshot_perf.ini" : "longshot_perf.ini"));
+        std::ifstream choice(folder / (organized_game() ? "config/mastersword_perf.ini" : "mastersword_perf.ini"));
         for (std::string line; std::getline(choice, line);)
             if (line == "keep_sent=0") keep_sent = false;
-        if (send_url.empty()) logf("vk: performance statistics on, but no perf_reports= in longshot_version.txt: summaries stay in perf_pending");
+        if (send_url.empty()) logf("vk: performance statistics on, but no perf_reports= in mastersword_version.txt: summaries stay in perf_pending");
     }
     // (send what a previous session left first, then clear the files a crash or an unstoppable close left behind; on one
     // thread so a curl that's still running never has its header/answer files removed under it, and never on a frame's)

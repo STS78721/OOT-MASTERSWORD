@@ -106,7 +106,7 @@ TEST_CASE("compute records: written once, read apart from the pipelines; the pla
     CHECK(!std::strcmp(precompile_computes_which(), "all"));
     const uint64_t K1 = 0x1111222233334444ull, K2 = 0xAAAABBBBCCCCDDDDull, K3 = 0x0123456789ABCDEFull;
     const char* own = "longshot_pipeline_states.bin";
-    const char* shipped = "longshot_pipeline_states_shipped.bin";
+    const char* shipped = "mastersword_pipeline_states_shipped.bin";
     CHECK((sizeof(StateRec2) == 552 && offsetof(StateRec2, kind) == 544 && StateRec2::kCompute == 1));
     const StateRec2 c1 = compute(K1);
     {

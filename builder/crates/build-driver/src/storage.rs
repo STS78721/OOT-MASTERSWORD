@@ -460,7 +460,7 @@ fn shaders_held(d: &Path) -> bool {
 }
 
 fn program_cache_held(d: &Path) -> bool {
-    ["longshot_programs.bin.lock", "longshot_programs.zst.bin.lock", "longshot_programs.fallback.bin.lock"]
+    ["mastersword_programs.bin.lock", "longshot_programs.zst.bin.lock", "longshot_programs.fallback.bin.lock"]
         .iter()
         .any(|l| locked(&d.join(l)))
 }
@@ -821,7 +821,7 @@ mod tests {
             std::fs::write(&p, vec![0u8; n]).unwrap();
         };
         put("store/compile/v1/objects/ab/abcd.o", 100);
-        put("shaders/t1/0123456789abcdef/longshot_programs.bin", 300);
+        put("shaders/t1/0123456789abcdef/mastersword_programs.bin", 300);
         put("runtimes/00ff-x.dll", 50);
         put("tools/clang-1234/bin/clang", 70);
         put("sources/5678/.complete", 0);

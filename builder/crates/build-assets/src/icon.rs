@@ -88,9 +88,9 @@ pub fn title_res(title: &str) -> Vec<u8> {
         &[],
         &[
             ("FileDescription", title),
-            ("ProductName", title),
-            ("InternalName", "longshot-game"),
-            ("OriginalFilename", "longshot-game.exe"),
+            ("ProductName", "MasterSword"),
+            ("InternalName", "MasterSword"),
+            ("OriginalFilename", "MasterSword.exe"),
         ],
     )
 }

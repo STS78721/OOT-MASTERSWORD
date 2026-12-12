@@ -45,7 +45,7 @@ TEST_CASE("the reader bounds counts, keeps valid records and ignores a truncated
     StateRec bad_answers = maximum, bad_questions = maximum, huge = maximum;
     bad_answers.nanswers = 25, bad_questions.nquestions = 33, huge.nanswers = huge.nquestions = UINT32_MAX;
     TempDir dir;
-    for (const char* name : {"longshot_pipeline_states.bin", "longshot_pipeline_states_shipped.bin"}) {   // (the same reader)
+    for (const char* name : {"longshot_pipeline_states.bin", "mastersword_pipeline_states_shipped.bin"}) {   // (the same reader)
         const std::string path = dir / name;
         auto check = [&](const std::vector<StateRec>& in, const std::vector<StateRec>& want, const char* what, size_t tail = 0) {
             CAPTURE(what);

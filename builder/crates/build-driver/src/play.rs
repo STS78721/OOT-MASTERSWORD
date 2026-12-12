@@ -572,11 +572,11 @@ fn nonempty_dir(dir: &Path) -> std::io::Result<bool> {
 
 /// A user folder's settings file ([`carry_saves`]: the profile's [`settings_old`], which the game reads, when it has
 /// none).
-const OPTIONS_FILE: &str = "longshot_options.ini";
+const OPTIONS_FILE: &str = "mastersword_options.ini";
 
 /// Copies a player's earlier saves into profile `profile`'s empty `saves/`, once, keeping them where they were: from
 /// the first of `from` that has a save (a game folder's `user/` an earlier play made, the per-user place a game moved
-/// them to). Its `save/` into `saves/save/`, and its settings (`longshot_options.ini`) as the profile's
+/// them to). Its `save/` into `saves/save/`, and its settings (`mastersword_options.ini`) as the profile's
 /// `settings/settings.ini` when the profile has no settings (the game reads it into `settings.toml`); never `save-work/` (a write cut halfway, which the game in the old place finishes), nor
 /// anything else. Where they came from, when they did.
 pub fn carry_saves(profile: &Path, from: &[PathBuf]) -> std::io::Result<Option<PathBuf>> {
@@ -1771,8 +1771,8 @@ mod tests {
         std::fs::write(cache.join("longshot_prepared.bin"), [1; 48]).unwrap();
         let mut programs = [0; 17];
         programs[..4].copy_from_slice(b"HSP1");
-        std::fs::write(cache.join("longshot_programs.bin"), programs).unwrap();
-        std::fs::write(cache.join("longshot_vk_pipelines.bin"), b"pipelines").unwrap();
+        std::fs::write(cache.join("mastersword_programs.bin"), programs).unwrap();
+        std::fs::write(cache.join("mastersword_vk_pipelines.bin"), b"pipelines").unwrap();
         let none = |_: &str| None;
         let level = crate::CompileShaders::Most;
         crate::shaders::remember(&dir, Some(&prof), windows, level, none);
@@ -1956,7 +1956,7 @@ mod tests {
         std::fs::create_dir_all(appdata.join("save/1111")).unwrap();
         std::fs::write(old.join("save/0000/file"), b"slot").unwrap();
         std::fs::write(old.join("mouse_sens.txt"), b"1.5").unwrap();
-        std::fs::write(old.join("longshot_options.ini"), b"dlss=1\n").unwrap();
+        std::fs::write(old.join("mastersword_options.ini"), b"dlss=1\n").unwrap();
         // (the first place that has a save: copied, the original kept, the journal of a cut write left)
         assert_eq!(carry_saves(&profile, &[old.clone(), appdata.clone()]).unwrap(), Some(old.clone()));
         let to = saves(&profile);

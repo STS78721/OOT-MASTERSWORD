@@ -51,7 +51,7 @@ static size_t read(const std::vector<uint8_t>& b) {
 }
 TEST_CASE("the seed reader keeps to the file: cut, oversized counts and sizes, bad stage indices, 20000 mutations") {
     TempDir dir;
-    the_path = dir / "longshot_shaders.bin";
+    the_path = dir / "mastersword_shaders.bin";
     const std::vector<uint8_t> good = valid();
     CHECK_MESSAGE((read(good) == 2 && seed.stages.size() == 2 && seed.programs[0].size() == 2 && seed.programs[1][0] == 1),
             "the valid seed");

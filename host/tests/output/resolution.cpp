@@ -114,7 +114,7 @@ TEST_CASE("the output size from the options file and the run") {
         {nullptr, 1, nullptr, 0, 2560, 1440, 512, "2048x1152"},
         {nullptr, 0, "2048x1152", 0, 2560, 1440, 512, "2048x1152"}};
     TempDir t;
-    const std::string ini = t / "longshot_options.ini";
+    const std::string ini = t / "mastersword_options.ini";
     ScopedEnv opts("LS_OPTIONS", ini.c_str()), handheld("HOS_HANDHELD", nullptr), pool("HOS_RT_POOL_MB", nullptr), shadow("HOS_SHADOW_RES", nullptr);
     for (const auto& c : cases) {
         CAPTURE(c.saved ? c.saved : "(none)");

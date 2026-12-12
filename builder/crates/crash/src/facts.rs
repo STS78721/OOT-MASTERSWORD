@@ -185,7 +185,7 @@ pub fn release_version(v: &str) -> bool {
 }
 
 /// A release build, as the report says it: a release's version, built from the release's own sources (the log's
-/// source fingerprint is the one longshot_version.txt's `source=` names).
+/// source fingerprint is the one mastersword_version.txt's `source=` names).
 pub fn release(version: &str, source: &str, stamp_source: &str) -> bool {
     release_version(version) && !source.is_empty() && source == stamp_source
 }

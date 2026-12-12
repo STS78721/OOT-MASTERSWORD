@@ -1,4 +1,4 @@
-// (longshot) The program cache: longshot_programs.bin (and its .idx) beside the game, what translation made, kept between runs; its
+// (longshot) The program cache: mastersword_programs.bin (and its .idx) beside the game, what translation made, kept between runs; its
 // reads for play, the precompile, the prediction and the prepare; and the sizes of the prepare's worker pools.
 //
 // Not part of the translator stamp (builder/crates/build-compile/src/generated/shader_stamp.rs: vk_shader.cpp, vk_bank.cpp, vk_state.h and the recompiler's
@@ -93,7 +93,7 @@ uint64_t program_cache_stamp() {
 }
 
 /// Whether a file of the pipeline side stamped `stamp` was made for this translator, by this program cache format or an earlier
-/// one. A format change is about how longshot_programs.bin lays out its records, not about the SPIR-V: the pipelines the driver
+/// one. A format change is about how mastersword_programs.bin lays out its records, not about the SPIR-V: the pipelines the driver
 /// keeps, the notes of which ones play made, the module identifiers and the prediction's keys are all as good as before.
 /// (#1809 raised the format from 1 to 3 and nightly-622's first start dropped them all with the program file: the preparation
 /// built every pipeline again with nothing in the driver's cache, hours on AMD, though every one of them was still there)
@@ -109,15 +109,15 @@ bool pipelines_stamp_ok(uint64_t stamp) {
     return false;
 }
 
-// ---- (longshot) The program cache, longshot_programs.bin beside the executable: what translation made, by the key of the
+// ---- (longshot) The program cache, mastersword_programs.bin beside the executable: what translation made, by the key of the
 // stages' code and inputs. A program met for the first time stopped the frame for its translation, 9 s of it each run,
 // the long stutters when walking somewhere (replay workers in jobs_wait for up to 150 ms). The pipelines themselves were
-// already kept (longshot_vk_pipelines.bin). Written as made; good for this translator (LONGSHOT_SHADER_STAMP) and these switches only
+// already kept (mastersword_vk_pipelines.bin). Written as made; good for this translator (LONGSHOT_SHADER_STAMP) and these switches only
 // (a file made by another starts again). RX_VK_NO_PROGRAM_CACHE=1: off ----
 std::mutex disk_mu;
 // (read as wanted: with every program of the game in it the file is gigabytes, and it was read into memory whole)
 FILE* disk_in = nullptr;
-std::string disk_path;   // (longshot_programs.bin: the precompile opens it once a thread)
+std::string disk_path;   // (mastersword_programs.bin: the precompile opens it once a thread)
 std::unordered_map<uint64_t, std::vector<DiskRecord>> disk_records;
 // (longshot) the records program_cache_load and program_cache_load_some took out of disk_records as they read them in: still in the
 // file, and still kept programs to the prediction (program_cache_each). Without them a first start's prediction saw none of the
@@ -141,7 +141,7 @@ bool disk_zstd = false;   // (longshot) RX_VK_PROGRAM_CACHE_ZSTD=1: records comp
 spirv_pack::Store* store = new spirv_pack::Store;
 bool store_on = false;
 constexpr uint64_t kStoreWords = 1ull << 63;
-/// (on a stage's or a program's code_at: the words are at this place in the store, not in longshot_programs.bin)
+/// (on a stage's or a program's code_at: the words are at this place in the store, not in mastersword_programs.bin)
 constexpr int64_t kInStore = 1ll << 62;
 std::atomic<int64_t> st_cache_hits{0};
 constexpr uint32_t kDiskMagic = 0x31505348;
@@ -497,10 +497,10 @@ void disk_init() {
         // (longshot) RX_VK_PROGRAM_CACHE_ZSTD=1: each record compressed with zstd, in a file of its own so that a build
         // without this switch never reads it. SPIR-V compresses about 7.7x at zstd's level 3.
         disk_zstd = env_on("RX_VK_PROGRAM_CACHE_ZSTD");
-        std::string path = cache_path(disk_zstd ? "longshot_programs.zst.bin" : "longshot_programs.bin");   // (vk_paths.h)
+        std::string path = cache_path(disk_zstd ? "longshot_programs.zst.bin" : "mastersword_programs.bin");   // (vk_paths.h)
         // (one Longshot at a time on a cache: a second one, started while the first wrote, took the record being written for one
         // cut short and cut the file there, under the first, whose list of records then named bytes written over since. A lock on
-        // a file beside the cache, cache/longshot_programs.bin.lock, held until the process ends, when the system lets it go.
+        // a file beside the cache, cache/mastersword_programs.bin.lock, held until the process ends, when the system lets it go.
         // On Windows too: a named mutex there was the session's (Local\), so a Longshot of another user or session, or a
         // second spelling of one folder (a share, a junction), took the same cache under the first)
 #ifdef _WIN32
@@ -801,7 +801,7 @@ void put_info(std::vector<uint8_t>& o, const Shader::Info& i) {
     put(o, (uint64_t)i.handle_programs.size());
     for (const auto& h : i.handle_programs) put_list(o, h);
 }
-/// (longshot) every descriptor array within kMaxDescriptorCount: the counts come from longshot_programs.bin, and two of 2^31
+/// (longshot) every descriptor array within kMaxDescriptorCount: the counts come from mastersword_programs.bin, and two of 2^31
 /// wrapped the layout's sum to 0 (a push layout with billions of descriptors), and one made the binds loop that often
 constexpr uint32_t kMaxDescriptorCount = 4096;
 template <class Info> bool descriptor_counts_fit(const Info& i) {
@@ -876,7 +876,7 @@ bool get_code(Reader& r, std::vector<uint32_t>& spirv, int64_t* store_at, spirv_
     if (hash) *hash = h;
     return true;
 }
-/// code_at's words (a place in longshot_programs.bin, read with in, under mu when given; or one in the store, kInStore, with
+/// code_at's words (a place in mastersword_programs.bin, read with in, under mu when given; or one in the store, kInStore, with
 /// st's hash of them) into spirv, sized already
 bool read_code(FILE* in, std::mutex* mu, int64_t code_at, const Stage& st, std::vector<uint32_t>& spirv) {
     if (code_at & kInStore) return store->read(code_at & ~kInStore, spirv.size(), {st.code_hash_a, st.code_hash_b}, spirv.data());

@@ -64,7 +64,7 @@ pub extern "C" fn game_clock_read(lr: u64, x19: u64) {
 /// The one return address [`game_clock_read`] looks for: the host compares it inline (once read), and calls only there.
 #[unsafe(no_mangle)]
 pub extern "C" fn game_clock_read_lr() -> u64 {
-    game_core::video::CLOCK_READ_LR
+    game_core::video::clock_read_lr()
 }
 
 /// When a movie player last updated, on the host's clock in nanoseconds (0: none yet): the host's movie pacing

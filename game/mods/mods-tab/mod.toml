@@ -1,7 +1,7 @@
 #:schema https://longshot.magicbean.dev/schemas/mod.schema.json
 id = "system/mods-tab"
 name = "Mods tab"
-author = "Longshot"
+author = "MasterSword"
 version = "1.0.0"
 license = "GPL-3.0-or-later"
 api = "0.1"

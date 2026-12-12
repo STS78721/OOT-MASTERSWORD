@@ -628,7 +628,7 @@ def run(args):
         print("parity_gates: %s is not empty: give another --name or --out" % run_dir, file=sys.stderr)
         return 2
     os.makedirs(run_dir, exist_ok=True)
-    options = os.path.join(run_dir, "longshot_options.ini")
+    options = os.path.join(run_dir, "mastersword_options.ini")
     with open(options, "w", encoding="utf-8", newline="\n") as f:
         f.write(BASE_OPTIONS)
     result = {"schema": SCHEMA, "scenario": SCENARIO_VERSION, "scenario_hash": scenario_hash(), "name": args.name,
@@ -649,7 +649,7 @@ def drive(args, game, run_dir, env, watch, result):
     try:
         t, c = tour(), ctl()
         session = c.start_session(game, run=os.path.join(run_dir, "session"), profile="test", repo_save=args.save,
-                                  repo=ROOT, options=os.path.join(run_dir, "longshot_options.ini"), env=env,
+                                  repo=ROOT, options=os.path.join(run_dir, "mastersword_options.ini"), env=env,
                                   ready="bridge", timeout=FIRST_FRAME_S)
         info = session.info()
         result.update(session=os.path.relpath(info["run"], run_dir), user=info["user"], cwd=info["cwd"],

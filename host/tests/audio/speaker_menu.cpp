@@ -53,7 +53,7 @@ TEST_CASE("Auto follows the device, Stereo and Mono two speakers, 5.1 six") {
         CAPTURE(cases[i].saved);
         CAPTURE(cases[i].device);
         TempDir dir;
-        ScopedEnv ini("AU_INI", (dir / "longshot_options.ini").c_str());
+        ScopedEnv ini("AU_INI", (dir / "mastersword_options.ini").c_str());
         CHECK(run_self(std::to_string(i)).status == 0);
     }
 }

@@ -39,8 +39,8 @@ use crate::options_store::{self, OptionsDoc};
 /// build_core::settings_folder, and says it in `hello`).
 pub const FILE: &str = "settings.toml";
 /// The files a Longshot before it kept the same lines in, beside it (the profile's `settings.ini`; without a profile
-/// the game folder's `longshot_options.ini`): read once, when there is no `settings.toml` yet, and left as they are.
-pub const OLD_FILES: [&str; 2] = ["settings.ini", "longshot_options.ini"];
+/// the game folder's `mastersword_options.ini`): read once, when there is no `settings.toml` yet, and left as they are.
+pub const OLD_FILES: [&str; 2] = ["settings.ini", "mastersword_options.ini"];
 /// A launcher's settings, beside the file (launcher_profile::SETTINGS_LAUNCHER): `key=value` lines in the old files'
 /// form, which RecompLauncher writes before each start (recomplauncher.json `config`), since it cannot write this
 /// file's quoted tables. Read at each start (`DocOptions::open`): a line whose value changed since the start that last
@@ -56,9 +56,9 @@ pub const LINES: &str = "lines";
 const NOT_KEPT: [&str; 2] = ["options_version", "compile_shaders"];
 
 /// The file's first lines.
-const HEADER: &str = "# Longshot's settings for this profile: only what differs from the defaults, each under the mod \
+const HEADER: &str = "# MasterSword settings for this profile: only what differs from the defaults, each under the mod \
                       whose setting it is.\n# The game writes this file; edit it while the game is closed. \
-                      `longshot --list-settings` lists every setting and its values.\n\n";
+                      `MasterSword.exe --list-settings` lists every setting and its values.\n\n";
 
 /// Whose line a key is: its mod, and its setting's declaration (`None` for a line that goes with one, a device's
 /// id or name).

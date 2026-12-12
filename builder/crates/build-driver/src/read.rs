@@ -94,7 +94,7 @@ impl GameFiles for ReadStage {
     }
 
     fn read_exefs(&self, game: &GameSource, exefs: &Path, staging: &Path, r: &Reporter) -> Result<GameRead> {
-        read_exefs_of(game, exefs, staging, r, &[checks::SUPPORTED_BUILD])
+        read_exefs_of(game, exefs, staging, r, checks::SUPPORTED_BUILDS)
     }
 
     fn patches(&self, exefs: &Path, profile: Option<&Path>, tables: &Path, r: &Reporter) -> Result<Patches> {
@@ -539,7 +539,7 @@ mod tests {
         let r = Reporter::to(Format::Json, Box::new(std::io::sink()));
         let placed = ReadStage.romfs(&game, &out, &staging, &r);
         let copied = out.join("romfs/Pack/ZsDic.pack.zs").exists();
-        let named = std::fs::read_to_string(staging.join("longshot_romfs.dir"));
+        let named = std::fs::read_to_string(staging.join("mastersword_romfs.dir"));
         std::fs::remove_dir_all(&far).unwrap();
         placed.unwrap();
         assert!(!copied, "the romfs was copied into the game folder");

@@ -157,7 +157,7 @@ std::string options_path() {
         const char* p = host->options_path();
         return p ? p : "";
     }
-    return game_folder_path() + "longshot_options.ini";
+    return game_folder_path() + "mastersword_options.ini";
 }
 int64_t prof_ns[PROF_COUNT];
 Device dev;
@@ -311,8 +311,13 @@ bool create_instance() {
     setenv("shader_spilling_rate", "2", 0);
 #endif
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-    app.pApplicationName = "mkw-recomp";
-    app.apiVersion = VK_API_VERSION_1_3;
+    app.pApplicationName = "MasterSword";
+    const bool want_vk14 = version >= VK_API_VERSION_1_4 && !env_on("RX_VK_NO_14");
+    app.apiVersion = want_vk14 ? VK_API_VERSION_1_4 : VK_API_VERSION_1_3;
+    logf("vk: Vulkan loader %u.%u.%u -> requesting API %u.%u (1.3 baseline%s)",
+         VK_API_VERSION_MAJOR(version), VK_API_VERSION_MINOR(version), VK_API_VERSION_PATCH(version),
+         VK_API_VERSION_MAJOR(app.apiVersion), VK_API_VERSION_MINOR(app.apiVersion),
+         want_vk14 ? ", 1.4 fast-path enabled" : "");
     VkInstanceCreateInfo ci{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
     ci.pApplicationInfo = &app;
     std::vector<const char*> ext_list(exts, exts + n_exts);
@@ -643,6 +648,12 @@ bool create_device() {
     VkPhysicalDeviceMeshShaderFeaturesEXT mesh{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_EXT};
     VkPhysicalDeviceRobustness2FeaturesEXT robust2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT};
     VkPhysicalDeviceIndexTypeUint8FeaturesEXT u8{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INDEX_TYPE_UINT8_FEATURES_EXT};
+    // Negotiate Vulkan 1.4 fast-path when both loader and GPU report >= 1.4 (1.3 remains the hard compatibility baseline).
+    uint32_t loader_ver = VK_API_VERSION_1_0;
+    if (vkEnumerateInstanceVersion) vkEnumerateInstanceVersion(&loader_ver);
+    dev.vk14_active = loader_ver >= VK_API_VERSION_1_4 && dev.props.apiVersion >= VK_API_VERSION_1_4 && !env_on("RX_VK_NO_14");
+
+    VkPhysicalDeviceVulkan14Features f14{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES};
     VkPhysicalDeviceVulkan13Features f13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     VkPhysicalDeviceVulkan12Features f12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};
     VkPhysicalDeviceVulkan11Features f11{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES};
@@ -655,20 +666,21 @@ bool create_device() {
     VkPhysicalDeviceProvokingVertexFeaturesEXT pv{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_FEATURES_EXT};
     VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT gpl{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT};
     void** tail = &f13.pNext;
+    if (dev.vk14_active) *tail = &f14, tail = &f14.pNext;
     // (longshot: the load at a program's create call makes a pipeline from the caches by its module's identifier, without the
     // program's code: vk_programs.h. Nothing else uses it)
     VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT module_idf{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MODULE_IDENTIFIER_FEATURES_EXT};
     if (module_id) *tail = &module_idf, tail = &module_idf.pNext;
     if (dev.mesh_shader) *tail = &mesh, tail = &mesh.pNext;
     if (dev.null_descriptor) *tail = &robust2, tail = &robust2.pNext;
-    if (dev.index_uint8) *tail = &u8, tail = &u8.pNext;
+    if (dev.index_uint8 && !dev.vk14_active) *tail = &u8, tail = &u8.pNext;
     if (dev.dynamic_state3) *tail = &eds3, tail = &eds3.pNext;
     if (dev.custom_border_color) *tail = &border, tail = &border.pNext;
     if (dev.depth_clip_control) *tail = &clip, tail = &clip.pNext;
     if (dev.conditional_rendering) *tail = &cond, tail = &cond.pNext;
     if (dev.provoking_vertex) *tail = &pv, tail = &pv.pNext;
     VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT vdiv{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_FEATURES_EXT};
-    if (dev.vertex_divisor) *tail = &vdiv, tail = &vdiv.pNext;
+    if (dev.vertex_divisor && !dev.vk14_active) *tail = &vdiv, tail = &vdiv.pNext;
     if (dev.graphics_pipeline_library) *tail = &gpl, tail = &gpl.pNext;
     VkPhysicalDeviceFaultFeaturesEXT fault{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT};
     if (dev.device_fault) *tail = &fault, tail = &fault.pNext;
@@ -683,7 +695,7 @@ bool create_device() {
     if (dev.mixed_dot_f16) *tail = &mixed_dot, tail = &mixed_dot.pNext;
 #endif
     VkPhysicalDeviceMaintenance5FeaturesKHR m5{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_FEATURES_KHR};
-    if (dev.maintenance5) *tail = &m5, tail = &m5.pNext;
+    if (dev.maintenance5 && !dev.vk14_active) *tail = &m5, tail = &m5.pNext;
     VkPhysicalDeviceShaderAtomicFloatFeaturesEXT afloat{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT};
     if (atomic_float) *tail = &afloat, tail = &afloat.pNext;
     VkPhysicalDeviceDescriptorBufferFeaturesEXT descriptor_buffer{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_FEATURES_EXT};
@@ -710,7 +722,9 @@ bool create_device() {
     // view, VUID-VkSamplerCustomBorderColorCreateInfoEXT-format-04015)
     const bool formatless_borders = dev.custom_border_color && border.customBorderColors &&
                                     border.customBorderColorWithoutFormat;
-    dev.maintenance5 = dev.maintenance5 && m5.maintenance5 && f13.dynamicRendering && !formatless_borders;
+    const bool m5_supported = dev.vk14_active ? (f14.maintenance5 != VK_FALSE) : (dev.maintenance5 && m5.maintenance5 != VK_FALSE);
+    dev.maintenance5_core = m5_supported && f13.dynamicRendering;
+    dev.maintenance5 = dev.maintenance5_core && !formatless_borders;
     if (dev.maintenance5) {
         VkFormatProperties fp{};
         vkGetPhysicalDeviceFormatProperties(dev.physical, VK_FORMAT_A1B5G5R5_UNORM_PACK16_KHR, &fp);
@@ -718,6 +732,50 @@ bool create_device() {
         if ((fp.optimalTilingFeatures & need) != need) dev.maintenance5 = false;
     }
     m5.maintenance5 = dev.maintenance5;
+    if (dev.vk14_active) {
+        dev.index_uint8 = f14.indexTypeUint8 != VK_FALSE;
+        dev.maintenance6 = f14.maintenance6 != VK_FALSE;
+        dev.push_descriptor = dev.push_descriptor || (f14.pushDescriptor != VK_FALSE);
+        bool hic_ok = (f14.hostImageCopy != VK_FALSE) && !env_on("RX_VK_NO_HOST_IMAGE_COPY");
+        if (hic_ok) {
+            VkPhysicalDeviceHostImageCopyProperties hicp{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_PROPERTIES};
+            VkPhysicalDeviceProperties2 p2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, &hicp};
+            vkGetPhysicalDeviceProperties2(dev.physical, &p2);
+            std::vector<VkImageLayout> dst_layouts(hicp.copyDstLayoutCount);
+            if (!dst_layouts.empty()) {
+                hicp.pCopyDstLayouts = dst_layouts.data();
+                vkGetPhysicalDeviceProperties2(dev.physical, &p2);
+            }
+            bool has_general = false;
+            for (VkImageLayout l : dst_layouts)
+                if (l == VK_IMAGE_LAYOUT_GENERAL) { has_general = true; break; }
+            hic_ok = has_general;
+        }
+        dev.host_image_copy = hic_ok;
+        // Keep only the Vulkan 1.4 features we explicitly use (avoid enabling unrelated optional 1.4 features).
+        void* const f14_next = f14.pNext;
+        const VkBool32 want_u8 = f14.indexTypeUint8;
+        const VkBool32 want_vdiv = f14.vertexAttributeInstanceRateDivisor;
+        const VkBool32 want_vdiv0 = f14.vertexAttributeInstanceRateZeroDivisor;
+        const VkBool32 want_push = f14.pushDescriptor;
+        const VkBool32 want_m5 = dev.maintenance5_core ? VK_TRUE : VK_FALSE;
+        const VkBool32 want_m6 = dev.maintenance6 ? VK_TRUE : VK_FALSE;
+        const VkBool32 want_hic = dev.host_image_copy ? VK_TRUE : VK_FALSE;
+        f14 = VkPhysicalDeviceVulkan14Features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES};
+        f14.pNext = f14_next;
+        f14.indexTypeUint8 = want_u8;
+        f14.vertexAttributeInstanceRateDivisor = want_vdiv;
+        f14.vertexAttributeInstanceRateZeroDivisor = want_vdiv0;
+        f14.pushDescriptor = want_push;
+        f14.maintenance5 = want_m5;
+        f14.maintenance6 = want_m6;
+        f14.hostImageCopy = want_hic;
+        logf("vk: Vulkan 1.4 fast-path: active (host_image_copy=%s, maintenance5=%s, maintenance6=%s, push_desc=%s)",
+             dev.host_image_copy ? "on" : "off", dev.maintenance5_core ? "on" : "off",
+             dev.maintenance6 ? "on" : "off", dev.push_descriptor ? "on" : "off");
+    } else {
+        logf("vk: Vulkan 1.4 fast-path: inactive (running on Vulkan 1.3 baseline)");
+    }
     coop.cooperativeMatrixRobustBufferAccess = VK_FALSE;
 #ifdef VK_VALVE_shader_mixed_float_dot_product
     {   // (only the f16 one into f32 on: the one the Dot2 form emits)
@@ -761,7 +819,9 @@ bool create_device() {
     dev.null_descriptor = dev.null_descriptor && robust2.nullDescriptor;
     pv.transformFeedbackPreservesProvokingVertex = VK_FALSE;
     dev.provoking_vertex = dev.provoking_vertex && pv.provokingVertexLast;
-    dev.vertex_divisor = dev.vertex_divisor && vdiv.vertexAttributeInstanceRateDivisor;   // (a divisor over 1 needs the feature, not only the extension)
+    dev.vertex_divisor = dev.vk14_active
+                             ? (f14.vertexAttributeInstanceRateDivisor != VK_FALSE)
+                             : (dev.vertex_divisor && vdiv.vertexAttributeInstanceRateDivisor);   // (a divisor over 1 needs the feature, not only the extension)
     dev.conditional_rendering = dev.conditional_rendering && cond.conditionalRendering;
     // (longshot) the occlusion queries' real counts (vk_replay.cpp, RX_VK_OCC_QUERIES): a sample count, not only "any", and
     // their reset from the CPU once read (both on when the device has them: the queried chain is what it is created with)
@@ -2158,7 +2218,7 @@ bool started_up() {
                         CloseHandle(input);
                     }
 #endif
-                    SetConsoleTitleA("Longshot");
+                    SetConsoleTitleA("MasterSword");
                     console = CreateFileA("CONOUT$", GENERIC_WRITE, FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
                     if (console == INVALID_HANDLE_VALUE) console = nullptr;
                 }

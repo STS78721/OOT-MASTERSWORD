@@ -99,7 +99,8 @@ void hos_mem_init(uint64_t image_end) {
 #ifdef _WIN32
     uint32_t hos_output_size(int height);
     output_boot_enabled = !env_on("HOS_HEADLESS") && !hos_options_run_set("output_res") &&
-                          !strcmp(hos_main_build_id, "e0f3ccfaf50065ae4ea01eb5aeb13b1a45da3348") &&
+                          (!strcmp(hos_main_build_id, "e0f3ccfaf50065ae4ea01eb5aeb13b1a45da3348") ||
+                           !strcmp(hos_main_build_id, "b28817987aebb30dd74f48b5868d084771b9fcfa")) &&
                           hos_output_size(0) == 1280 && hos_output_size(1) == 720;
 #endif
     hos_program_size = image_end - hos_image_base;

@@ -1,7 +1,7 @@
 #:schema https://longshot.magicbean.dev/schemas/mod.schema.json
 id = "system/mod-inspector"
 name = "Mod inspector"
-author = "Longshot"
+author = "MasterSword"
 version = "0.6.0"
 license = "GPL-3.0-or-later"
 api = "0.1"

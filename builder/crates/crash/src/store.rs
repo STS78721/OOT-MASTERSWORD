@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// the logs may be in the profile): [`Paths::of_game`] for the game's own defaults.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Paths {
-    /// The game folder: `longshot_version.txt` (the report's address, the release's source) and
+    /// The game folder: `mastersword_version.txt` (the report's address, the release's source) and
     /// `longshot_defaults.ini`.
     pub game: PathBuf,
     /// The records' folder, `bug-reports/` (the game's: in its game folder).
@@ -25,7 +25,7 @@ pub struct Paths {
     pub keep_settings: bool,
     /// The builder started this run with frame generation set for it alone (its switches or arguments).
     pub framegen_for_run: bool,
-    /// `longshot_crash.ini` (`send=1`: reports sent with no window), written by the launcher.
+    /// `mastersword_crash.ini` (`send=1`: reports sent with no window), written by the launcher.
     pub crash_ini: PathBuf,
     /// What the diagnostics bundle adds to the logs: the build's record, the profile's profile.json, the update's log
     /// (never a save: [`crate::diag::allowed`]).
@@ -38,7 +38,7 @@ impl Paths {
         self.reports.join("turned-off.txt")
     }
 
-    /// The game's own places in `game`: `bug-reports/`, `logs/longshot_log.txt`, `longshot_crash.ini`, the options file
+    /// The game's own places in `game`: `bug-reports/`, `logs/longshot_log.txt`, `mastersword_crash.ini`, the options file
     /// the game folder's.
     pub fn of_game(game: &Path) -> Paths {
         Paths {
@@ -48,7 +48,7 @@ impl Paths {
             options: None,
             keep_settings: false,
             framegen_for_run: false,
-            crash_ini: build_core::game_layout::config(game).join("longshot_crash.ini"),
+            crash_ini: build_core::game_layout::config(game).join("mastersword_crash.ini"),
             extra: Vec::new(),
         }
     }
@@ -110,7 +110,7 @@ impl Paths {
 
 /// A file's first `max` bytes as text (lossy), None when it cannot be read.
 /// A settings file's text as `key=value` lines: `settings.toml`'s `key = value` (a text's quotes taken off; the tables'
-/// headers and the comments left out), an older `longshot_options.ini`'s as they are.
+/// headers and the comments left out), an older `mastersword_options.ini`'s as they are.
 #[must_use]
 pub(crate) fn settings_lines(text: &str) -> String {
     let mut out = String::new();

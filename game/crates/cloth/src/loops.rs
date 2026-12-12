@@ -9,7 +9,7 @@ use game_sites::SiteCx;
 use crate::check::{self, Copies, PENDING, Pending, SPAN};
 use crate::declines;
 use crate::ffi;
-use crate::layout::TABLE_PTR;
+use crate::layout::table_ptr;
 use crate::mem::{host, mark, overlaps, span};
 use crate::regs::Regs;
 use crate::stats::{self, Pass, S};
@@ -90,7 +90,7 @@ fn aabb_answer(r: &mut Regs, _cp: Option<&mut Copies>, count: &mut u64) -> Answe
     *count = 0;
     let x20 = r.x[20];
     // (+0x18 data, +0x20 cur, +0x28 n, +0x30 prev)
-    let (tp, o) = (span(TABLE_PTR, 8), span(x20.wrapping_add(0x18), 0x20));
+    let (tp, o) = (span(table_ptr(), 8), span(x20.wrapping_add(0x18), 0x20));
     let (Some(tp), Some(o)) = (tp, o) else {
         return decline(if tp.is_none() {
             "memory: the constants' pointer"
@@ -400,7 +400,7 @@ fn bones_answer(r: &mut Regs, cp: Option<&mut Copies>, count: &mut u64) -> Answe
     let f19 = span(x19.wrapping_add(0x18), 0x20);
     let f21 = span(x21.wrapping_add(0x50), 0x18);
     let f20 = span(x20.wrapping_add(0x18), 8);
-    let tp = span(TABLE_PTR, 8);
+    let tp = span(table_ptr(), 8);
     let (Some(f19), Some(f21), Some(f20), Some(tp)) = (f19, f21, f20, tp) else {
         return decline(if tp.is_none() { "memory: the constants" } else { "memory: the operator's fields" });
     };
@@ -438,7 +438,7 @@ fn bones_answer(r: &mut Regs, cp: Option<&mut Copies>, count: &mut u64) -> Answe
         (x19.wrapping_add(0x18), 0x24),
         (x21.wrapping_add(0x50), 0x18),
         (x20.wrapping_add(0x18), 8),
-        (TABLE_PTR, 8),
+        (table_ptr(), 8),
         (tab.wrapping_add(0x160), 16),
         (tab.wrapping_add(0x60), 16),
     ];

@@ -321,7 +321,7 @@ def start_game(game, run_dir, data, env, prefix=(), timeout=900):
     user = os.path.join(data, "user")   # (the run's own user folder, whatever the folder's user/ is or links to)
     os.makedirs(user, exist_ok=True)
     # (the profile the game plays, the run's own: its saves (none: a new game) and its settings (none: the game copies
-    # the game folder's longshot_options.ini into it at its start), host/longshot_profile.h)
+    # the game folder's mastersword_options.ini into it at its start), host/longshot_profile.h)
     profile = longshot_bridge.make_profile(os.path.join(data, "profile"), "tour")
     no_env = os.path.join(run_dir, "empty-env.txt")   # (HOS_ENV_FILE: not the folder's longshot_env.txt, as longshot_bridge's test profile)
     open(no_env, "w").close()

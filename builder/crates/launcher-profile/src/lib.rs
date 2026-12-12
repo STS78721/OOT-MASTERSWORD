@@ -48,7 +48,7 @@ pub const SETTINGS_DIR: &str = "settings";
 /// The game's settings file, in [`SETTINGS_DIR`] (build_core::settings_folder's choice, said in the game's `hello`):
 /// TOML, one table per mod, written for the game alone.
 pub const SETTINGS: &str = "settings.toml";
-/// An older Longshot's settings file, `longshot_options.ini`'s `key=value` lines, in [`SETTINGS_DIR`] (at the profile's
+/// An older Longshot's settings file, `mastersword_options.ini`'s `key=value` lines, in [`SETTINGS_DIR`] (at the profile's
 /// top before that): the game reads it once into [`SETTINGS`] when that is not there, and leaves it as it is.
 pub const SETTINGS_OLD: &str = "settings.ini";
 /// A launcher's settings, in [`SETTINGS_DIR`]: `key=value` lines that RecompLauncher writes before each start

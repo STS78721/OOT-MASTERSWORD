@@ -45,16 +45,16 @@ pub fn cache_dir(cache: &Path, translator: &str, driver: &str) -> Option<PathBuf
     ok.then(|| cache.join(SHADERS).join(translator).join(&build_core::key::sha1_hex(driver.as_bytes())[..16]))
 }
 
-/// The translator stamp a build wrote in game folder `folder`'s `longshot_version.txt` (`translator_stamp=`).
+/// The translator stamp a build wrote in game folder `folder`'s `mastersword_version.txt` (`translator_stamp=`).
 pub fn translator_of(folder: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(folder.join("longshot_version.txt")).ok()?;
+    let text = std::fs::read_to_string(folder.join("mastersword_version.txt")).ok()?;
     text.lines().find_map(|l| l.trim().strip_prefix("translator_stamp=")).map(|v| v.trim().to_string())
 }
 
-/// The program cache format a build wrote in game folder `folder`'s `longshot_version.txt` (`program_cache_format=`,
+/// The program cache format a build wrote in game folder `folder`'s `mastersword_version.txt` (`program_cache_format=`,
 /// crate::tools::program_cache_format): `None` for a folder built before it was written, or from a tree without one.
 pub fn program_cache_format_of(folder: &Path) -> Option<u32> {
-    let text = std::fs::read_to_string(folder.join("longshot_version.txt")).ok()?;
+    let text = std::fs::read_to_string(folder.join("mastersword_version.txt")).ok()?;
     text.lines().find_map(|l| l.trim().strip_prefix("program_cache_format=")).and_then(|v| v.trim().parse().ok())
 }
 
@@ -422,7 +422,7 @@ fn gpu_settings(game: &Path, profile: Option<&Path>) -> (usize, String) {
             old
         } else if !path.exists() {
             let game_dir = build_core::settings_folder::game_folder_dir(game, build_core::game_layout::organized(game));
-            [game_dir.join("settings.ini"), game.join("longshot_options.ini")]
+            [game_dir.join("settings.ini"), game.join("mastersword_options.ini")]
                 .into_iter()
                 .find(|p| p.is_file())
                 .unwrap_or(path)
@@ -669,7 +669,7 @@ impl Early {
     ) -> Option<std::sync::Arc<Early>> {
         let off = get("LONGSHOT_PREPARE_EARLY").is_some_and(|v| v == "0");
         let caches = shared.map_or_else(|| out.join("cache"), Path::to_path_buf);
-        if off || windows || skipped(asked, windows, &get).is_some() || caches.join("longshot_programs.bin").exists() {
+        if off || windows || skipped(asked, windows, &get).is_some() || caches.join("mastersword_programs.bin").exists() {
             return None;
         }
         let cache_lock = match shared {
@@ -1047,7 +1047,7 @@ fn scene_preparation_mode(
         }
         return Some(enabled && hdr == 2 && tone == 1);
     }
-    let old = ["settings.ini", "longshot_options.ini"].map(|n| dir.join(n));
+    let old = ["settings.ini", "mastersword_options.ini"].map(|n| dir.join(n));
     let bytes = match old.iter().find(|p| p.is_file()) {
         Some(p) => read(p)?,
         None => None,
@@ -1271,13 +1271,13 @@ pub const PREPARED_KEY: &str = "cache/longshot_prepared_key.txt";
 /// renderer (it does all the work: no game code runs), `longshot_vk.dll` or `longshot_vk.so`, the shader list and the
 /// shipped pipeline states.
 pub fn key_files(windows: bool) -> [&'static str; 3] {
-    let renderer = if windows { "longshot_vk.dll" } else { "longshot_vk.so" };
-    [renderer, "longshot_shaders.bin", "longshot_pipeline_states_shipped.bin"]
+    let renderer = if windows { "mastersword_vk.dll" } else { "mastersword_vk.so" };
+    [renderer, "mastersword_shaders.bin", "mastersword_pipeline_states_shipped.bin"]
 }
 
 /// The caches a preparation leaves in the shader cache folder ([`cache_of`]; gpu/vk: the program cache and its record,
 /// the pipeline cache): with one of them gone, the record says nothing.
-pub(crate) const LEFT: [&str; 3] = ["longshot_prepared.bin", "longshot_programs.bin", "longshot_vk_pipelines.bin"];
+pub(crate) const LEFT: [&str; 3] = ["longshot_prepared.bin", "mastersword_programs.bin", "mastersword_vk_pipelines.bin"];
 
 /// Whether shader cache folder `cache` holds what a preparation leaves there ([`LEFT`]).
 pub fn has_prepared_outputs(cache: &Path) -> bool {
@@ -1310,7 +1310,7 @@ impl Record {
         // Invalidate enabled receipts made when the key could describe legacy settings the child did not read.
         k.text("level", level.name()).text("driver", driver).text("scene rgba16f", if scene { "on-v2" } else { "off" });
         for name in key_files(windows) {
-            let path = if name.starts_with("longshot_vk.") {
+            let path = if name.starts_with("mastersword_vk.") {
                 folder.join(name)
             } else {
                 build_core::game_layout::data(folder).join(name)
@@ -1576,7 +1576,7 @@ mod tests {
         let game = crate::scratch("pipeline-cache-gpu-settings");
         let dir = game.join("settings");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(game.join("longshot_options.ini"), "gpu_device=2\ngpu_device_id=8086:56a0:0\n").unwrap();
+        std::fs::write(game.join("mastersword_options.ini"), "gpu_device=2\ngpu_device_id=8086:56a0:0\n").unwrap();
         assert_eq!(gpu_settings(&game, None), (2, "8086:56a0:0".into()));
         std::fs::write(
             dir.join("settings.toml"),
@@ -1596,7 +1596,7 @@ mod tests {
         let profile = d.join("profile");
         std::fs::create_dir_all(profile.join("settings")).unwrap();
         std::fs::create_dir_all(d.join("settings")).unwrap();
-        std::fs::write(d.join("settings/longshot_options.ini"), "hdr=2\nhdr_tone_mapper=1\n").unwrap();
+        std::fs::write(d.join("settings/mastersword_options.ini"), "hdr=2\nhdr_tone_mapper=1\n").unwrap();
         let mode = |get: &dyn Fn(&str) -> Option<String>| scene_preparation_mode(&d, Some(&profile), &get);
         assert_eq!(mode(&|_| None), Some(false), "preparation uses defaults when the selected profile has no settings");
         assert_eq!(
@@ -1671,7 +1671,7 @@ mod tests {
         let game = crate::GameSource::Nup(d.join("g.nup"));
         let mut rec = crate::folder::Record::new("v1", &game, &[]);
         rec.write(&d).unwrap();
-        std::fs::write(d.join("longshot_version.txt"), "version=v1\ntranslator_stamp=abc123\n").unwrap();
+        std::fs::write(d.join("mastersword_version.txt"), "version=v1\ntranslator_stamp=abc123\n").unwrap();
         assert_eq!(translator_of(&d).as_deref(), Some("abc123"));
         assert_eq!(shared_dir(&d, |_| None), None, "built for no profile");
         assert_eq!(cache_of(&d, |_| None), d.join("cache"));
@@ -1746,12 +1746,12 @@ mod tests {
         first.write(&d);
         let read = Record::read(&d, &d.join("cache"));
         // (a key file missing: no key)
-        std::fs::remove_file(d.join("longshot_shaders.bin")).unwrap();
+        std::fs::remove_file(d.join("mastersword_shaders.bin")).unwrap();
         assert_eq!(Record::of(&d, false, CompileShaders::Most, "driver 1", false, &read), None);
         // (a cache it made gone, or the record forgotten: nothing kept)
-        std::fs::remove_file(d.join("cache/longshot_vk_pipelines.bin")).unwrap();
+        std::fs::remove_file(d.join("cache/mastersword_vk_pipelines.bin")).unwrap();
         assert_eq!(Record::read(&d, &d.join("cache")), Record::default());
-        std::fs::write(d.join("cache/longshot_vk_pipelines.bin"), b"made").unwrap();
+        std::fs::write(d.join("cache/mastersword_vk_pipelines.bin"), b"made").unwrap();
         assert_eq!(Record::read(&d, &d.join("cache")), first);
         Record::forget(&d);
         assert_eq!(Record::read(&d, &d.join("cache")).key, "");
@@ -1772,7 +1772,7 @@ mod tests {
         let (out, finish) = (d.join("game"), d.join("work/finish"));
         std::fs::create_dir_all(finish.join("cache")).unwrap();
         std::fs::create_dir_all(&out).unwrap();
-        std::fs::write(finish.join("longshot_shaders.bin"), b"shaders").unwrap();
+        std::fs::write(finish.join("mastersword_shaders.bin"), b"shaders").unwrap();
         std::fs::write(finish.join("cache/longshot_pipelines.bin"), b"notes").unwrap();
         let module = d.join("build/longshot_vk.so");
         std::fs::create_dir_all(module.parent().unwrap()).unwrap();
@@ -1782,8 +1782,8 @@ mod tests {
         std::fs::write(
             &driver,
             format!(
-                "#!/bin/sh\n[ \"$(basename \"$0\")\" = longshot-game ] && [ -f longshot_vk.so ] && [ -f longshot_shaders.bin ] || exit 9\n\
-                 echo '@@progress 0.5'\necho made > cache/longshot_programs.bin\necho ' more' >> cache/longshot_pipelines.bin\n\
+                "#!/bin/sh\n[ \"$(basename \"$0\")\" = longshot-game ] && [ -f longshot_vk.so ] && [ -f mastersword_shaders.bin ] || exit 9\n\
+                 echo '@@progress 0.5'\necho made > cache/mastersword_programs.bin\necho ' more' >> cache/longshot_pipelines.bin\n\
                  echo '@@done shaders'\nexit {exit}\n"
             ),
         )
@@ -1801,8 +1801,8 @@ mod tests {
         std::fs::write(profile.join("settings/settings.ini"), "hdr=2\nhdr_tone_mapper=1\n").unwrap();
         let fixture = std::fs::read_to_string(&driver).unwrap();
         let fixture = fixture.replace(
-            "echo made > cache/longshot_programs.bin",
-            r#"cat "${LONGSHOT_PROFILE:?}/settings/settings.ini" > cache/longshot_programs.bin || exit 10"#,
+            "echo made > cache/mastersword_programs.bin",
+            r#"cat "${LONGSHOT_PROFILE:?}/settings/settings.ini" > cache/mastersword_programs.bin || exit 10"#,
         );
         std::fs::write(&driver, fixture).unwrap();
         let staging = out.parent().unwrap().join("work/prepare");
@@ -1831,7 +1831,7 @@ mod tests {
         early.start(&module, &driver);
         early.assets_made(true);
         assert_eq!(early.finish(&r), Some(true));
-        assert_eq!(std::fs::read(out.join("cache/longshot_programs.bin")).unwrap(), b"hdr=2\nhdr_tone_mapper=1\n");
+        assert_eq!(std::fs::read(out.join("cache/mastersword_programs.bin")).unwrap(), b"hdr=2\nhdr_tone_mapper=1\n");
         assert_eq!(std::fs::read(out.join("cache/longshot_pipelines.bin")).unwrap(), b"notes more\n");
         assert_eq!(
             std::fs::read(finish.join("cache/longshot_pipelines.bin")).unwrap(),
@@ -1868,7 +1868,7 @@ mod tests {
         early.start(&module, &driver);
         early.assets_made(true);
         assert_eq!(early.finish(&r), Some(false));
-        assert!(!out.join("cache/longshot_programs.bin").exists());
+        assert!(!out.join("cache/mastersword_programs.bin").exists());
         let early = Early::new(
             true,
             false,
@@ -1928,7 +1928,7 @@ mod tests {
             format!(
                 "#!/bin/sh\necho '@@progress 0.25'\necho 'first line'\ntouch '{}'\n\
                  while [ ! -f '{}' ]; do sleep 0.02; done\n\
-                 echo '@@progress 0.75'\necho 'last line'\necho made > cache/longshot_programs.bin\nexit 0\n",
+                 echo '@@progress 0.75'\necho 'last line'\necho made > cache/mastersword_programs.bin\nexit 0\n",
                 began.display(),
                 go.display()
             ),
@@ -1985,7 +1985,7 @@ mod tests {
         let now = text();
         let at = |s: &str| now.find(s).unwrap_or_else(|| panic!("{s:?} in {now}"));
         assert!(at(r#""fraction":0.75"#) < at("last line") && at("last line") < at("prepared beside the compile"));
-        assert_eq!(std::fs::read(out.join("cache/longshot_programs.bin")).unwrap(), b"made\n");
+        assert_eq!(std::fs::read(out.join("cache/mastersword_programs.bin")).unwrap(), b"made\n");
     }
 
     #[test]
@@ -2068,7 +2068,7 @@ mod tests {
                 "#!/bin/sh\necho '@@progress 0.10'\necho '@@counts programs 100 1000'\necho '@@counts programs 250 1000'\n\
                  echo '@@progress 0.12'\ntouch '{}'\n\
                  while [ ! -f '{}' ]; do sleep 0.02; done\n\
-                 echo '@@counts predicted 5 50'\necho '@@progress 0.90'\necho made > cache/longshot_programs.bin\nexit 0\n",
+                 echo '@@counts predicted 5 50'\necho '@@progress 0.90'\necho made > cache/mastersword_programs.bin\nexit 0\n",
                 began.display(),
                 go.display()
             ),
@@ -2183,7 +2183,7 @@ mod tests {
         let d = crate::scratch("shaders-move");
         let (from, to) = (d.join("work/prepare/cache"), d.join("game/cache"));
         std::fs::create_dir_all(from.join("store")).unwrap();
-        std::fs::write(from.join("longshot_programs.bin"), b"new programs").unwrap();
+        std::fs::write(from.join("mastersword_programs.bin"), b"new programs").unwrap();
         std::fs::write(from.join("store/a"), b"new a").unwrap();
         std::fs::create_dir_all(to.join("store")).unwrap();
         std::fs::write(to.join("store/old"), b"old").unwrap();
@@ -2196,7 +2196,7 @@ mod tests {
             std::fs::rename(a, b)
         };
         move_into_with(&from, &to, &other_drive).unwrap();
-        assert_eq!(std::fs::read(to.join("longshot_programs.bin")).unwrap(), b"new programs");
+        assert_eq!(std::fs::read(to.join("mastersword_programs.bin")).unwrap(), b"new programs");
         assert_eq!(std::fs::read(to.join("store/a")).unwrap(), b"new a");
         assert!(!to.join("store/old").exists(), "the old folder replaced whole");
         assert_eq!(std::fs::read(to.join("longshot_driver_faults.txt")).unwrap(), b"kept");

@@ -1,7 +1,7 @@
 // (longshot) What the pipeline cache's files were made for (vk_draw.cpp's pcache_init), apart from Vulkan so that
 // gpu/vk/tests/pipeline/pcache_stamp.cpp can run it.
 //
-// longshot_vk_pipelines.bin is checked against the GPU, the driver and the cache UUID only. A new translator (or a switch that changes
+// mastersword_vk_pipelines.bin is checked against the GPU, the driver and the cache UUID only. A new translator (or a switch that changes
 // what it makes) gives every program new SPIR-V: the program cache and the prepare record start over (program_cache_stamp), but
 // the pipeline cache kept every older translator's pipelines, none of which can be hit again. It only grew: 2.4 GB after a
 // few dozen test builds in one folder, read whole at every start and held by the driver, a working set of 18.7 GB in a field
@@ -32,7 +32,7 @@
 namespace pcache_stamp {
 
 inline const char* kStampFile = "longshot_vk_pipelines.stamp";
-inline const char* kMainFile = "longshot_vk_pipelines.bin";
+inline const char* kMainFile = "mastersword_vk_pipelines.bin";
 inline const char* kPlayPrefix = "longshot_vk_pipelines_play_";
 inline const char* kBaseFile = "longshot_vk_pipelines.base";
 inline const char* kBuiltFile = "longshot_pipelines.bin.built";   // (vk_draw.cpp precompile_built_write: its first word, the stamp)

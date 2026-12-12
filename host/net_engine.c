@@ -1842,7 +1842,7 @@ static HINTERNET win_request(HINTERNET session, const char *url, const char *hos
 }
 
 static HINTERNET win_session(uint32_t timeout_ms) {
-    HINTERNET s = WinHttpOpen(L"Longshot", WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    HINTERNET s = WinHttpOpen(L"MasterSword", WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (s) {
         const int t = (int)(timeout_ms ? timeout_ms : 30000);
         WinHttpSetTimeouts(s, t, t, t, t);

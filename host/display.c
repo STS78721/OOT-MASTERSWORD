@@ -1175,7 +1175,7 @@ static DWORD WINAPI display_main(void *p) {
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hIcon = LoadIconA(wc.hInstance, MAKEINTRESOURCEA(1));   /* (builder/crates/build-compile/src/generated/res.rs; none in a build without the picture) */
     wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    wc.lpszClassName = "Longshot";
+    wc.lpszClassName = "MasterSword";
     RegisterClassA(&wc);
     dpi_aware_thread();
     extern float hos_aspect_ratio;
@@ -1187,7 +1187,7 @@ static DWORD WINAPI display_main(void *p) {
     }
     RECT r = {0, 0, win_w, win_h};
     AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
-    hwnd = CreateWindowA("Longshot", HOS_GAME_TITLE, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT,
+    hwnd = CreateWindowA("MasterSword", HOS_GAME_TITLE, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT,
                          CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
     if (!hwnd) display_start_failed("CreateWindowA");
     set_window_icons(hwnd, window_dpi(hwnd));
@@ -1668,7 +1668,7 @@ static void popouts_sync(void) {
         wc.hInstance = GetModuleHandleA(NULL);
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
         wc.hIcon = LoadIconA(wc.hInstance, MAKEINTRESOURCEA(1));
-        wc.lpszClassName = L"LongshotPopout";
+        wc.lpszClassName = L"MasterSwordPopout";
         registered = RegisterClassW(&wc) != 0;
         if (!registered) {
             hos_log("display: the pop-out windows' class was not registered (error %lu)", (unsigned long)GetLastError());
@@ -1730,7 +1730,7 @@ static void popouts_sync(void) {
         const float s = (float)window_dpi(hwnd) / 96.0f;
         const int w = (int)(size[0] * s + 0.5f), h = (int)(size[1] * s + 0.5f);
         const POINT at = pop_place(key, w, h);
-        HWND nw = CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW | (top ? WS_EX_TOPMOST : 0), L"LongshotPopout", L"",
+        HWND nw = CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW | (top ? WS_EX_TOPMOST : 0), L"MasterSwordPopout", L"",
                                   WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, at.x, at.y, w > 0 ? w : 1, h > 0 ? h : 1, NULL, NULL,
                                   GetModuleHandleA(NULL), NULL);
         if (!nw) {   /* (never shown: the window stays in the game's picture, UI never told it is out) */

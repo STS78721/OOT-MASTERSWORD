@@ -257,7 +257,7 @@ std::wstring game_folder(const std::wstring& exe_dir) {
 }
 
 /// Where DLSS's runtime (nvngx_dlss.dll) is, as vk_dlss.cpp's ngx_init names the folders: RX_VK_DLSS_DIR when set, the game
-/// folder's ngx, %LOCALAPPDATA%\Longshot\ngx. sl.common starts NGX with the plugins' folder and every one of
+/// folder's ngx, %LOCALAPPDATA%\MasterSword\ngx. sl.common starts NGX with the plugins' folder and every one of
 /// Preferences::pathsToPlugins as where its runtimes are (Streamline's commonEntry.cpp), and NGX keeps the folders of its
 /// first start: vk_dlss.cpp's own start comes later and its list is not used
 std::vector<std::wstring> dlss_runtime_folders(const std::wstring& game) {
@@ -266,7 +266,7 @@ std::vector<std::wstring> dlss_runtime_folders(const std::wstring& game) {
     v.push_back(game + L"\\ngx");
     // (confined, the player's own folder as the builder names it: vk_dlss.cpp runtime_dirs)
     if (const wchar_t* n = _wgetenv(L"LONGSHOT_SANDBOX_NGX"); n && *n) v.push_back(n);
-    else if (const wchar_t* l = _wgetenv(L"LOCALAPPDATA"); l && *l) v.push_back(std::wstring(l) + L"\\Longshot\\ngx");
+    else if (const wchar_t* l = _wgetenv(L"LOCALAPPDATA"); l && *l) v.push_back(std::wstring(l) + L"\\MasterSword\\ngx");
     return v;
 }
 
@@ -528,7 +528,7 @@ PFN_vkGetInstanceProcAddr dlssg_load() {
     pref.featuresToLoad = features;
     pref.numFeaturesToLoad = (uint32_t)(sizeof features / sizeof features[0]);
     pref.engine = sl::EngineType::eCustom;
-    pref.engineVersion = "longshot";
+    pref.engineVersion = "mastersword";
     pref.projectId = "7b2f5d0c-6a1e-4c39-9f84-3d5e2a1b0c96";   // (vk_dlss.cpp's NGX project id)
     pref.renderAPI = sl::RenderAPI::eVulkan;
     if (SL_FAILED(r, s.init(pref, sl::kSDKVersion))) {

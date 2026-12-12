@@ -1,7 +1,7 @@
 //! The builder's windows, shown to a person (the builder's output with no `--output`, when a desktop is there): the
 //! first run's setup (the game's .nup and the optional modules), a build's progress, an error, the crash window and its
 //! pages. Slint with only its winit back end and its software renderer (no Qt, no GPU: a crash may have been the
-//! GPU's), the Longshot Launcher's fonts embedded (Longshot Display, Atkinson Hyperlegible Next), drawn as the launcher's
+//! GPU's), the MasterSword Launcher's fonts embedded (MasterSword Display, Atkinson Hyperlegible Next), drawn as the launcher's
 //! redesign (ui/windows.slint).
 //!
 //! The windows live on a thread of their own, which runs Slint's event loop (Slint's winit back end lets it run off the
@@ -445,7 +445,7 @@ impl Ui {
         // (a page over a build's progress: a show of it asked for before is not made)
         self.state.lock().unwrap_or_else(|e| e.into_inner()).epoch += 1;
         let heading = {
-            let t = page.title.strip_prefix("Longshot: ").unwrap_or(page.title);
+            let t = page.title.strip_prefix("MasterSword: ").unwrap_or(page.title);
             let mut c = t.chars();
             c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
         };
@@ -529,7 +529,7 @@ impl Ui {
 
     /// An error, until the player closes it (Close).
     pub fn error(&self, text: &str) -> Result<(), NoWindow> {
-        self.page(&Page { title: "Longshot: the game could not be built", text, block: None, buttons: &["Close"] })
+        self.page(&Page { title: "MasterSword: the game could not be built", text, block: None, buttons: &["Close"] })
             .map(|_| ())
     }
 
@@ -808,7 +808,7 @@ fn choose(p: &SetupWindow, path: PathBuf) {
     }
     if path.to_str().is_none() {
         p.set_note(
-            "Longshot can't use that path: its name isn't Unicode. Rename the file or the folder it is in, then choose it."
+            "MasterSword can't use that path: its name isn't Unicode. Rename the file or the folder it is in, then choose it."
                 .into(),
         );
         return;
@@ -932,7 +932,7 @@ mod tests {
     #[test]
     fn the_facts_are_one_a_line_with_their_values_aligned() {
         let c = Confirm {
-            title: "Longshot: trust a mod's code?",
+            title: "MasterSword: trust a mod's code?",
             lines: &["Trust this mod's code?"],
             facts: &[("Mod", "ann.fast-travel"), ("Source", "https://mods.example/repo"), ("Code hash", "9f2c")],
             accept: "Trust",

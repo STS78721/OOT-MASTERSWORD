@@ -1,0 +1,37 @@
+# Switch Light: clean bright system-settings white/grey surfaces with crisp cyan-blue accents.
+name = "Switch Light"
+
+[colors]
+ink = "#1c2026"
+inkBright = "#0c1018"
+muted = "#5e6674"
+accent = "#0088b8"
+accentInk = "#ffffff"
+danger = "#d43c3c"
+warn = "#b05200"
+good = "#188850"
+surface = "#f2f3f7f5"
+surfaceRaised = "#fffffff8"
+surfaceSunken = "#e0e3eaf8"
+border = "#b2b8c4"
+focus = "#0076a2"
+shade = "#10141cb0"
+selected = "#007aa6"
+hover = "#0090c01f"
+backdrop = "#eef1f6"
+backdropGlow = "#c4e6f2"
+wordmark = "#181c24"
+card = "#f5f6faf2"
+cardCompact = "#f5f6fad8"
+sand = "#007aa6"
+tab = "#007aa6"
+tabHover = "#dfe4ee"
+shadow = "#00000040"
+sandInk = "#ffffff"
+
+[corners]
+small = 6
+radius = 10
+tab = 10
+card = 18
+pill = 999

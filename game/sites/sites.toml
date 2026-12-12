@@ -92,6 +92,7 @@ args = ["s0:f32:speed"]
 signature_offset = 0x30
 signature = "f9400108 39495115"
 builds.e0f3ccfa = { fn = "f_80643f10" }
+builds.b2881798 = { fn = "f_806015e0" }
 
 [[site]]
 name = "camera.pitchSpeed"
@@ -104,6 +105,7 @@ args = ["s0:f32:speed"]
 signature_offset = 0x1c
 signature = "aa0003f4 f9440d08"
 builds.e0f3ccfa = { fn = "f_80643b60" }
+builds.b2881798 = { fn = "f_80601230", signature = "aa0003f4 f944d508 f9400108 39495113" }
 
 [[site]]
 name = "camera.yawSpeedLevel2"
@@ -116,6 +118,7 @@ args = ["s0:f32:speed"]
 signature_offset = 0x8
 signature = "910003fd 94000000/fc000000 94000000/fc000000 52800041"
 builds.e0f3ccfa = { fn = "f_82ea21f0" }
+builds.b2881798 = { fn = "f_82e766c0" }
 
 [[site]]
 name = "camera.pitchSpeedLevel2"
@@ -128,6 +131,7 @@ args = ["s0:f32:speed"]
 signature_offset = 0x20
 signature = "52800041 94000000/fc000000 bd400008"
 builds.e0f3ccfa = { fn = "f_82ea2220" }
+builds.b2881798 = { fn = "f_82e766f0" }
 
 # Native mouse look (game_core::camera::mouse).
 [[site]]
@@ -403,6 +407,7 @@ args = ["x0:ptr:stream", "x1:ptr:src", "w2:i32:size", "x3:ptr:ddict"]
 signature_offset = 0x24
 signature = "39400008 2a0203f7"   # (ldrb w8, [x0]; mov w23, w2)
 builds.e0f3ccfa = { fn = "f_80115c80" }
+builds.b2881798 = { fn = "f_8013d4a0" }
 
 [[site]]
 name = "zstd.frames"
@@ -430,6 +435,7 @@ thread = "worker"
 signature_offset = 0x28
 signature = "d107c3ff aa0103fb"   # (sub sp, sp, #0x1f0; mov x27, x1)
 builds.e0f3ccfa = { fn = "f_81b47080" }
+builds.b2881798 = { fn = "f_81b1c180" }
 
 # Havok cloth on host kernels with HOS_NATIVE_CLOTH (game/crates/cloth: its kernels/*.cpp, and the hooks in src/): a kernel does a
 # pass or a loop of the cloth's step with the game's exact results, or declines and the lifted code runs it. Three whole
@@ -447,6 +453,7 @@ args = ["w0:u32:count", "x1:ptr:slots", "x3:ptr:records"]
 # e0f3ccfa: the bending pass, f_81c7f880 (one caller).
 signature = "7100041f 5400000b/ff00001f 90000008/9f00001f fd400080"   # (cmp w0, #1; b.lt *; adrp x8, *; ldr d0, [x4])
 builds.e0f3ccfa = { fn = "f_81c7f880" }
+builds.b2881798 = { fn = "f_81c54980" }
 
 [[site]]
 name = "cloth.anchor"
@@ -462,6 +469,7 @@ args = ["x0:ptr:constraint", "x1:ptr:slots", "x3:ptr:skin"]
 signature_offset = 0x3e8
 signature = "2f00e407 14000000/fc000000 d65f03c0 00000000 00000000 00000000 bd406c00"   # (movi d7, #0; b *; ret; padding; f_81c7c100's ldr s0, [x0, #0x6c])
 builds.e0f3ccfa = { fn = "f_81c7bd00" }
+builds.b2881798 = { fn = "f_81c50e00" }
 
 [[site]]
 name = "cloth.matrices"
@@ -476,6 +484,7 @@ args = ["x0:ptr:matrix", "w4:u32:count", "x5:ptr:out"]
 signature_offset = 0x1adc
 signature = "6cc53bef d65f03c0 d503237f"   # (ldp d15, d14, [sp], #0x50; ret; f_81ce1a24's pacibsp)
 builds.e0f3ccfa = { fn = "f_81cdff40" }
+builds.b2881798 = { fn = "f_81cb5040" }
 
 [[site]]
 name = "cloth.links"
@@ -490,6 +499,7 @@ args = ["x20:ptr:set", "w9:u32:count"]
 signature_offset = 0x17c
 signature = "b9403289 7100053f 5400000b/ff00001f f940168a 12bff00b 9100114a"   # (ldr w9, [x20, #0x30]; cmp w9, #1; b.lt *; ldr x10, [x20, #0x28]; mov w11, #0x7fffff; add x10, x10, #4)
 builds.e0f3ccfa = { fn = "f_81c86720", offset = 0x19c, to = 0x258 }   # (the set-up's last nop) # (the loop's way out: ldrb w9, [x25])
+builds.b2881798 = { fn = "f_81c5b820", offset = 0x19c, to = 0x258 }
 
 [[site]]
 name = "cloth.linksEnd"
@@ -499,6 +509,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81c86720", within = "cloth.links", offset = 0x258 }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81c5b820", within = "cloth.links", offset = 0x258 }
 
 [[site]]
 name = "cloth.bendLinks"
@@ -512,6 +523,7 @@ args = ["x20:ptr:set", "w9:u32:count"]
 signature_offset = 0x17c
 signature = "b9403289 7100053f 5400000b/ff00001f 9000000b/9f00001f"   # (ldr w9, [x20, #0x30]; cmp w9, #1; b.lt *; adrp x11, *)
 builds.e0f3ccfa = { fn = "f_81c7d2e0", offset = 0x19c, to = 0x27c }   # (the set-up's nop, before the first record) # (the loop's way out: ldrb w9, [x25])
+builds.b2881798 = { fn = "f_81c523e0", offset = 0x19c, to = 0x27c }
 
 [[site]]
 name = "cloth.bendLinksEnd"
@@ -521,6 +533,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81c7d2e0", within = "cloth.bendLinks", offset = 0x27c }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81c523e0", within = "cloth.bendLinks", offset = 0x27c }
 
 [[site]]
 name = "cloth.tethers"
@@ -534,6 +547,7 @@ args = ["x20:ptr:set", "w9:u32:count"]
 signature_offset = 0x174
 signature = "b9403289 7100053f 5400000b/ff00001f f940168a 2f00e407"   # (ldr w9, [x20, #0x30]; cmp w9, #1; b.lt *; ldr x10, [x20, #0x28]; movi d7, #0)
 builds.e0f3ccfa = { fn = "f_81c88940", offset = 0x19c, to = 0x228 }   # (the set-up's last nop) # (the loop's way out: ldrb w9, [x24])
+builds.b2881798 = { fn = "f_81c5da40", offset = 0x19c, to = 0x228 }
 
 [[site]]
 name = "cloth.tethersEnd"
@@ -543,6 +557,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81c88940", within = "cloth.tethers", offset = 0x228 }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81c5da40", within = "cloth.tethers", offset = 0x228 }
 
 [[site]]
 name = "cloth.boxes"
@@ -557,6 +572,7 @@ args = ["x20:ptr:instance"]
 signature_offset = 0x13c
 signature = "90000009/9f00001f f9434129 b9402a8a"   # (adrp x9, *; ldr x9, [x9, #0x680]; ldr w10, [x20, #0x28])
 builds.e0f3ccfa = { fn = "f_81b38800", offset = 0x13c, to = 0x214 }   # (the set-up's adrp) # (the loop's way out: ldr x10, [x20, #0x2d8])
+builds.b2881798 = { fn = "f_81b0d900", offset = 0x13c, to = 0x214, signature = "90000009/9f00001f f943ed29 b9402a8a" }
 
 [[site]]
 name = "cloth.boxesEnd"
@@ -566,6 +582,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81b38800", within = "cloth.boxes", offset = 0x214 }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81b0d900", within = "cloth.boxes", offset = 0x214 }
 
 [[site]]
 name = "cloth.cull"
@@ -579,6 +596,7 @@ args = ["x19:ptr:instance", "x20:ptr:particles", "w22:u32:count"]
 signature_offset = 0x278
 signature = "710006df 36000018/fff8001f 5400000b/ff00001f f940228a"   # (cmp w22, #1; tbz w24, #0, *; b.lt *; ldr x10, [x20, #0x40])
 builds.e0f3ccfa = { fn = "f_81b5a3c0", offset = 0x278, to = 0x39c }   # (cmp w22, #1) # (the loop's way out: str w28, [sp, #0x70])
+builds.b2881798 = { fn = "f_81b2f4c0", offset = 0x278, to = 0x39c }
 
 [[site]]
 name = "cloth.cullEnd"
@@ -588,6 +606,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81b5a3c0", within = "cloth.cull", offset = 0x39c }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81b2f4c0", within = "cloth.cull", offset = 0x39c }
 
 [[site]]
 name = "cloth.verlet"
@@ -602,6 +621,7 @@ args = ["x22:ptr:instance", "w25:u32:count"]
 signature_offset = 0x468
 signature = "f94007e8 11000f29"   # (ldr x8, [sp, #8]; add w9, w25, #3)
 builds.e0f3ccfa = { fn = "f_81c66a60", offset = 0x468, to = 0x650 }   # (ldr x8, [sp, #8]) # (the loop's way out)
+builds.b2881798 = { fn = "f_81c3bb60", offset = 0x468, to = 0x650 }
 
 [[site]]
 name = "cloth.verletEnd"
@@ -611,6 +631,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81c66a60", within = "cloth.verlet", offset = 0x650 }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81c3bb60", within = "cloth.verlet", offset = 0x650 }
 
 [[site]]
 name = "cloth.capsule"
@@ -625,6 +646,7 @@ args = ["x20:ptr:collidable", "x12:u64:end"]
 signature_offset = 0x114
 signature = "ad0387e0 14000000/fc000000"   # (stp q0, q1, [sp, #0x70]; b *)
 builds.e0f3ccfa = { fn = "f_81b8c000", offset = 0x118, to = 0x58b4 }   # (b to the record loop) # (the record loop's way out)
+builds.b2881798 = { fn = "f_81b61100", offset = 0x118, to = 0x58b4 }
 
 [[site]]
 name = "cloth.capsuleRecordsEnd"
@@ -634,6 +656,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81b8c000", within = "cloth.capsule", offset = 0x58b4 }   # (the record loop's way out)
+builds.b2881798 = { fn = "f_81b61100", within = "cloth.capsule", offset = 0x58b4 }
 
 [[site]]
 name = "cloth.capsuleTail"
@@ -648,6 +671,7 @@ guards = [
     { offset = 0x58bc, signature = "72000d29 54000000/ff00001f 1e2e1000 2f00e401 12bff00a" },   # (ands w9, w9, #0xf; b.eq *; fmov s0, #1.0; movi d1, #0; mov w10, #0x7fffff)
 ]
 builds.e0f3ccfa = { fn = "f_81b8c000", within = "cloth.capsule", offset = 0x58d0, to = 0x11068 }   # (b to the loop of the particles left over) # (the routine's way out)
+builds.b2881798 = { fn = "f_81b61100", within = "cloth.capsule", offset = 0x58d0, to = 0x11068 }
 
 [[site]]
 name = "cloth.capsuleEnd"
@@ -657,6 +681,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81b8c000", within = "cloth.capsule", offset = 0x11068 }   # (the routine's way out: add sp, sp, #0x4e0)
+builds.b2881798 = { fn = "f_81b61100", within = "cloth.capsule", offset = 0x11068 }
 
 [[site]]
 name = "cloth.sphere"
@@ -670,6 +695,7 @@ args = ["x20:ptr:collidable", "x12:u64:end"]
 signature_offset = 0xe0
 signature = "3dc09da0 3d8027e0 14000000/fc000000"   # (ldr q0, [x13, #0x270]; str q0, [sp, #0x90]; b *)
 builds.e0f3ccfa = { fn = "f_81c1a240", offset = 0xe8, to = 0x560c }   # (b to the record loop) # (the record loop's way out)
+builds.b2881798 = { fn = "f_81bef340", offset = 0xe8, to = 0x560c }
 
 [[site]]
 name = "cloth.sphereRecordsEnd"
@@ -679,6 +705,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81c1a240", within = "cloth.sphere", offset = 0x560c }   # (the record loop's way out)
+builds.b2881798 = { fn = "f_81bef340", within = "cloth.sphere", offset = 0x560c }
 
 [[site]]
 name = "cloth.skin"
@@ -697,6 +724,7 @@ guards = [
     { offset = 0x6bec, signature = "1100054a 6b09015f 54000000/ff00001f" },   # (add w10, w10, #1; cmp w10, w9; b.eq *)
 ]
 builds.e0f3ccfa = { fn = "f_81db9a40", offset = 0x6bf8, to = 0x7830 }   # (the loop's head: prfm pldl1keep, [x27, #0x80]) # (the loop's way out)
+builds.b2881798 = { fn = "f_81d8eb40", offset = 0x6bf8, to = 0x7830 }
 
 [[site]]
 name = "cloth.skinEnd"
@@ -706,6 +734,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_81db9a40", within = "cloth.skin", offset = 0x7830 }   # (the loop's way out)
+builds.b2881798 = { fn = "f_81d8eb40", within = "cloth.skin", offset = 0x7830 }
 
 [[site]]
 name = "cloth.bones"
@@ -750,6 +779,7 @@ guards = [
     { offset = 0x117c, signature = "39400669 37000009/fff8001f 6d5323e9 6d522beb" },
 ]
 builds.e0f3ccfa = { fn = "f_808226e0", offset = 0x48c, to = 0x117c }   # (the cell loop's set-up) # (the way on after the Hi-Z pyramid)
+builds.b2881798 = { fn = "f_807ee060", offset = 0x48c, to = 0x117c }
 
 [[site]]
 name = "occ.rasterEnd"
@@ -759,6 +789,7 @@ at = "before"
 shape = "event"
 thread = "worker"
 builds.e0f3ccfa = { fn = "f_808226e0", within = "occ.raster", offset = 0x117c }   # (the way on)
+builds.b2881798 = { fn = "f_807ee060", within = "occ.raster", offset = 0x117c }
 
 # A movie's frame count above a 60 cap (issue 1742; game_core::video).
 [[site]]
@@ -777,6 +808,7 @@ args = ["x20:ptr:player", "w8:u32:count"]
 signature_offset = 0xb4
 signature = "b942fa88 11000508 b902fa88 14000000/fc000000"   # (ldr w8, [x20, #0x2f8]; add w8, w8, #1; str w8, [x20, #0x2f8]; b *)
 builds.e0f3ccfa = { fn = "f_83b7c710", offset = 0xb8 }
+builds.b2881798 = { fn = "f_83b5e050", offset = 0xb8 }
 
 # Scene format (host/nn_vi.c hos_scene_rgba16f: a mod asks for it, the hdr system mod with Native HDR and PsychoV35).
 [[site]]
@@ -795,6 +827,7 @@ args = ["w9:u32:format"]
 signature_offset = 0xe0
 signature = "5280058a 2a490ee9 7100013f 52800349 1a891149"   # (mov w10, #0x2c; orr w9, w23, w9, lsr #3; cmp w9, #0; mov w9, #0x1a; csel w9, w10, w9, ne)
 builds.e0f3ccfa = { fn = "f_80672260", offset = 0xec }
+builds.b2881798 = { fn = "f_80633870", offset = 0xec }
 
 # The mods' damage rules (game/crates/game-core's rules; docs/dev/reference/actors.md). Before player.lifeHit at the same
 # instruction, so it runs first: the Debug tab's scale is applied to the ruled hit.
@@ -987,6 +1020,7 @@ args = ["s10:f32:step"]
 signature_offset = 0xf64
 signature = "f85d83a8 1e2e1009 1e292140 54000005/ff00001f"   # (ldur x8, [x29, #-0x28]; fmov s9, #1.0; fcmp s10, s9; b.pl *)
 builds.e0f3ccfa = { fn = "f_82c59eb0", offset = 0xf70 }
+builds.b2881798 = { fn = "f_82c2dd90", offset = 0xf70 }
 
 # A box light taken again from its pool starts neutral (game_core::fixes::box_light).
 [[site]]
@@ -1052,6 +1086,7 @@ args = ["w1:u32:steps", "s0:f32:scaled", "s1:f32:perFrame"]
 signature_offset = 0x60
 signature = "bd403b20 bd440d02 f9400008 5e21d821 1f010800 1e380001 b902c801"   # (ldr s0, [x25, #0x38]; ...; fmadd s0, s0, s1, s2; fcvtzs w1, s0; str w1, [x0, #0x2c8])
 builds.e0f3ccfa = { fn = "f_838ceb80", offset = 0x74 }
+builds.b2881798 = { fn = "f_838acdd0", offset = 0x74, signature = "bd403b20 bd45e102 f9400008 5e21d821 1f010800 1e380001 b902c801" }
 
 [[site]]
 name = "physics.solverStepsOther"
@@ -1064,6 +1099,7 @@ args = ["w1:u32:steps", "s0:f32:scaled", "s1:f32:perFrame"]
 signature_offset = 0xfc
 signature = "bd403a60 bd440d02 f9400008 5e21d821 1f010800 1e380001 b902c801"   # (ldr s0, [x19, #0x38]; ...; fcvtzs w1, s0; str w1, [x0, #0x2c8])
 builds.e0f3ccfa = { fn = "f_838cfc10", offset = 0x110 }
+builds.b2881798 = { fn = "f_838ade60", offset = 0x110, signature = "bd403a60 bd45e102 f9400008 5e21d821 1f010800 1e380001 b902c801" }
 
 # Above a Frame rate cap of 60, the sound job at 60 Hz and the music manager's time and flags (game_core::fixes::high_fps; at
 # a cap of 60 the host hands back what the game computed).
@@ -1253,6 +1289,7 @@ args = ["x20:ptr:controller", "x23:ptr:body"]
 signature_offset = 0x1b4
 signature = "f9407a97 2d478682 bd404680"   # (ldr x23, [x20, #0xf0]; ldp s2, s1, [x20, #0x3c]; ldr s0, [x20, #0x44])
 builds.e0f3ccfa = { fn = "f_804f5030", offset = 0x1b4 }
+builds.b2881798 = { fn = "f_80200fe0", offset = 0x1b4 }
 
 [[site]]
 name = "physics.driveTargetOther"
@@ -1265,6 +1302,7 @@ args = ["x20:ptr:controller", "x24:ptr:body"]
 signature_offset = 0xe6c
 signature = "f9407a98 2d478682 bd404680"   # (ldr x24, [x20, #0xf0]; ldp s2, s1, [x20, #0x3c]; ldr s0, [x20, #0x44])
 builds.e0f3ccfa = { fn = "f_804f5030", offset = 0xe6c }
+builds.b2881798 = { fn = "f_80200fe0", offset = 0xdec, signature_offset = 0xdec }
 
 # Below 60 fps, Havok cloth (Link's cap, romfs Phive/Cloth; game_core::fixes::high_fps).
 [[site]]
@@ -1282,6 +1320,7 @@ args = ["x22:ptr:context", "s0:f32:seconds"]
 signature_offset = 0x220
 signature = "fd4006c0 bd417ea1 1e211800"   # (ldr d0, [x22, #8]; ldr s1, [x21, #0x17c]; fdiv s0, s0, s1)
 builds.e0f3ccfa = { fn = "f_81b3aa48", offset = 0x220 }
+builds.b2881798 = { fn = "f_81b0fb48", offset = 0x220 }
 
 # Counters that add the frame step, or the step times a whole number, cut to whole frames (game/crates/game-core/src/video.rs
 # frame_whole, frame_whole_times; registered in game/crates/game-core/src/engine.rs).
@@ -1312,6 +1351,7 @@ args = ["x19:ptr:indicator", "s0:f32:amount"]
 signature_offset = 0x4a8
 signature = "1e230181 1e210800 1e38000c 6b09011f"   # (ucvtf s1, w12; fmul s0, s0, s1; fcvtzs w12, s0; cmp w8, w9)
 builds.e0f3ccfa = { fn = "f_80a87e50", offset = 0x4b0 }
+builds.b2881798 = { fn = "f_8035dac0", offset = 0x850, signature_offset = 0x848 }
 
 [[site]]
 name = "frame.wholeWater"
@@ -1324,6 +1364,7 @@ args = ["x21:ptr:water", "w8:u32:substeps", "s0:f32:amount"]
 signature_offset = 0x314
 signature = "b9404e68 1e380009 9000001b/9f00001f"   # (ldr w8, [x19, #0x4c]; fcvtzs w9, s0; adrp x27, *)
 builds.e0f3ccfa = { fn = "f_800672e0", offset = 0x318 }
+builds.b2881798 = { fn = "f_80070cc0", offset = 0x318, signature = "b9404e68 1e380009 9000001c/9f00001f" }
 
 [[site]]
 name = "frame.wholeTimeOfDay"
@@ -1336,6 +1377,7 @@ args = ["x19:ptr:clock", "s0:f32:amount"]
 signature_offset = 0x4c
 signature = "1e202800 1e380008 b9003e68"   # (fadd s0, s0, s0; fcvtzs w8, s0; str w8, [x19, #0x3c])
 builds.e0f3ccfa = { fn = "f_803edf70", offset = 0x50 }
+builds.b2881798 = { fn = "f_803ed710", offset = 0x54, signature_offset = 0x50 }
 
 [[site]]
 name = "frame.wholeScarecrowPlay"
@@ -1348,6 +1390,7 @@ args = ["x19:ptr:song", "s0:f32:amount"]
 signature_offset = 0x15c
 signature = "bd401100 1e390008 0b080128 b8346a68"   # (ldr s0, [x8, #0x10]; fcvtzu w8, s0; add w8, w9, w8; str w8, [x19, x20])
 builds.e0f3ccfa = { fn = "f_832b32b0", offset = 0x160 }
+builds.b2881798 = { fn = "f_832834e0", offset = 0x160 }
 
 [[site]]
 name = "frame.wholeScarecrowRecord"
@@ -1360,6 +1403,7 @@ args = ["x9:ptr:counter", "s0:f32:amount"]
 signature_offset = 0x2c4
 signature = "bd401100 1e390008 0b080148 14000000/fc000000"   # (ldr s0, [x8, #0x10]; fcvtzu w8, s0; add w8, w10, w8; b *)
 builds.e0f3ccfa = { fn = "f_832b6840", offset = 0x2c8 }
+builds.b2881798 = { fn = "f_83286a70", offset = 0x2c8 }
 
 [[site]]
 name = "frame.wholeScarecrowLast"
@@ -1372,6 +1416,7 @@ args = ["x19:ptr:song", "s0:f32:amount"]
 signature_offset = 0x34
 signature = "bd401100 1e390008 0b080128 b905fe88"   # (ldr s0, [x8, #0x10]; fcvtzu w8, s0; add w8, w9, w8; str w8, [x20, #0x5fc])
 builds.e0f3ccfa = { fn = "f_832b2690", offset = 0x38 }
+builds.b2881798 = { fn = "f_832828c0", offset = 0x38 }
 
 [[site]]
 name = "frame.wholeFloorWeb"
@@ -1384,6 +1429,7 @@ args = ["x19:ptr:web", "s0:f32:amount"]
 signature_offset = 0x4c
 signature = "1e201900 1e380016 bd4b8a60"   # (fdiv s0, s8, s0; fcvtzs w22, s0; ldr s0, [x19, #0xb88])
 builds.e0f3ccfa = { fn = "f_80652cb0", offset = 0x50 }
+builds.b2881798 = { fn = "f_8063d0e0", offset = 0x50 }
 
 # A moving floor's carry above 60 fps (issue 439; game_core::fixes::high_fps).
 [[site]]
@@ -1403,6 +1449,7 @@ args = ["s0:f32:invDt"]
 signature_offset = 0x298
 signature = "f9400328 f9406108 bd402900 52a85908 1e270101 1e212000 5400000c/ff00001f"   # (ldr x8, [x25]; ldr x8, [x8, #0xc0]; ldr s0, [x8, #0x28]; mov w8, #0x42c80000; fmov s1, w8; fcmp s0, s1; b.gt *)
 builds.e0f3ccfa = { fn = "f_80159dc0", offset = 0x2b0 }
+builds.b2881798 = { fn = "f_8021dd40", offset = 0x1aac, signature_offset = 0x1a94 }
 
 [[site]]
 name = "physics.floorCarryOther"
@@ -1415,6 +1462,7 @@ args = ["s0:f32:invDt"]
 signature_offset = 0x270
 signature = "bd402900 52a85908 1e270101 1e212000 5400000c/ff00001f 39424b28 37080008/fff8001f f94006a0"   # (ldr s0, [x8, #0x28]; ...; b.gt *; ldrb w8, [x25, #0x92]; tbnz w8, #1, *; ldr x0, [x21, #8])
 builds.e0f3ccfa = { fn = "f_8015d490", offset = 0x280 }
+builds.b2881798 = { fn = "f_8021d360", offset = 0x280 }
 
 [[site]]
 name = "physics.floorCarryThird"
@@ -1427,6 +1475,7 @@ args = ["s0:f32:invDt"]
 signature_offset = 0x1dc
 signature = "bd402900 52a85908 1e270101 1e212000 5400000c/ff00001f 39424b28 37080008/fff8001f f9400680"   # (ldr s0, [x8, #0x28]; ...; b.gt *; ldrb w8, [x25, #0x92]; tbnz w8, #1, *; ldr x0, [x20, #8])
 builds.e0f3ccfa = { fn = "f_838baa40", offset = 0x1ec }
+builds.b2881798 = { fn = "f_83898c50", offset = 0x228, signature_offset = 0x218 }
 
 # The OptimizeChangeBank thread's allocations tried again when their heap is full (issue 1697; game_core::fixes::heap_retry;
 # from TomShafford/Hookshot 55d68e8cd6 and 65c1998222).
@@ -1757,6 +1806,7 @@ args = ["x20:ptr:entry", "s8:f32:step"]
 signature_offset = 0x15c
 signature = "b9000288 37180009/fff8001f 1e210902 bd400e81"   # (str w8, [x20]; tbnz w9, #3, *; fmul s2, s8, s1; ldr s1, [x20, #0xc])
 builds.e0f3ccfa = { fn = "f_802cfca0", offset = 0x164 }
+builds.b2881798 = { fn = "f_802a1b60", offset = 0x168, signature_offset = 0x160 }
 
 [[site]]
 name = "anim.loopStepOther"
@@ -1770,6 +1820,7 @@ args = ["x20:ptr:entry", "s8:f32:step"]
 signature_offset = 0x528
 signature = "b9000288 37180009/fff8001f 1e200901 bd400e80"   # (str w8, [x20]; tbnz w9, #3, *; fmul s1, s8, s0; ldr s0, [x20, #0xc])
 builds.e0f3ccfa = { fn = "f_802cfca0", offset = 0x530 }
+builds.b2881798 = { fn = "f_802a1b60", offset = 0x520, signature_offset = 0x518 }
 
 [[site]]
 name = "anim.loopPose"
@@ -1782,6 +1833,7 @@ args = ["x22:ptr:at", "s0:f32:time"]
 signature_offset = 0x3a4
 signature = "2d408ac1 a94102c8 d63f0100 bd0002c0"   # (ldp s1, s2, [x22, #4]; ldp x8, x0, [x22, #0x10]; blr x8; str s0, [x22])
 builds.e0f3ccfa = { fn = "f_80944aa0", offset = 0x3b0 }
+builds.b2881798 = { fn = "f_80887c20", offset = 0x3a8, signature_offset = 0x39c }
 
 # The saved steering rate above 60 fps (issue 312; game_core::fixes::high_fps).
 [[site]]
@@ -1802,6 +1854,7 @@ args = ["s0:f32:turn", "s1:f32:bound", "s8:f32:step"]
 signature_offset = 0x230
 signature = "1e2abc00 6d432beb 1e210801 1e280800 6d4423e9"   # (fcsel s0, s0, s10, lt; ldp d11, d10, [sp, #0x30]; fmul s1, s0, s1; fmul s0, s0, s8; ldp d9, d8, [sp, #0x40])
 builds.e0f3ccfa = { fn = "f_8263e8e0", offset = 0x238 }
+builds.b2881798 = { fn = "f_82613aa0", offset = 0x238 }
 
 [[site]]
 name = "steer.rateUpper"
@@ -1814,6 +1867,7 @@ args = ["s0:f32:turn", "s8:f32:step"]
 signature_offset = 0x230
 signature = "1e2abc00 6d432beb 1e210801 1e280800 6d4423e9"
 builds.e0f3ccfa = { fn = "f_8263e8e0", offset = 0x23c }
+builds.b2881798 = { fn = "f_82613aa0", offset = 0x23c }
 
 # Navi's turn above 60 fps (game_core::fixes::high_fps).
 [[site]]
@@ -1833,6 +1887,7 @@ args = ["s0:f32:headingX", "s1:f32:headingY", "s2:f32:headingZ", "s8:f32:upX", "
 signature_offset = 0x9f8
 signature = "385943a8 0a140114 1e2a0823"   # (ldurb w8, [x29, #-0x6c]; and w20, w8, w20; fmul s3, s1, s10)
 builds.e0f3ccfa = { fn = "f_808b5ff0", offset = 0x9f8 }
+builds.b2881798 = { fn = "f_808795e0", offset = 0x9cc, signature_offset = 0x9cc }
 
 # The follow camera's centering above 60 fps (issue 3618; game_core::fixes::high_fps).
 [[site]]
@@ -1978,6 +2033,7 @@ args = ["x24:ptr:block"]
 signature_offset = 0xe0c
 signature = "9107d308 b8373108"   # (add x8, x24, #0x1f4; ldset w23, w8, [x8])
 builds.e0f3ccfa = { fn = "f_800998a0", offset = 0xe10 }
+builds.b2881798 = { fn = "f_80082440", offset = 0xe08, signature_offset = 0xe04 }
 
 [[site]]
 name = "barrier.orClaimOther"
@@ -1991,6 +2047,7 @@ args = ["x24:ptr:block"]
 signature_offset = 0xe20
 signature = "9107f308 b8373108"   # (add x8, x24, #0x1fc; ldset w23, w8, [x8])
 builds.e0f3ccfa = { fn = "f_800998a0", offset = 0xe24 }
+builds.b2881798 = { fn = "f_80082440", offset = 0xe1c, signature_offset = 0xe18 }
 
 [[site]]
 name = "barrier.orGather"
@@ -2004,6 +2061,7 @@ args = ["x24:ptr:block"]
 signature_offset = 0xe44
 signature = "91080308 b8373108"   # (add x8, x24, #0x200; ldset w23, w8, [x8])
 builds.e0f3ccfa = { fn = "f_800998a0", offset = 0xe48 }
+builds.b2881798 = { fn = "f_80082440", offset = 0xe40, signature_offset = 0xe3c }
 
 [[site]]
 name = "barrier.orDone"
@@ -2017,6 +2075,7 @@ args = ["x24:ptr:block"]
 signature_offset = 0x1140
 signature = "91082308 5280002b b94073e9 b8293108"   # (add x8, x24, #0x208; mov w11, #1; ldr w9, [sp, #0x70]; ldset w9, w8, [x8])
 builds.e0f3ccfa = { fn = "f_800998a0", offset = 0x114c }
+builds.b2881798 = { fn = "f_80082440", offset = 0x114c }
 
 [[site]]
 name = "barrier.orOther"
@@ -2030,6 +2089,7 @@ args = ["x19:ptr:block"]
 signature_offset = 0x70
 signature = "9108427b 94000000/fc000000 d5033bbf b83a3368"   # (add x27, x19, #0x210; bl *; dmb ish; ldset w26, w8, [x27])
 builds.e0f3ccfa = { fn = "f_800738e0", offset = 0x7c }
+builds.b2881798 = { fn = "f_800930a0", offset = 0x7c }
 
 [[site]]
 name = "barrier.orOtherSecond"
@@ -2056,6 +2116,7 @@ args = ["x26:ptr:block"]
 signature_offset = 0x300
 signature = "91088348 1ad522e9 d5033bbf b8293108"   # (add x8, x26, #0x220; lsl w9, w23, w21; dmb ish; ldset w9, w8, [x8])
 builds.e0f3ccfa = { fn = "f_8007e200", offset = 0x30c }
+builds.b2881798 = { fn = "f_80093ae0", offset = 0x2fc, signature_offset = 0x2f0 }
 
 # Dynamic resolution (Lichii's "Max Resolution" patch; host/nn_vi.c hos_fixed_resolution, hos_dynres_runs and
 # hos_fixed_scale_bits).
@@ -2073,6 +2134,7 @@ args = ["w8:u32:flags"]
 signature_offset = 0x12c
 signature = "b9409508 36000008/fff8001f"   # (ldr w8, [x8, #0x94]; tbz w8, #0, *)
 builds.e0f3ccfa = { fn = "f_80825aa0", offset = 0x130 }
+builds.b2881798 = { fn = "f_80801c80", offset = 0x130 }
 
 [[site]]
 name = "dynres.dynamicFrame"
@@ -2084,6 +2146,7 @@ thread = "worker"
 signature_offset = 0x12c
 signature = "b9409508 36000008/fff8001f"
 builds.e0f3ccfa = { fn = "f_80825aa0", offset = 0x134 }
+builds.b2881798 = { fn = "f_80801c80", offset = 0x134 }
 
 [[site]]
 name = "dynres.fixedScale"
@@ -2096,6 +2159,7 @@ args = ["w9:u32:scaleBits"]
 signature_offset = 0x978
 signature = "d2c00028 9a888128 52a7f009"   # (mov x8, #0x100000000; csel x8, x9, x8, hi; mov w9, #0x3f800000)
 builds.e0f3ccfa = { fn = "f_80825aa0", offset = 0x980 }
+builds.b2881798 = { fn = "f_80801c80", offset = 0x984, signature_offset = 0x97c }
 
 # The fixed path's scale (hos_fixed_scale_bits: the Insert menu's Resolution) reaching the 3D (game_core::render's callbacks,
 # installed by game_core::engine).
@@ -2117,6 +2181,7 @@ args = ["x20:ptr:object", "w8:u32:recompute"]
 signature_offset = 0xcf8
 signature = "52800108 b94e2e89 2a080128 b90e2e88 f9471288 f27d051f"   # (mov w8, #8; ldr w9, [x20, #0xe2c]; orr w8, w9, w8; str w8, [x20, #0xe2c]; ldr x8, [x20, #0xe20]; tst x8, #0x18)
 builds.e0f3ccfa = { fn = "f_831f3200", offset = 0xcfc }
+builds.b2881798 = { fn = "f_831c72a0", offset = 0xcf4, signature_offset = 0xcf0 }
 
 [[site]]
 name = "render.fixedScaleFlags"
@@ -2129,6 +2194,7 @@ args = ["x20:ptr:object", "x8:u64:flags"]
 signature_offset = 0xcf8
 signature = "52800108 b94e2e89 2a080128 b90e2e88 f9471288 f27d051f"
 builds.e0f3ccfa = { fn = "f_831f3200", offset = 0xd08 }
+builds.b2881798 = { fn = "f_831c72a0", offset = 0xd00, signature_offset = 0xcf0 }
 
 # The present and the output preview's window swap (host/nvn_native.c holds their state; host/hos_thread.c the present
 # poll's sleeps). Their C handlers were HLE code that matched the guest's return address (x30) in nvnEventGetValue,
@@ -2146,6 +2212,7 @@ args = ["x0:ptr:event", "x8:ptr:getValue"]
 signature_offset = 0x1c8
 signature = "b94166c8 910382d7 f9400318/ffc003ff 8b081ae0 f9400308 d63f0100 7100041f"   # (ldr w8, [x22, #0x164]; add x23, x22, #0xe0; ldr x24, [x24, *]; add x0, x23, x8, lsl #6; ldr x8, [x24]; blr x8; cmp w0, #1)
 builds.e0f3ccfa = { fn = "f_805902c0", offset = 0x1dc }
+builds.b2881798 = { fn = "f_8052d6b0", offset = 0x1dc }
 
 [[site]]
 name = "present.eventPollLoop"
@@ -2158,6 +2225,7 @@ args = ["x0:ptr:event", "x8:ptr:getValue"]
 signature_offset = 0x260
 signature = "b94166c8 8b081ae0 f9400308 d63f0100 7100041f"   # (ldr w8, [x22, #0x164]; add x0, x23, x8, lsl #6; ldr x8, [x24]; blr x8; cmp w0, #1)
 builds.e0f3ccfa = { fn = "f_805902c0", offset = 0x26c }
+builds.b2881798 = { fn = "f_8052d6b0", offset = 0x26c }
 
 # e0f3ccfa: f_8049dd00 sizes each shadow-casting character's shadow map every frame: the side is a float product (a factor of
 # the camera's distance, clamped to 0.01-5.0, times the object's base side at +0x6b0) made an integer, at least 1 (fcvtzs; cmp;
@@ -2175,6 +2243,7 @@ args = ["w8:u32:side", "x27:ptr:shadow"]
 signature_offset = 0x14d4
 signature = "bd46b361 1e200980 5e21d821 1e210800 1e380008 7100051f 1a9fc508 b905eb68"   # (ldr s1, [x27, #0x6b0]; fmul s0, s12, s0; scvtf s1, s1; fmul s0, s0, s1; fcvtzs w8, s0; cmp w8, #1; csinc w8, w8, wzr, gt; str w8, [x27, #0x5e8])
 builds.e0f3ccfa = { fn = "f_8049dd00", offset = 0x14f0 }
+builds.b2881798 = { fn = "f_80470680", offset = 0x14f0 }
 
 [[site]]
 name = "frame.limiterWait"
@@ -2187,6 +2256,7 @@ args = ["x0:ptr:sync", "x1:u64:timeout", "x8:ptr:syncWait"]
 signature_offset = 0xa0
 signature = "8b090d0a 7100093f 9a883148 f9400100 90000008/9f00001f 9103c108 f9400108 d63f0100"   # (add x10, x8, x9, lsl #3; cmp w9, #2; csel x8, x10, x8, lo; ldr x0, [x8]; adrp x8, *; add x8, x8, #0xf0; ldr x8, [x8]; blr x8)
 builds.e0f3ccfa = { fn = "f_8042cd20", offset = 0xbc }
+builds.b2881798 = { fn = "f_803d9890", offset = 0xbc }
 
 [[site]]
 name = "present.pollSleep"
@@ -2199,6 +2269,7 @@ args = ["x0:i64:span", "x22:ptr:present", "x23:ptr:events", "x24:ptr:getValueSlo
 signature_offset = 0x24c
 signature = "9b5a7d08 9347fd09 8b48fd20 94000000/fc000000 94000000/fc000000 b94166c8"   # (smulh x8, x8, x26; asr x9, x8, #7; add x0, x9, x8, lsr #63; bl *; bl *; ldr w8, [x22, #0x164])
 builds.e0f3ccfa = { fn = "f_805902c0", offset = 0x25c }
+builds.b2881798 = { fn = "f_8052d6b0", offset = 0x25c }
 
 # e0f3ccfa: f_834a3060 receives from a light message queue (bl ReceiveLightMessageQueue when w1 is 0); the presentation
 # thread's idle wait for its next present is one of its calls (the thread's name tells it: host/nvn_native.c).
@@ -2213,6 +2284,7 @@ args = ["x0:ptr:out", "x1:ptr:queue"]
 signature_offset = 0x4
 signature = "d10083ff a9017bfd 910043fd aa0003e8 910023e0 35000001/ff00001f aa0803e1 94000000/fc000000"   # (sub sp, sp, #0x20; stp x29, x30, [sp, #0x10]; add x29, sp, #0x10; mov x8, x0; add x0, sp, #8; cbnz w1, *; mov x1, x8; bl *)
 builds.e0f3ccfa = { fn = "f_834a3060", offset = 0x20 }
+builds.b2881798 = { fn = "f_8347bfc0", offset = 0x20 }
 
 # e0f3ccfa: f_81207a50 waits on its receiver's event (+0x1f8, bl WaitEvent) before the window's next acquisition.
 [[site]]
@@ -2226,6 +2298,7 @@ args = ["x19:ptr:receiver"]
 signature_offset = 0x4
 signature = "a9be7bfd f9000bf3 910003fd aa0003f3 9107e000 94000000/fc000000 39493e68 52800069"   # (stp x29, x30, [sp, #-0x20]!; str x19, [sp, #0x10]; mov x29, sp; mov x19, x0; add x0, x0, #0x1f8; bl *; ldrb w8, [x19, #0x24f]; mov w9, #3)
 builds.e0f3ccfa = { fn = "f_81207a50", offset = 0x1c }
+builds.b2881798 = { fn = "f_811e5b80", offset = 0x1c }
 
 # e0f3ccfa: f_8114e4f0 makes the game's window: nvnWindowInitialize (blr x8) of its owner's window (x0 = [x19, #0x70]).
 [[site]]
@@ -2239,6 +2312,7 @@ args = ["x0:ptr:window", "x8:ptr:initialize", "x19:ptr:owner"]
 signature_offset = 0x470
 signature = "f9403a60 910063e1 f9400108/ffc003ff f9400108 d63f0100 90000008/9f00001f a9470660"   # (ldr x0, [x19, #0x70]; add x1, sp, #0x18; ldr x8, [x8, *]; ldr x8, [x8]; blr x8; adrp x8, *; ldp x0, x1, [x19, #0x70])
 builds.e0f3ccfa = { fn = "f_8114e4f0", offset = 0x480 }
+builds.b2881798 = { fn = "f_8112f200", offset = 0x480 }
 
 # The frame's real time in place of the nominal rate, for a Frame rate cap above 60 (host/nn_vi.c realtime_step writes
 # hos_frame_seconds_bits, 0 at a cap of 60).
@@ -2258,6 +2332,7 @@ args = ["s8:f32:out", "s1:f32:in"]
 signature_offset = 0xe0
 signature = "1e220c21 1e201828"   # (fcsel s1, s1, s2, eq; fdiv s8, s1, s0)
 builds.e0f3ccfa = { fn = "f_80706be0", offset = 0xe4 }
+builds.b2881798 = { fn = "f_806c3f30", offset = 0x108, signature_offset = 0x104 }
 
 [[site]]
 name = "frame.stepProbe"
@@ -2271,6 +2346,7 @@ args = ["x19:ptr:what"]
 signature_offset = 0xe0
 signature = "1e220c21 1e201828"
 builds.e0f3ccfa = { fn = "f_80706be0", offset = 0xe4 }
+builds.b2881798 = { fn = "f_806c3f30", offset = 0x108, signature_offset = 0x104 }
 
 [[site]]
 name = "frame.globalStepDivide"
@@ -2284,6 +2360,7 @@ args = ["s0:f32:out", "s1:f32:in"]
 signature_offset = 0x64
 signature = "5e21d800 1e201820 bd000100"   # (scvtf s0, s0; fdiv s0, s1, s0; str s0, [x8])
 builds.e0f3ccfa = { fn = "f_83b6ea90", offset = 0x68 }
+builds.b2881798 = { fn = "f_83b50360", offset = 0x68 }
 
 # The neighbouring map the OptimizeChangeBank thread preloads, kept while the game's choice only flickers
 # (game_core::fixes::ocb_hold has why, the rule and the hold).
@@ -2323,6 +2400,7 @@ args = ["x19:ptr:velocity"]
 signature_offset = 0x8c
 signature = "fd4013e8 2d000660 bd000a62"   # (ldr d8, [sp, #0x20]; stp s0, s1, [x19]; str s2, [x19, #8])
 builds.e0f3ccfa = { fn = "f_80b97d10", offset = 0x94 }
+builds.b2881798 = { fn = "f_80b6d260", offset = 0x94 }
 
 [[site]]
 name = "jump.takeoffVelocity"
@@ -2374,6 +2452,7 @@ args = ["x28:ptr:view"]
 signature_offset = 0x1e8
 signature = "ad415915 1e214044"   # (ldp q21, q22, [x8, #0x20]; fneg s4, s2)
 builds.e0f3ccfa = { fn = "f_806dc520", offset = 0x1e8 }
+builds.b2881798 = { fn = "f_806f6280", offset = 0x1e8 }
 
 [[site]]
 name = "jitter.viewRowX"
@@ -2386,6 +2465,7 @@ args = ["x28:ptr:view"]
 signature_offset = 0xa6c
 signature = "3dc0013a 9106e389"   # (ldr q26, [x9]; add x9, x28, #0x1b8)
 builds.e0f3ccfa = { fn = "f_806dc520", offset = 0xa6c }
+builds.b2881798 = { fn = "f_806f6280", offset = 0xa6c }
 
 [[site]]
 name = "jitter.viewRowY"
@@ -2398,6 +2478,7 @@ args = ["x28:ptr:view"]
 signature_offset = 0xa7c
 signature = "3dc00126 91072389"   # (ldr q6, [x9]; add x9, x28, #0x1c8)
 builds.e0f3ccfa = { fn = "f_806dc520", offset = 0xa7c }
+builds.b2881798 = { fn = "f_806f6280", offset = 0xa7c }
 
 # Foliage impostors on the performance path (#2736; game/crates/game-core/src/engine.rs on_foliage_impostor_flags).
 [[site]]
@@ -2428,6 +2509,7 @@ args = ["w1:u32:flags"]
 signature_offset = 0x128
 signature = "f0021a28 910003e0 52800441 f947f908 f9400108 d63f0100"
 builds.e0f3ccfa = { fn = "f_80966440", offset = 0x130 }
+builds.b2881798 = { fn = "f_80c6e770", offset = 0x130, signature = "b0020108 910003e0 52800441 f940a108 f9400108 d63f0100" }
 
 [[site]]
 name = "pool.eventFlags"
@@ -2440,6 +2522,7 @@ args = ["w1:u32:flags"]
 signature_offset = 0x244
 signature = "9001ea28 910163e0 52800241 f947f908 f9400108 d63f0100 52820000 52820002"
 builds.e0f3ccfa = { fn = "f_80f69040", offset = 0x24c }
+builds.b2881798 = { fn = "f_80f5dff0", offset = 0x24c, signature = "b001e988 910163e0 52800241 f940a108 f9400108 d63f0100 52820000 52820002" }
 
 # ---- The output size (the Insert menu's Output resolution, host/nn_applet.c hos_output_size; 2560 x 1440 as the game
 # ships) and what grows with it: the window's and the frame's sizes, the 3D's largest size, the render targets' GPU pool
@@ -2459,6 +2542,7 @@ args = ["x0:ptr:owner"]
 # of a live Output resolution change is published (#1859), and keeps the state itself (host/nvn_native.c).
 signature = "39432008 7100051f 54000000/ff00001f d65f03c0"   # (ldrb w8, [x0, #0xc8]; cmp w8, #1; b.eq *; ret)
 builds.e0f3ccfa = { fn = "f_80547fc0" }
+builds.b2881798 = { fn = "f_804a9f60" }
 
 [[site]]
 name = "output.windowSize"
@@ -2473,6 +2557,7 @@ args = ["x8:u64:size"]
 signature_offset = 0x204
 signature = "f2c0b408 f80142a8"   # (movk x8, #0x5a0, lsl #32; stur x8, [x21, #0x14])
 builds.e0f3ccfa = { fn = "f_81222ce0", offset = 0x204 }
+builds.b2881798 = { fn = "f_811fa720", offset = 0x204 }
 
 [[site]]
 name = "output.displayList"
@@ -2486,6 +2571,7 @@ args = ["x20:ptr:config"]
 signature_offset = 0x18
 signature = "910b5015 aa0103f4"   # (add x21, x0, #0x2d4; mov x20, x1)
 builds.e0f3ccfa = { fn = "f_810a7b70", offset = 0x1c }
+builds.b2881798 = { fn = "f_81089330", offset = 0x1c }
 
 [[site]]
 name = "output.sceneSize"
@@ -2500,6 +2586,7 @@ args = ["w24:u32:width", "w25:u32:height"]
 signature_offset = 0xc8
 signature = "94000000/fc000000 29406418"   # (bl *; ldp w24, w25, [x0])
 builds.e0f3ccfa = { fn = "f_80ea2f30", offset = 0xcc }
+builds.b2881798 = { fn = "f_80e5ca20", offset = 0xcc }
 
 [[site]]
 name = "output.sceneWidth"
@@ -2513,6 +2600,7 @@ args = ["w8:u32:width"]
 signature_offset = 0x10c
 signature = "52a89e08 b90e5668 52a890e8"   # (mov w8, #0x44f00000; str w8, [x19, #0xe54]; mov w8, #0x44870000)
 builds.e0f3ccfa = { fn = "f_80ea2f30", offset = 0x10c }
+builds.b2881798 = { fn = "f_80e5ca20", offset = 0x10c }
 
 [[site]]
 name = "output.sceneHeight"
@@ -2525,6 +2613,7 @@ args = ["w8:u32:height"]
 signature_offset = 0x10c
 signature = "52a89e08 b90e5668 52a890e8"   # (mov w8, #0x44f00000; str w8, [x19, #0xe54]; mov w8, #0x44870000)
 builds.e0f3ccfa = { fn = "f_80ea2f30", offset = 0x114 }
+builds.b2881798 = { fn = "f_80e5ca20", offset = 0x114 }
 
 [[site]]
 name = "output.rtPool"
@@ -2539,6 +2628,7 @@ args = ["x19:ptr:config"]
 signature_offset = 0x80
 signature = "38366abf 39587668"   # (strb wzr, [x21, x22]; ldrb w8, [x19, #0x61d])
 builds.e0f3ccfa = { fn = "f_836ce9d0", offset = 0x84 }
+builds.b2881798 = { fn = "f_836a80f0", offset = 0x84 }
 
 [[site]]
 name = "output.graphicsHeap"
@@ -2553,6 +2643,7 @@ args = ["x0:u64:size"]
 signature_offset = 0xf4
 signature = "52800025 aa1703e2 94000000/fc000000 f9000260"   # (mov w5, #1; mov x2, x23; bl *; str x0, [x19])
 builds.e0f3ccfa = { fn = "f_83b7b340", offset = 0xfc }
+builds.b2881798 = { fn = "f_83b5cc80", offset = 0xfc }
 
 [[site]]
 name = "output.graphicsHeapUse"
@@ -2566,6 +2657,7 @@ args = ["x0:u64:used", "x21:ptr:budgets", "x22:u64:index"]
 signature_offset = 0x198
 signature = "f9403d08 d63f0100 f8767aa8"   # (ldr x8, [x8, #0x78]; blr x8; ldr x8, [x21, x22, lsl #3])
 builds.e0f3ccfa = { fn = "f_83b7b340", offset = 0x1a0 }
+builds.b2881798 = { fn = "f_83b5cc80", offset = 0x1a0 }
 
 [[site]]
 name = "output.afterGraphicsHeap"
@@ -2579,6 +2671,7 @@ args = ["x0:u64:size"]
 signature_offset = 0x60
 signature = "f9000fe8 52800024 94000000/fc000000"   # (str x8, [sp, #0x18]; mov w4, #1; bl *)
 builds.e0f3ccfa = { fn = "f_80b72340", offset = 0x68 }
+builds.b2881798 = { fn = "f_80b5a7c0", offset = 0x68 }
 
 # The gameplay HUD's placement (#1855, the widescreen mod): a menu screen's update runs inside hos_gameplay_hud_screen
 # (game/crates/longshot-game's sysmods.rs), which calls the update itself, between code before and after it that keeps

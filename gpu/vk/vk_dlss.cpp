@@ -6,7 +6,7 @@
 // off). DLSS's runtime (Windows: nvngx_dlss.dll; Linux: libnvidia-ngx-dlss.so.*), and DLSS Frame Generation's beside it
 // (nvngx_dlssg.dll; libnvidia-ngx-dlssg.so.*: without one there NGX takes the driver's own copy, which may be older), is
 // looked for in RX_VK_DLSS_DIR=<folder>
-// when set, the game folder's ngx folder, and %LOCALAPPDATA%\Longshot\ngx (Linux: $XDG_DATA_HOME/longshot/ngx): NGX takes
+// when set, the game folder's ngx folder, and %LOCALAPPDATA%\MasterSword\ngx (Linux: $XDG_DATA_HOME/mastersword/ngx): NGX takes
 // the newest one it finds in them. Windows' paths are wide all the way (GetModuleFileNameW, _wgetenv), so any folder name
 // works. On Linux NGX takes only ASCII paths: a folder named otherwise goes to it as /proc/self/fd/<n> (wide()), and the
 // runtime itself has to be in a folder whose real path is ASCII (the log and the menu say so when it is not). The Insert
@@ -278,7 +278,7 @@ NrDirect& nrd() {
     static NrDirect d;
     return d;
 }
-constexpr const wchar_t* kNrForwarder = L"longshot_nvngx.dll_nr.dll";   // ("nvngx.dll" in its name: the model's caller check)
+constexpr const wchar_t* kNrForwarder = L"mastersword_nvngx.dll_nr.dll";   // ("nvngx.dll" in its name: the model's caller check)
 /// DLSS 5 runs the FP16 file through the direct path this run
 bool nr_direct() { return st().nr_model == dlss_nr::Model::fp16; }
 #else
@@ -784,12 +784,12 @@ std::vector<fs::path> runtime_dirs(const fs::path& game) {
     // (confined, Windows gives the game another LOCALAPPDATA, the container's: the builder names the player's own folder,
     // which it grants, in LONGSHOT_SANDBOX_NGX)
     if (fs::path n = env_path(L"LONGSHOT_SANDBOX_NGX"); !n.empty()) dirs.push_back(n);
-    else if (fs::path l = env_path(L"LOCALAPPDATA"); !l.empty()) dirs.push_back(l / L"Longshot" / L"ngx");
+    else if (fs::path l = env_path(L"LOCALAPPDATA"); !l.empty()) dirs.push_back(l / L"MasterSword" / L"ngx");
 #else
     if (fs::path e = env_path("RX_VK_DLSS_DIR"); !e.empty()) dirs.push_back(e);
     dirs.push_back(game / "ngx");
-    if (fs::path x = env_path("XDG_DATA_HOME"); !x.empty()) dirs.push_back(x / "longshot" / "ngx");
-    else if (fs::path h = env_path("HOME"); !h.empty()) dirs.push_back(h / ".local" / "share" / "longshot" / "ngx");
+    if (fs::path x = env_path("XDG_DATA_HOME"); !x.empty()) dirs.push_back(x / "mastersword" / "ngx");
+    else if (fs::path h = env_path("HOME"); !h.empty()) dirs.push_back(h / ".local" / "share" / "mastersword" / "ngx");
 #endif
     return dirs;
 }
@@ -920,7 +920,7 @@ bool ngx_init_locked() {
         else if (!runtime) logf("vk: NVIDIA DLSS: not available: no %s in %s (scripts/fetch.py dlss fetches it)", kRuntime, where.c_str());
         else if (!loadable)
             logf("vk: NVIDIA DLSS: not available: %s is only in folders whose path is not all ASCII (%s), and NVIDIA's NGX on "
-                 "Linux loads it only from one that is: put it in $XDG_DATA_HOME/longshot/ngx, or RX_VK_DLSS_DIR=<an ASCII folder>",
+                 "Linux loads it only from one that is: put it in $XDG_DATA_HOME/mastersword/ngx, or RX_VK_DLSS_DIR=<an ASCII folder>",
                  kRuntime, where.c_str());
         else if (not_found)
             logf("vk: NVIDIA DLSS: not available: NGX did not find %s (%#x, feature not found), though it is in %s: NVIDIA "
@@ -1108,15 +1108,15 @@ dlss_nr::Issue nr_direct_load(const NrFiles& files) {
     d.forwarder = dir.empty() ? nullptr : LoadLibraryExW(forwarder.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (!d.forwarder) {
         const DWORD error = GetLastError();
-        return fail(Issue::fp16_forwarder, "longshot_nvngx.dll_nr.dll is not in " + shown(dir) + " (Windows error " +
-                                               std::to_string(error) + "): the build makes it beside longshot_vk.dll");
+        return fail(Issue::fp16_forwarder, "mastersword_nvngx.dll_nr.dll is not in " + shown(dir) + " (Windows error " +
+                                               std::to_string(error) + "): the build makes it beside mastersword_vk.dll");
     }
     d.init = reinterpret_cast<NrDirect::Init>(GetProcAddress(d.forwarder, "longshot_nr_init"));
     d.create = reinterpret_cast<NrDirect::Create>(GetProcAddress(d.forwarder, "longshot_nr_create"));
     d.evaluate = reinterpret_cast<NrDirect::Evaluate>(GetProcAddress(d.forwarder, "longshot_nr_evaluate"));
     d.release = reinterpret_cast<NrDirect::Release>(GetProcAddress(d.forwarder, "longshot_nr_release"));
     if (!d.init || !d.create || !d.evaluate || !d.release)
-        return fail(Issue::fp16_forwarder, "longshot_nvngx.dll_nr.dll lacks its calls: it is from another build");
+        return fail(Issue::fp16_forwarder, "mastersword_nvngx.dll_nr.dll lacks its calls: it is from another build");
     // (the file the hash read, by the handle that has held it since: its links and junctions resolved then, so the path
     // cannot now lead to another file)
     const fs::path file = files.fp16_held == INVALID_HANDLE_VALUE ? fs::path() : nr_final_path(files.fp16_held);
@@ -1146,7 +1146,7 @@ dlss_nr::Issue nr_direct_load(const NrFiles& files) {
         logf("vk: DLSS 5 (FP16): %s", text);
         return d.issue = Issue::fp16_failed;
     }
-    logf("vk: DLSS 5 (FP16): the community FP16 model started, through longshot_nvngx.dll_nr.dll");
+    logf("vk: DLSS 5 (FP16): the community FP16 model started, through mastersword_nvngx.dll_nr.dll");
     return d.issue = Issue::none;
 }
 #else

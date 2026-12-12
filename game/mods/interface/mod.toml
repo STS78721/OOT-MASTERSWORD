@@ -3,7 +3,7 @@ id = "system/interface"
 name = "Interface"
 version = "1.0.0"
 description = "The Insert menu's own settings: the menu's size, look, language and keys."
-author = "Longshot"
+author = "MasterSword"
 license = "GPL-3.0-or-later"
 api = "0.1"
 permissions = []
@@ -68,7 +68,7 @@ place = { tab = "gameplay", after = "menu_size", order = 0 }
 id = "menu_theme"
 type = "choice"
 options = [
-  { label = "Modern dark", hint = "The Longshot Launcher's warm browns, cream and mustard." },
+  { label = "Modern dark", hint = "The MasterSword Launcher's warm browns, cream and mustard." },
   { label = "Classic", hint = "The game's own pause menu: tan and gold." },
   { label = "Modern blue", hint = "Slate greys with a soft blue for the selection: the menu's look before the launcher's." },
 ]

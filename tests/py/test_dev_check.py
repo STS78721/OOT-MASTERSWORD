@@ -293,16 +293,16 @@ class Limits(unittest.TestCase):
         d = tempfile.mkdtemp()
         out, game = os.path.join(d, "launch"), os.path.join(d, "build")
         os.makedirs(os.path.join(game, "cache"))
-        with open(os.path.join(game, "cache", "longshot_programs.bin"), "wb") as f:
+        with open(os.path.join(game, "cache", "mastersword_programs.bin"), "wb") as f:
             f.write(b"for another driver")
-        os.utime(os.path.join(game, "cache", "longshot_programs.bin"), (1000, 1000))
+        os.utime(os.path.join(game, "cache", "mastersword_programs.bin"), (1000, 1000))
         now = [5000.0]
         def tick(s):
             now[0] += s
             if now[0] > 5010 and not os.path.isdir(os.path.join(out, "game")):   # (the job's copy appears)
                 os.makedirs(os.path.join(out, "game", "cache"))
-            if now[0] > 5030 and not os.path.exists(os.path.join(out, "game", "cache", "longshot_programs.bin")):
-                p = os.path.join(out, "game", "cache", "longshot_programs.bin")
+            if now[0] > 5030 and not os.path.exists(os.path.join(out, "game", "cache", "mastersword_programs.bin")):
+                p = os.path.join(out, "game", "cache", "mastersword_programs.bin")
                 with open(p, "wb") as f:
                     f.write(b"made again")
                 os.utime(p, (now[0], now[0]))
@@ -325,7 +325,7 @@ class Limits(unittest.TestCase):
         d = tempfile.mkdtemp()
         out, game = os.path.join(d, "launch"), os.path.join(d, "build")
         os.makedirs(os.path.join(game, "cache"))
-        with open(os.path.join(game, "cache", "longshot_programs.bin"), "wb") as f:
+        with open(os.path.join(game, "cache", "mastersword_programs.bin"), "wb") as f:
             f.write(b"warm already")
         now = [5000.0]
         def tick(s):
@@ -348,10 +348,10 @@ class Limits(unittest.TestCase):
     def test_warm_up_waits_on_the_program_cache(self):
         d = tempfile.mkdtemp()
         self.addCleanup(__import__("shutil").rmtree, d, True)
-        with open(os.path.join(d, "longshot_vk_pipelines.bin"), "w") as f:
+        with open(os.path.join(d, "mastersword_vk_pipelines.bin"), "w") as f:
             f.write("x")
         self.assertFalse(checks.caches_written(d, 0))
-        for name in ("longshot_programs.zst.bin", "longshot_programs.bin"):
+        for name in ("longshot_programs.zst.bin", "mastersword_programs.bin"):
             p = os.path.join(d, name)
             with open(p, "w") as f:
                 f.write("x")

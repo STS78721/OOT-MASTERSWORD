@@ -1,7 +1,7 @@
 #:schema https://longshot.magicbean.dev/schemas/mod.schema.json
 id = "system/discord"
 name = "Discord status"
-author = "Longshot"
+author = "MasterSword"
 version = "0.4.0"
 license = "GPL-3.0-or-later"
 api = "0.1"
@@ -52,7 +52,7 @@ type = "text"
 label = "Picture's text"
 scope = "global"
 maxLength = 1024
-default = "Longshot {version} {build}{!version| {commit}}"
+default = "MasterSword {version} {build}{!version| {commit}}"
 help = "The picture's hover text, a template as the status text's, on one line: what follows {break} is left out."
 place = { tab = "discord_settings", order = 30 }
 

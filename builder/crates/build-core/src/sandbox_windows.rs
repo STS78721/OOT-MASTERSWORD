@@ -1,5 +1,5 @@
 //! The game's sandbox on Windows (docs/dev/reference/sandbox.md#windows): the builder starts the game in the
-//! `Longshot.Game` AppContainer itself and serves it what the container keeps it from. There is no broker process.
+//! `MasterSword.Game` AppContainer itself and serves it what the container keeps it from. There is no broker process.
 //! host/sandbox_windows.c is the game's side.
 //!
 //! - **The plan first**: worked out by the builder from the game's command, its environment and its file of
@@ -32,21 +32,21 @@ pub mod plan;
 use crate::files_rules::Access;
 
 /// The AppContainer's name (its profile is made once, its SID derived from the name after).
-pub const CONTAINER: &str = "Longshot.Game";
+pub const CONTAINER: &str = "MasterSword.Game";
 
 /// The ProgramData folder as the builder's Windows gives it, for the confined game (host/sandbox_win_plan.h
 /// `SBXW_PROGRAMDATA_ENV`): the file layer answers `SHGetKnownFolderPath(FOLDERID_ProgramData)` with it where Windows
 /// refuses that to the container. NVIDIA's NGX asks it before anything else, and gives up when refused (#3085).
 pub const PROGRAM_DATA_ENV: &str = "LONGSHOT_SANDBOX_PROGRAMDATA";
 
-/// Where the confined game is told the player's own `%LOCALAPPDATA%\\Longshot\\ngx` (their DLSS files, which the plan
+/// Where the confined game is told the player's own `%LOCALAPPDATA%\\MasterSword\\ngx` (their DLSS files, which the plan
 /// grants): Windows gives a process in an AppContainer the container's own `LOCALAPPDATA` (gpu/vk/vk_dlss.cpp
 /// `runtime_dirs`).
 pub const NGX_ENV: &str = "LONGSHOT_SANDBOX_NGX";
 
 /// The value of [`NGX_ENV`] for the player's `LOCALAPPDATA`, in the plan's form; none for a folder the plan would not take.
 pub fn ngx_value(local_appdata: Option<&str>) -> Option<String> {
-    path_norm(&format!("{}\\Longshot\\ngx", local_appdata.filter(|l| !l.is_empty())?))
+    path_norm(&format!("{}\\MasterSword\\ngx", local_appdata.filter(|l| !l.is_empty())?))
 }
 
 /// The value of [`PROGRAM_DATA_ENV`] for a folder Windows named: a drive's whole path in the plan's form ([`path_norm`]),
@@ -467,7 +467,7 @@ mod os {
         let name = wide(CONTAINER);
         let mut sid: PSID = std::ptr::null_mut();
         if make {
-            let (display, about) = (wide("Longshot"), wide("Longshot's game, confined"));
+            let (display, about) = (wide("MasterSword"), wide("MasterSword game, confined"));
             // SAFETY: NUL-ended names living across the call; no capability; the SID is owned below.
             let hr = unsafe {
                 CreateAppContainerProfile(
@@ -2321,7 +2321,7 @@ mod tests {
     #[test]
     fn the_dlss_folder_is_under_the_players_own() {
         let got = ngx_value(Some(r"C:\Users\p\AppData\Local"));
-        assert_eq!(got.as_deref(), Some(r"C:\Users\p\AppData\Local\Longshot\ngx"));
+        assert_eq!(got.as_deref(), Some(r"C:\Users\p\AppData\Local\MasterSword\ngx"));
         for bad in [Some(r"\\server\share"), Some(""), None] {
             assert_eq!(ngx_value(bad), None, "{bad:?}");
         }
@@ -2606,7 +2606,7 @@ mod tests {
         std::fs::write(game.join("image.bin"), "x").unwrap();
         let exe = game.join("longshot-game.exe");
         std::fs::write(&exe, "x").unwrap();
-        let items = user.join("longshot_mod_items.txt");
+        let items = user.join("mastersword_mod_items.txt");
         let tag = format!("w-sbx-items-{}", std::process::id());
         // (what the plan gives the path ending `tail` under this test's folder: a root the builder serves, or an ACL)
         let reach = |p: &Plan, tail: &str| {
@@ -2623,16 +2623,16 @@ mod tests {
             };
             gather::plan_for(&cmd, None).unwrap()
         };
-        let queue = r"\user\longshot_mod_items.txt";
+        let queue = r"\user\mastersword_mod_items.txt";
         let p = start(None);
         assert!(reach(&p, queue).is_some() && items.is_file(), "no profile: the user folder's, made first: {p:?}");
         std::fs::remove_file(&items).unwrap();
-        std::fs::write(game.join("longshot_build.json"), r#"{"format":1,"features":["profile"]}"#).unwrap();
+        std::fs::write(game.join("mastersword_build.json"), r#"{"format":1,"features":["profile"]}"#).unwrap();
         let p = start(Some(&profile));
         assert!(reach(&p, queue).is_some() && items.is_file(), "an older game's profile start lost its queue: {p:?}");
         std::fs::remove_file(&items).unwrap();
         let record = r#"{"format":1,"features":["profile","items_per_save_tree"]}"#;
-        std::fs::write(game.join("longshot_build.json"), record).unwrap();
+        std::fs::write(game.join("mastersword_build.json"), record).unwrap();
         let p = start(Some(&profile));
         assert_eq!(reach(&p, queue), None, "a profile's start has the user folder's grant queue");
         assert!(!items.exists(), "made for a profile's start");

@@ -32,7 +32,7 @@ pub struct Item {
     pub source: String,
     /// It comes from a repo (`false`: a single mod's source, "not from a repo").
     pub from_repo: bool,
-    /// Its newest release: version and content hash (`None`: none for this Longshot).
+    /// Its newest release: version and content hash (`None`: none for this MasterSword).
     pub latest: Option<(String, String)>,
     /// The version the profile has (`"manual"`: a mod of its own folder), `None` not installed.
     pub installed: Option<String>,
@@ -135,7 +135,7 @@ impl Page {
             Purpose::Search => "Looking at the sources".to_owned(),
             Purpose::Install(id) => format!("Installing {id}"),
             Purpose::Remove(id) => format!("Removing {id}"),
-            Purpose::Trust(id) => format!("Waiting for your answer in Longshot's window about {id}"),
+            Purpose::Trust(id) => format!("Waiting for your answer in MasterSword's window about {id}"),
             Purpose::SetMods => String::new(),
         };
         Some(link.and_then(|l| l.progress(id)).map_or((what.clone(), 0.0), |(t, f)| (format!("{what}: {t}"), f)))
@@ -178,7 +178,7 @@ impl Page {
     pub fn install(&mut self, link: Option<&Link>, index: usize) {
         let Some(item) = self.items.get(index).cloned() else { return };
         let Some(release) = item.release() else {
-            self.said(format!("{} has no release for this Longshot", item.name), true);
+            self.said(format!("{} has no release for this MasterSword", item.name), true);
             return;
         };
         let op = if item.update() { "update" } else { "install" };
@@ -269,7 +269,7 @@ impl Refusal {
     /// The page's refusal to list mods without a channel.
     fn new_read_only_search() -> Refusal {
         let mut r = Refusal::read_only();
-        r.text = "Getting mods needs Longshot: start the game from Longshot to browse and install mods".into();
+        r.text = "Getting mods needs MasterSword: start the game from MasterSword to browse and install mods".into();
         r
     }
 }

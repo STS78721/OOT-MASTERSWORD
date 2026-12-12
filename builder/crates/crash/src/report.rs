@@ -38,7 +38,7 @@ pub struct Shown {
     pub paths: Paths,
     /// Who is left out of the report.
     pub who: Who,
-    /// Where Report automatically sends to (longshot_version.txt's `crash_reports=`), None without one.
+    /// Where Report automatically sends to (mastersword_version.txt's `crash_reports=`), None without one.
     pub address: Option<String>,
     /// What the builder turned off in the settings file for the next start, in a sentence's first words ("Frame
     /// generation"): said after the cause.
@@ -200,7 +200,7 @@ impl Shown {
         };
         let (bare, source) = facts::version_split(if f.version.is_empty() { &record_version } else { &f.version });
         c.bare_version = bare;
-        let stamp = store::read_text(&self.paths.game.join("longshot_version.txt"), 16 << 10).unwrap_or_default();
+        let stamp = store::read_text(&self.paths.game.join("mastersword_version.txt"), 16 << 10).unwrap_or_default();
         let stamp_source = stamp
             .split('\n')
             .find_map(|l| l.strip_prefix("source="))

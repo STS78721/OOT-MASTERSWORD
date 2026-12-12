@@ -3,7 +3,7 @@
 //
 // RX_VK_LOG_PROGRAM_LIFE=1 logs each of those ("vk: program life: ...") and, every 600 presents and when the window closes, one
 // census line ("vk: program census ..."). The log answers when the game makes its programs against when it first draws them:
-// whether the work a first draw does today (a program read from longshot_programs.bin, a pipeline made from the caches) could be
+// whether the work a first draw does today (a program read from mastersword_programs.bin, a pipeline made from the caches) could be
 // done at the create call instead.
 #include <algorithm>
 #include <chrono>
@@ -104,7 +104,7 @@ struct NoteAt {
 std::vector<Signature> index_signatures;
 std::unordered_map<uint64_t, std::vector<NoteAt>> index_notes;   // by program key
 std::unordered_set<uint64_t> index_computes;
-std::unordered_set<uint64_t> index_kept;   // (every program key longshot_programs.bin held when the index was made)
+std::unordered_set<uint64_t> index_kept;   // (every program key mastersword_programs.bin held when the index was made)
 std::unordered_map<uint64_t, std::vector<uint64_t>> index_compute_variants;   // by key: the variants play dispatched before
 std::atomic<bool> index_ready{false};
 

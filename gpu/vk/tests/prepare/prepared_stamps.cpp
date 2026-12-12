@@ -15,7 +15,7 @@
 
 TEST_CASE("the prepared file's two stamps") {
     TempDir tmp;
-    const std::string dir = tmp.path.string(), path = dir + "/longshot_prepared.bin", seed = dir + "/longshot_shaders.bin";
+    const std::string dir = tmp.path.string(), path = dir + "/longshot_prepared.bin", seed = dir + "/mastersword_shaders.bin";
     const auto put = [&](const std::string& to, const void* d, size_t n) {
         FILE* f = fopen(to.c_str(), "wb");
         fwrite(d, 1, n, f);
@@ -92,7 +92,7 @@ static void old_record(uint64_t stamp) {   // (from before the seed was in it: t
 }
 TEST_CASE("the shaders are prepared again for a new seed or translator, not for the same ones") {
     TempDir tmp;
-    dir = tmp.path.string(), rec = dir + "/longshot_prepared.bin", seed = dir + "/longshot_shaders.bin";
+    dir = tmp.path.string(), rec = dir + "/longshot_prepared.bin", seed = dir + "/mastersword_shaders.bin";
     std::string bytes(3 * (1 << 20) + 77, '\0');   // (more than one read, and bytes over the last 32)
     for (size_t i = 0; i < bytes.size(); i++) bytes[i] = (char)(i * 2654435761u >> 13);
     put(seed, bytes);

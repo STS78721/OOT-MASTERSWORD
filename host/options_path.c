@@ -3,7 +3,7 @@
    (build_core::channel::Start's settings; build_core::settings_folder): the profile's settings/settings.toml (LONGSHOT_PROFILE,
    which longshot-builder's play sets: host/longshot_profile.h), else the game folder's settings/settings.toml (config/ in an
    organized build). It makes the folder, moves an older Longshot's file into it once and copies the game folder's
-   longshot_options.ini into a profile with no settings once, before the game starts, where the player's folders can still be
+   mastersword_options.ini into a profile with no settings once, before the game starts, where the player's folders can still be
    written; the game chooses, moves and copies nothing (game_builder_said, game/game.h). Under the builder the profile's
    settings/ is read alone by the confined game (docs/dev/reference/sandbox.md): the builder writes settings.toml (its channel's
    settings_write). The build's own choice stays in the game folder's file: compile_shaders=, which longshot-builder writes there
@@ -22,7 +22,27 @@ static int chosen;
 void hos_options_choose(void) {
     if (chosen) return;
     chosen = 1;
-    if (game_builder_said("settings", file, sizeof file) <= 0) file[0] = 0;   /* (none said: every setting at its default) */
+    if (game_builder_said("settings", file, sizeof file) <= 0) {
+        /* Standalone direct launch: default to <game_dir>/config/settings.toml (or <game_dir>/settings.toml). */
+        file[0] = 0;
+        char dir[HOS_PATH_CAP];
+        DWORD n = hos_game_path_a(dir, HOS_PATH_CAP);
+        if (n && n < HOS_PATH_CAP) {
+            while (n && dir[n - 1] != '/' && dir[n - 1] != '\\') n--;
+            dir[n] = 0;
+            if (hos_organized_build()) {
+                char cfg[HOS_PATH_CAP];
+                if (snprintf(cfg, sizeof cfg, "%sconfig", dir) < (int)sizeof cfg) {
+#ifdef _WIN32
+                    CreateDirectoryA(cfg, NULL);
+#endif
+                    if (snprintf(file, sizeof file, "%s/settings.toml", cfg) >= (int)sizeof file) file[0] = 0;
+                }
+            } else {
+                if (snprintf(file, sizeof file, "%ssettings.toml", dir) >= (int)sizeof file) file[0] = 0;
+            }
+        }
+    }
 }
 
 const char *hos_options_file(void) { return file; }

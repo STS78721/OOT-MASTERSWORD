@@ -93,7 +93,7 @@ fn new_place(get: &dyn Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
         let b = a.as_os_str().as_encoded_bytes();
         let whole = (b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && matches!(b[2], b'\\' | b'/'))
             || b.starts_with(br"\\");
-        return whole.then(|| a.join("Longshot"));
+        return whole.then(|| a.join("MasterSword"));
     }
     let data = set("XDG_DATA_HOME")
         .filter(|d| d.is_absolute())
@@ -146,7 +146,7 @@ pub fn user_of(
 }
 
 /// What of the player's the game keeps in its user folder outside a profile's saves and settings. Not the mods' grant
-/// queue (`longshot_mod_items.txt`): grants still to give, which a copy would give in both places (its grants of no slot
+/// queue (`mastersword_mod_items.txt`): grants still to give, which a copy would give in both places (its grants of no slot
 /// in whatever either plays), and a profile's own is in its `saves/modstore/` (game/crates/api/src/services/items.rs).
 const CARRIED: [&str; 3] = ["mouse_sens.txt", "recordings", "screenshots"];
 
@@ -720,11 +720,11 @@ mod tests {
         std::fs::write(&exe, "x").unwrap();
         let (shared, data) = (root.join("shared"), root.join("portable"));
         let profile = data.join("profiles/ana");
-        let from = shared.join(if cfg!(windows) { "Longshot" } else { "longshot" });
+        let from = shared.join(if cfg!(windows) { "MasterSword" } else { "mastersword" });
         std::fs::create_dir_all(from.join("recordings")).unwrap();
         std::fs::write(from.join("recordings/a"), "movie").unwrap();
         std::fs::write(from.join("mouse_sens.txt"), "2").unwrap();
-        std::fs::write(from.join("longshot_mod_items.txt"), "q - 1 me/mod Item_Bow -\n").unwrap();
+        std::fs::write(from.join("mastersword_mod_items.txt"), "q - 1 me/mod Item_Bow -\n").unwrap();
         std::fs::create_dir_all(from.join("save")).unwrap();
         let get = |k: &str| match k {
             "XDG_DATA_HOME" | "APPDATA" => Some(shared.clone().into_os_string()),
@@ -738,10 +738,10 @@ mod tests {
         assert_eq!(std::fs::read_to_string(user.join("recordings/a")).unwrap(), "movie");
         assert_eq!(std::fs::read_to_string(user.join("mouse_sens.txt")).unwrap(), "2");
         assert!(
-            !user.join("longshot_mod_items.txt").exists(),
+            !user.join("mastersword_mod_items.txt").exists(),
             "the mods' grant queue is never copied: its grants of no slot would be given in this profile's play too"
         );
-        assert!(from.join("longshot_mod_items.txt").is_file(), "the shared place keeps its own");
+        assert!(from.join("mastersword_mod_items.txt").is_file(), "the shared place keeps its own");
         assert!(!user.join("save").exists(), "the saves are the profile's, carried by play");
         assert!(from.join("mouse_sens.txt").is_file(), "copied, never moved");
         std::fs::remove_file(user.join("mouse_sens.txt")).unwrap();
@@ -767,7 +767,7 @@ mod tests {
             "XDG_DATA_HOME" | "APPDATA" => Some(data.clone().into_os_string()),
             _ => None,
         };
-        let new = if cfg!(windows) { data.join("Longshot") } else { data.join("longshot") };
+        let new = if cfg!(windows) { data.join("MasterSword") } else { data.join("longshot") };
         let os = |v: &[&str]| v.iter().map(OsString::from).collect::<Vec<_>>();
         let mut notes = Vec::new();
         let of = |a: &[&str], n: &mut Vec<String>| user_of(&exe, &os(a), &root, &get, true, n);

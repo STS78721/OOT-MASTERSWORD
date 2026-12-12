@@ -2,7 +2,7 @@
    the damaged-file stand-ins, the zstd dictionaries, the Vulkan back end's menu font (through rx_backend.c). One API over
    either place a RomFS is:
      - the player's .nup, through the builder's index (romfs_index.h), when the game folder has one and no romfs folder;
-     - a romfs folder (hos_romfs_dir: --romfs, or where longshot_romfs.dir beside the image says, or romfs beside the
+     - a romfs folder (hos_romfs_dir: --romfs, or where mastersword_romfs.dir beside the image says, or romfs beside the
        executable), as a developer's unpacked dump is.
    Paths are the RomFS's ("Pack/ZsDic.pack.zs"), '/' or '\' between parts. A name is found as the place finds it: the
    index exactly as the game spells it, a folder as its file system does (Windows any case, Linux exactly);
@@ -29,7 +29,7 @@ int hos_romfs_index_beside(const char *image, char *out, size_t cap);
 /* the romfs folder's path beside image, as a game started with no image has it beside the executable: 0 when it does
    not fit */
 int hos_romfs_dir_beside(const char *image, char *out, size_t cap);
-/* the romfs folder the note beside image (longshot_romfs.dir) names, a dump the builder could not link into the game
+/* the romfs folder the note beside image (mastersword_romfs.dir) names, a dump the builder could not link into the game
    folder: 1 with its path in out (UTF-8), 0 when there is no note, or it holds none that fits in cap */
 int hos_romfs_dir_noted(const char *image, char *out, size_t cap);
 /* whether path is a folder, as the RomFS's reads find it (Windows: a long path too) */

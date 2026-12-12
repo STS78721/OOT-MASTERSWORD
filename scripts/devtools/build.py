@@ -224,7 +224,7 @@ def environment(quiet=False, tree=ROOT):
     env.setdefault("LONGSHOT_STORE", packs.store())
     not_on_ram(env["LONGSHOT_STORE"], "the store")
     # (longshot-builder's per-user cache, its runtimes: the development folder's, never the player's
-    # ~/.cache/longshot-builder or %LOCALAPPDATA%\Longshot\Builder, that the launcher's builds use)
+    # ~/.cache/longshot-builder or %LOCALAPPDATA%\MasterSword\Builder, that the launcher's builds use)
     env.setdefault("LONGSHOT_CACHE", common.dev_path("builder-cache"))
     return env
 

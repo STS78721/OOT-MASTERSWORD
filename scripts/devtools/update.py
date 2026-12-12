@@ -20,12 +20,12 @@ An update:
      cherry-picked onto it in their order; one that needs a pull request left out stops it, named): your checkouts and
      branches are not touched; --with then merges each open pull request's head (refs/pull/N/head, which Forgejo, Gitea
      and GitHub keep) onto that, in number order; one that conflicts stops it, named with the files;
-  2. backs up the folder's build files (the game, the renderer, image.bin, longshot_env.txt, longshot_options.ini, the
+  2. backs up the folder's build files (the game, the renderer, image.bin, longshot_env.txt, mastersword_options.ini, the
      texts...) into update/backups/, the last three kept; saves and mods are not touched by a build;
   3. builds that tree into the folder with its own dev.py when it has this command (so its own tools.lock and builder),
      through the job queue, with its own longshot-builder (`dev.py builder --tree`) in the player's build environment, sharing
      the development folder's stores: only the units and objects that changed are lifted and compiled. A folder
-     longshot-builder made is built again from the game its longshot_build.json names (longshot-builder dev build); another
+     longshot-builder made is built again from the game its mastersword_build.json names (longshot-builder dev build); another
      from the game dev.py finds (LONGSHOT_DEV_GAME, dev_build.json's "game", the newest .nup in ~/Games);
   4. on failure, or when stopped, puts the backup back (a stopped update is put back by the next `dev.py update` command);
      on success writes the commit into the folder (.longshot_dev_update; the picks into .longshot_dev_update_picks, the
@@ -36,7 +36,7 @@ without signing in.
 It refuses while the game in that folder is running.
 
 --logs zips logs/ (the log, its older copies, the frame log), bug-reports/ but bug-reports/local-only/ (minidumps: game and
-private data, never shared), longshot_env.txt, longshot_options.ini, the driver cache notes, the last update's build log
+private data, never shared), longshot_env.txt, mastersword_options.ini, the driver cache notes, the last update's build log
 and history, and a summary of the PC and the build, into update/logs/. Logs can name your user folder: read before sharing.
 """
 import argparse
@@ -62,19 +62,19 @@ OPEN = ".longshot_dev_update_open"   # (and, after --with, the open pull request
 KEEP = 3
 # (longshot-builder's record of a game folder, what `update` builds it from: its name, then the names an earlier builder
 # gave it)
-RECORDS = ("longshot_build.json", "longshot_builder.json", "longshot.json")
+RECORDS = ("mastersword_build.json", "longshot_builder.json", "longshot.json")
 GAME_EXE = common.GAME_EXE
 BACKED_UP = (GAME_EXE, "longshot_vk.dll" if common.WINDOWS else "longshot_vk.so", "image.bin", "longshot_env.txt",
-             "longshot_options.ini", "language.txt", "exefs_patches.txt", "longshot_pipeline_states_shipped.bin", MARK,
+             "mastersword_options.ini", "language.txt", "exefs_patches.txt", "mastersword_pipeline_states_shipped.bin", MARK,
              PICKS, OPEN,
              # (longshot-builder's notes: what it installed, which a rollback must put back with the files, or the next build
              # takes the folder's old files for the new ones; and what `update` builds the folder from)
-             ".longshot_installed.json", *RECORDS, "longshot_version.txt")
+             ".longshot_installed.json", *RECORDS, "mastersword_version.txt")
 BACKED_UP_DIRS = ("texts",)
 PR_NUMBER = re.compile(r"\(#(\d+)\)\s*$")
 PICKER = ["-c", "user.name=dev.py update", "-c", "user.email=dev-update@localhost"]   # (the picks' committer: local only)
 # (what --logs takes from the game folder: (path, a folder's files at most this many newest, a file at most this many MB))
-LOG_PARTS = (("logs", 12, 64), ("bug-reports", 40, 8), ("longshot_env.txt", 1, 1), ("longshot_options.ini", 1, 1),
+LOG_PARTS = (("logs", 12, 64), ("bug-reports", 40, 8), ("longshot_env.txt", 1, 1), ("mastersword_options.ini", 1, 1),
              ("language.txt", 1, 1), ("exefs_patches.txt", 1, 1), ("cache/longshot_driver_env.txt", 1, 1), (MARK, 1, 1),
              (PICKS, 1, 1), (OPEN, 1, 1))
 DIAGNOSTICS = ("logs", "bug-reports")   # (LOG_PARTS' folders a folder longshot-builder organized keeps in diagnostics/)
@@ -445,7 +445,7 @@ def open_folder(path):
 # ---- the build ----
 def build_cmd(tree, game, log):
     """(env, the command) of the folder's build: `dev.py builder --tree` (the tree's own longshot-builder), longshot-builder's `dev build` of a folder
-    it built again from the game and upscalers its longshot_build.json names (an old name of it in a folder an earlier
+    it built again from the game and upscalers its mastersword_build.json names (an old name of it in a folder an earlier
     builder made; its language kept), else its build from the game dev.py finds"""
     env = build.environment()
     recorded = recorded_build(game)

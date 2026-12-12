@@ -57,7 +57,7 @@ static const char *hos_options_file(void) {   /* (host/options_path.c: here, bes
     static char p[600];
     DWORD n = GetModuleFileNameA(0, p, 560);
     while (n && p[n - 1] != 92 && p[n - 1] != 47) n--;
-    snprintf(p + n, sizeof p - n, "longshot_options.ini");
+    snprintf(p + n, sizeof p - n, "mastersword_options.ini");
     return p;
 }
 #include "host/tests/game_options_stub.h"

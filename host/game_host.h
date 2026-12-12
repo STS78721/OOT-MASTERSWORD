@@ -317,7 +317,7 @@ const char *hos_saves_root(void);
 void hos_saves_profile(const char *folder);
 /* An environment switch's value, null when it is not set (`getenv`, as `env_on` reads it). */
 const char *hos_switch(const char *name);
-/* The player's settings file, `longshot_options.ini` (host/options_path.c), UTF-8: `""` when none was chosen.
+/* The player's settings file, `mastersword_options.ini` (host/options_path.c), UTF-8: `""` when none was chosen.
    Chosen at the very start of main, before the game side starts. */
 const char *hos_options_file(void);
 

@@ -78,7 +78,7 @@ inline const char* message(Issue issue) {
         return "DLSS 5 is off: the native Linux NGX cannot load DLSS's runtime from a folder whose path is not ASCII. Put it in "
                "an ASCII path, set RX_VK_DLSS_DIR to it and restart.";
     case Issue::fp16_forwarder:
-        return "DLSS 5 is off: longshot_nvngx.dll_nr.dll, which runs the FP16 model, is not beside longshot_vk.dll. Build the "
+        return "DLSS 5 is off: mastersword_nvngx.dll_nr.dll, which runs the FP16 model, is not beside mastersword_vk.dll. Build the "
                "game again.";
     case Issue::fp16_failed:
         return "DLSS 5 is off: the FP16 model (nvngx_dlssnr.dll in the fp16 folder) would not start on this GPU and driver. The "

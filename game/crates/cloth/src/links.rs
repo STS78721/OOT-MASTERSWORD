@@ -18,7 +18,7 @@ use game_sites::SiteCx;
 use crate::check::{self, Copies, PENDING, Pending, SPAN};
 use crate::declines::{self, Region};
 use crate::ffi;
-use crate::layout::TABLE_PTR;
+use crate::layout::table_ptr;
 use crate::mem::{Records, Span, host, mark, span, u16_span};
 use crate::regs::{Regs, lo64};
 use crate::stats::{self, Pass, S};
@@ -81,7 +81,7 @@ fn label_declined(d: &Declined<'_>) {
     }
     regions.push(Region { a: r.x[20].wrapping_add(0x28), p: d.op, n: 8, role: 4 });
     if let Some((tp, p, t)) = d.consts {
-        regions.push(Region { a: TABLE_PTR, p: tp, n: 8, role: 7 });
+        regions.push(Region { a: table_ptr(), p: tp, n: 8, role: 7 });
         regions.push(Region { a: p.wrapping_add(0x50), p: t, n: 8, role: 8 });
     }
     let mut s = r.clone();
@@ -208,7 +208,7 @@ fn bend_link_answer(r: &mut Regs, cp: Option<&mut Copies>) -> Answer {
         stats::count(Pass::BendLink, S::Gate, 1);
         return decline("gate: FPCR");
     }
-    let (tp, op) = (span(TABLE_PTR, 8), span(r.x[20].wrapping_add(0x28), 8));
+    let (tp, op) = (span(table_ptr(), 8), span(r.x[20].wrapping_add(0x28), 8));
     let (Some(tp), Some(op)) = (tp, op) else {
         return decline(if tp.is_none() { "memory: the constants' pointer" } else { "memory: the object's +0x28" });
     };

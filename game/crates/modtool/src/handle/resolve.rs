@@ -13,7 +13,7 @@
 //!   what this game lacks (its build, an API feature: `b` names it);
 //! - `api`: `{id, wants}`: written for another API (`wants` its `major.minor`) or another Longshot release.
 //!
-//! The Longshot release is the version folder's (`longshot_version.txt`'s `version=`); without one, a mod's need of a
+//! The Longshot release is the version folder's (`mastersword_version.txt`'s `version=`); without one, a mod's need of a
 //! release is not checked.
 
 use std::path::Path;
@@ -129,11 +129,11 @@ pub(crate) fn api_version() -> (u32, u32) {
     (p.next().unwrap_or(0), p.next().unwrap_or(0))
 }
 
-/// The Longshot release of a version folder: its game folder's `longshot_version.txt` (`builds/default/`, else the
+/// The Longshot release of a version folder: its game folder's `mastersword_version.txt` (`builds/default/`, else the
 /// folder itself), its `version=` line (`v4.0.0`, `4.0.0 (...)`).
 pub(crate) fn longshot_release(version_dir: &Path) -> Option<Version> {
     [version_dir.join("builds").join("default"), version_dir.to_path_buf()].iter().find_map(|d| {
-        let text = std::fs::read_to_string(d.join("longshot_version.txt")).ok()?;
+        let text = std::fs::read_to_string(d.join("mastersword_version.txt")).ok()?;
         let v = text.lines().find_map(|l| l.trim().strip_prefix("version="))?;
         let r = v.split(" (").next().unwrap_or("").trim();
         Version::parse(r.strip_prefix('v').unwrap_or(r), false)

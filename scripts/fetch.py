@@ -14,7 +14,7 @@ is accepted (its flag, or a typed yes when asked; nothing is downloaded without 
           --game: the runtimes copied into <game folder>/ngx too, where the game looks first (longshot-builder does the same
                   for the folder it builds with DLSS)
           --runtime-dir: the runtimes copied into that folder instead (Linux: $XDG_DATA_HOME/longshot/ngx; Windows:
-                  %LOCALAPPDATA%\\Longshot\\ngx. RX_VK_DLSS_DIR names another when the game runs)
+                  %LOCALAPPDATA%\\MasterSword\\ngx. RX_VK_DLSS_DIR names another when the game runs)
           --build-only: only what the build reads, not the runtimes (CI's link check)
         Then build with longshot-builder --ngx-sdk <sdk folder> (dev.py: LONGSHOT_NGX_SDK=<sdk folder>).
     python -I scripts/fetch.py fsr [--accept-amd-license] [--game <game folder>] [<folder>]

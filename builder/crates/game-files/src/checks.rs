@@ -8,8 +8,16 @@ use crate::romfs::{self, Index};
 use build_core::{Error, IoContext, Result};
 use std::path::Path;
 
-/// The build of the game the patches, the site tables and the profiles were made for (main's build id, its start).
+/// The primary build of the game the patches, the site tables and the profiles were made for (main's build id, its start).
 pub const SUPPORTED_BUILD: &str = "e0f3ccfa";
+
+/// All builds of the game MasterSword supports (1.1.1 `e0f3ccfa` and 1.1.3 `b2881798`).
+pub const SUPPORTED_BUILDS: &[&str] = &[SUPPORTED_BUILD, "b2881798"];
+
+/// Whether `id` (main's 40-digit build id) is a supported game build.
+pub fn is_supported_build(id: &str) -> bool {
+    SUPPORTED_BUILDS.iter().any(|b| id.starts_with(b))
+}
 
 /// Every module of an exefs is one the builder can read: an NSO (main.npdm aside, and a `.part` an unpack left).
 pub fn check_modules(exefs: &Path) -> Result<()> {
@@ -36,9 +44,13 @@ pub fn check_modules(exefs: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The words for another build than the supported one.
+/// The words for another build than the supported ones.
 fn other_build(id: &str) -> String {
-    format!("This is build {}. Longshot supports build {SUPPORTED_BUILD}.", &id[..id.len().min(8)])
+    format!(
+        "This is build {}. MasterSword supports builds {}.",
+        &id[..id.len().min(8)],
+        SUPPORTED_BUILDS.join(", ")
+    )
 }
 
 /// main's build id, or the player told the dump has no game executable.
@@ -48,9 +60,9 @@ pub fn main_build_id(exefs: &Path) -> Result<String> {
         .ok_or_else(|| Error::player("not_a_module", format!("{} is not a game executable.", main.display())))
 }
 
-/// main is the build Longshot supports.
+/// main is a build MasterSword supports.
 pub fn check_supported_build(exefs: &Path) -> Result<()> {
-    check_build_in(exefs, &[SUPPORTED_BUILD])
+    check_build_in(exefs, SUPPORTED_BUILDS)
 }
 
 /// main is one of `builds` (each a build id's start). A player's build asks for [`SUPPORTED_BUILD`] alone
@@ -73,7 +85,7 @@ pub fn exefs_problem(exefs: &Path) -> Option<String> {
         return Some(e.to_string());
     }
     match main_build_id(exefs) {
-        Ok(id) if id.starts_with(SUPPORTED_BUILD) => None,
+        Ok(id) if is_supported_build(&id) => None,
         Ok(_) => Some("another build of the game".into()),
         Err(e) => Some(e.to_string()),
     }
@@ -102,8 +114,8 @@ pub fn check(nup: Option<&Path>, exefs: Option<&Path>) -> Result<(bool, String, 
         }
     };
     let short = id[..8.min(id.len())].to_string();
-    Ok(if id.starts_with(SUPPORTED_BUILD) {
-        (true, short.clone(), format!("This is the version Longshot supports (build {short})."))
+    Ok(if is_supported_build(&id) {
+        (true, short.clone(), format!("This is a version MasterSword supports (build {short})."))
     } else {
         (false, short, other_build(&id))
     })

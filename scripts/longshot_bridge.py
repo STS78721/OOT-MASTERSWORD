@@ -395,11 +395,11 @@ GAME_NAMES = (GAME_EXE, OLD_GAME_EXE)
 
 
 def program_name(game):
-    """The name of game folder game's own program, GAME_EXE or an older build's OLD_GAME_EXE: the one its longshot_build.json
+    """The name of game folder game's own program, GAME_EXE or an older build's OLD_GAME_EXE: the one its mastersword_build.json
     lists among its files (the builder's record, a dev.py runtime's too), else the one there (GAME_EXE first); GAME_EXE when
     none says"""
     try:
-        with open(os.path.join(game, "longshot_build.json"), encoding="utf-8") as f:
+        with open(os.path.join(game, "mastersword_build.json"), encoding="utf-8") as f:
             listed = json.load(f).get("files")
     except (OSError, ValueError, AttributeError):
         listed = None
@@ -1043,7 +1043,7 @@ def copy_repo_save(name, saves, repo=None):
 # (a profile the way the game plays it: docs/dev/reference/profiles.md, host/longshot_profile.h)
 PROFILE_FILE, PROFILE_SAVES = "profile.json", "saves"
 PROFILE_SETTINGS = os.path.join("settings", "settings.toml")
-# (an older Longshot's longshot_options.ini lines: the game reads them once into settings.toml)
+# (an older Longshot's mastersword_options.ini lines: the game reads them once into settings.toml)
 PROFILE_SETTINGS_OLD = os.path.join("settings", "settings.ini")
 # (where those lines go: the profile's top settings.ini, from before the settings/ folder, which main's game reads and this
 # one's builder moves into settings/settings.ini once (build_core::settings_folder), so dev.py ab's main side runs the
@@ -1055,7 +1055,7 @@ PROFILE_SETTINGS_TOP = "settings.ini"
 def make_profile(folder, name="run", options=None, pack=None):
     """A profile for one run at folder. An optional installed pack owns the saves and start slot. The profile
     (LONGSHOT_PROFILE): profile.json ({"v": 1, "name": name}) when it has none, the run's settings copied from options
-    when given (a settings.toml as the profile's settings/settings.toml; a longshot_options.ini's lines as its top
+    when given (a settings.toml as the profile's settings/settings.toml; a mastersword_options.ini's lines as its top
     settings.ini, which the game moves to settings/settings.ini and reads once into settings.toml), and saves/. A folder of the caller's own keeps
     what it holds, but its settings are never written over. Returns the folder, whole"""
     import shutil

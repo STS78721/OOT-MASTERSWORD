@@ -337,7 +337,7 @@ impl Playing {
                 SCREEN_SAVER_PATH,
                 SCREEN_SAVER,
                 "Inhibit",
-                &[Arg::Str("Longshot"), Arg::Str("Playing")],
+                &[Arg::Str("MasterSword"), Arg::Str("Playing")],
             )
             .map(|()| bus.serial)
         };

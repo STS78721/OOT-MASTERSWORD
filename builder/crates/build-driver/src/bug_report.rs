@@ -19,9 +19,9 @@ pub const LOG_CAP: u64 = 10 << 20;
 const LOG_HEAD: u64 = 1 << 20;
 /// The largest picture taken.
 pub const PICTURE_MAX: u64 = 32 << 20;
-const ISSUES: &str = "https://git.magicbean.dev/MagicBeanDev/Longshot/issues/new/choose";
+const ISSUES: &str = "https://github.com/STS78721/OOT-MASTERSWORD/issues/new/choose";
 const FORM: &str =
-    "https://git.magicbean.dev/MagicBeanDev/Longshot/issues/new?template=.forgejo/ISSUE_TEMPLATE/1-game-problem.yml";
+    "https://github.com/STS78721/OOT-MASTERSWORD/issues/new?template=.forgejo/ISSUE_TEMPLATE/1-game-problem.yml";
 /// The link's longest: a player who is not signed in is sent to the sign-in page, which keeps the address in a
 /// cookie of about 4 KB; 2000 passes it, and every browser and chat program takes it.
 const LINK_MAX: usize = 2000;
@@ -256,9 +256,9 @@ pub fn write(game: &Path, asked: &Asked, picture: Option<&mut fs::File>, here: &
     let base = build_core::game_layout::diagnostics(game);
     let dir = new_folder(&base.join("bug-reports"), &here.stamp)?;
     let logs = base.join("logs");
-    let now = copy_log(&logs.join("longshot_log.txt"), &dir.join("longshot_log.txt"), &here.who);
-    let last = copy_log(&logs.join("longshot_log.1.txt"), &dir.join("longshot_log.1.txt"), &here.who);
-    for (f, name) in [(&now, "longshot_log.txt"), (&last, "longshot_log.1.txt")] {
+    let now = copy_log(&logs.join("mastersword_log.txt"), &dir.join("mastersword_log.txt"), &here.who);
+    let last = copy_log(&logs.join("mastersword_log.1.txt"), &dir.join("mastersword_log.1.txt"), &here.who);
+    for (f, name) in [(&now, "mastersword_log.txt"), (&last, "mastersword_log.1.txt")] {
         if !f.copied {
             let _ = fs::remove_file(dir.join(name));
         }
@@ -302,7 +302,7 @@ pub fn write(game: &Path, asked: &Asked, picture: Option<&mut fs::File>, here: &
     let mut logs_text = String::new();
     if now.copied {
         logs_text +=
-            &format!("longshot_log.txt: this run's log as it was when the report was made, {}.\n", megabytes(now.size));
+            &format!("mastersword_log.txt: this run's log as it was when the report was made, {}.\n", megabytes(now.size));
         if now.cut {
             logs_text += &format!(
                 "  Only its first and its last part are in the copy: it is longer than {}.\n",
@@ -313,7 +313,7 @@ pub fn write(game: &Path, asked: &Asked, picture: Option<&mut fs::File>, here: &
         logs_text += "This run's log could not be read.\n";
     }
     if last.copied {
-        logs_text += "longshot_log.1.txt: the run before's log";
+        logs_text += "mastersword_log.1.txt: the run before's log";
         if !last.version.is_empty() {
             logs_text += &format!(" (longshot {})", last.version);
         }
@@ -340,7 +340,7 @@ pub fn write(game: &Path, asked: &Asked, picture: Option<&mut fs::File>, here: &
     };
     let mut files = "report.txt (this file)".to_string();
     for (there, name) in
-        [(now.copied, "longshot_log.txt"), (last.copied, "longshot_log.1.txt"), (picture, "picture.png")]
+        [(now.copied, "mastersword_log.txt"), (last.copied, "mastersword_log.1.txt"), (picture, "picture.png")]
     {
         if there {
             files += &format!(", {name}");
@@ -386,12 +386,12 @@ pub fn write(game: &Path, asked: &Asked, picture: Option<&mut fs::File>, here: &
         link_short = true;
     }
     let text = format!(
-        "Longshot bug report, made by the Insert menu's Bug report on {}.\n\n\
+        "MasterSword bug report, made by the Insert menu's Bug report on {}.\n\n\
          To send it: open {ISSUES} and choose Game problem (or the link at the end of this file, which fills in the \
          answers below), copy the answers below into the fields of the same names, say what happened, and drag the \
          files of this folder, this one too, into the issue.\n\n\
-         ### Longshot version\n\n{}\n\n### Where in the game\n\n{where_}\n\n### Graphics card and driver version\n\n{gpu}\n\n\
-         ### CPU, RAM and operating system\n\n{}\n\n### Changes from the defaults\n\n{settings}\n### longshot_log.txt\n\n{logs_text}\n\
+         ### MasterSword version\n\n{}\n\n### Where in the game\n\n{where_}\n\n### Graphics card and driver version\n\n{gpu}\n\n\
+         ### CPU, RAM and operating system\n\n{}\n\n### Changes from the defaults\n\n{settings}\n### mastersword_log.txt\n\n{logs_text}\n\
          ### Screenshots or video\n\n{}\n\n### What this folder holds\n\n{files}. Nothing else from this PC: no saves, no game \
          files, not the options file itself.\n\nThe link with the answers filled in{}:\n{link}\n",
         here.when,
@@ -450,11 +450,11 @@ mod tests {
         let _ = fs::remove_dir_all(&game);
         fs::create_dir_all(game.join("logs")).unwrap();
         fs::write(
-            game.join("logs/longshot_log.txt"),
+            game.join("logs/mastersword_log.txt"),
             "[hos host] longshot v3.1.0\n[hos Main] map: Kokiri Forest\n[hos Main] reading /home/ann/mods/x\n",
         )
         .unwrap();
-        fs::write(game.join("logs/longshot_log.1.txt"), "[hos host] longshot v3.0.9\n[hos Main] FATAL: lost\n")
+        fs::write(game.join("logs/mastersword_log.1.txt"), "[hos host] longshot v3.0.9\n[hos Main] FATAL: lost\n")
             .unwrap();
         let png = game.join("p.png");
         fs::write(&png, b"\x89PNG\r\n\x1a\nrest").unwrap();
@@ -476,13 +476,13 @@ mod tests {
         assert_eq!(again, game.join("bug-reports/2026-11-29_22-41-05-2"), "never over another");
         let text = fs::read_to_string(dir.join("report.txt")).unwrap();
         for want in [
-            "### Longshot version\n\nv3.1.0\n",
+            "### MasterSword version\n\nv3.1.0\n",
             "### Where in the game\n\nKokiri Forest\n",
             "TestGPU, driver 1",
             "TestCPU (8 threads), 16 GB, TestOS",
             "FPS: 120 (default: 60)\nSwitches set (the environment",
             "HOS_SANDBOX=1",
-            "longshot_log.1.txt: the run before's log (longshot v3.0.9)",
+            "mastersword_log.1.txt: the run before's log (longshot v3.0.9)",
             "The run before's first sign of trouble: [hos Main] FATAL: lost",
             "picture.png: the game's picture",
             "field:where=Kokiri%20Forest",
@@ -490,7 +490,7 @@ mod tests {
             assert!(text.contains(want), "{want:?} not in\n{text}");
         }
         assert_eq!(
-            fs::read_to_string(dir.join("longshot_log.txt")).unwrap(),
+            fs::read_to_string(dir.join("mastersword_log.txt")).unwrap(),
             "[hos host] longshot v3.1.0\n[hos Main] map: Kokiri Forest\n[hos Main] reading ~/mods/x\n"
         );
         assert!(dir.join("picture.png").is_file() && !again.join("picture.png").exists());

@@ -1,7 +1,7 @@
 #:schema https://longshot.magicbean.dev/schemas/mod.schema.json
 id = "system/menu"
 name = "Menu"
-author = "Longshot"
+author = "MasterSword"
 version = "1.0.0"
 license = "GPL-3.0-or-later"
 api = "0.1"
@@ -11,8 +11,16 @@ entry = "src/main.tsx"
 # calls none of its edits.
 permissions = ["settings.host", "mods.host", "ui.settings", "ui.window"]
 system = { enabled = "always", required = true }
-# The three built-in Menu themes, the ones to copy for a theme of your own (docs/modding/themes.md).
-themes = ["themes/modern-dark.theme.toml", "themes/classic.theme.toml", "themes/modern-blue.theme.toml"]
+# The MasterSword Menu themes: built-in defaults plus classic MasterSword palettes.
+themes = [
+    "themes/modern-dark.theme.toml",
+    "themes/classic.theme.toml",
+    "themes/modern-blue.theme.toml",
+    "themes/oot-mastersword.theme.toml",
+    "themes/oot-amber.theme.toml",
+    "themes/crimson-dark.theme.toml",
+    "themes/switch-light.theme.toml",
+]
 
 [game]
 builds = ["*"]

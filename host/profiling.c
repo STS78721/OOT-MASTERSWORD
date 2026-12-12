@@ -322,7 +322,7 @@ static char *symbols_exe_dir(char *out, size_t cap) {
 static void symbols_collect(void) {
     char path[MAX_PATH + 32];
     if (!symbols_exe_dir(path, MAX_PATH)) return symbols_note("the executable's folder is unknown");
-    strcat(path, "longshot_vk.map");
+    strcat(path, "mastersword_vk.map");
     FILE *m = fopen(path, "r");
     if (!m) return symbols_note("no longshot_vk.map beside the game");
     uint64_t base = 0;
@@ -363,7 +363,7 @@ static void symbols_collect(void) {
     fclose(m);
     if (!n || !blob) { free(rows); free(blob); return symbols_note("longshot_vk.map has no code symbols"); }
     for (size_t i = 0; i < n; i++) rows[i].name = blob + (uintptr_t)rows[i].name;
-    symbols_write(rows, n, "longshot_vk.dll");
+    symbols_write(rows, n, "mastersword_vk.dll");
     free(rows);
     free(blob);
 }
@@ -371,7 +371,7 @@ static void symbols_collect(void) {
 static void symbols_collect(void) {
     char path[MAX_PATH + 32];
     if (!symbols_exe_dir(path, MAX_PATH)) return symbols_note("the executable's folder is unknown");
-    strcat(path, "longshot_vk.so");
+    strcat(path, "mastersword_vk.so");
     FILE *f = fopen(path, "rb");
     if (!f) return symbols_note("no longshot_vk.so beside the game");
     Elf64_Ehdr eh;
@@ -410,7 +410,7 @@ static void symbols_collect(void) {
         }
     why = "longshot_vk.so has no function symbols";
     if (!n) goto done;
-    symbols_write(rows, n, "longshot_vk.so");
+    symbols_write(rows, n, "mastersword_vk.so");
     why = NULL;
 done:
     fclose(f);

@@ -14,7 +14,7 @@ use serde_json::{Value as J, json};
 use super::session::Game;
 
 thread_local! {
-    /// The game's `longshot_options.ini` this test's game has: its lines in memory.
+    /// The game's `mastersword_options.ini` this test's game has: its lines in memory.
     pub(super) static OPTIONS: RefCell<Arc<api::settings::options::MemOptions>> = RefCell::default();
 }
 use super::world::{ActorSpec, FlagValue, Mode, World};

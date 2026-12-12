@@ -17,7 +17,7 @@ fn instance(dir: &Path) {
     record.stamp =
         Some(folder::Stamp { builder: "builder".into(), profile: "profile".into(), game: "game".into(), mods: None });
     record.write(dir).unwrap();
-    fs::write(dir.join("longshot_version.txt"), "translator_stamp=abcd1234\n").unwrap();
+    fs::write(dir.join("mastersword_version.txt"), "translator_stamp=abcd1234\n").unwrap();
     for name in shaders::key_files(cfg!(windows)) {
         fs::write(dir.join(name), name.as_bytes()).unwrap();
     }
@@ -78,9 +78,9 @@ fn a_second_instance_reuses_only_matching_successful_shader_preparation() {
     let mut programs = [0u8; 17];
     programs[..4].copy_from_slice(b"HSP1");
     programs[4..8].copy_from_slice(&7u32.to_le_bytes());
-    fs::write(cache.join("longshot_programs.bin"), programs).unwrap();
+    fs::write(cache.join("mastersword_programs.bin"), programs).unwrap();
     fs::write(cache.join("longshot_prepared.bin"), [1; 48]).unwrap();
-    fs::write(cache.join("longshot_vk_pipelines.bin"), b"pipelines").unwrap();
+    fs::write(cache.join("mastersword_vk_pipelines.bin"), b"pipelines").unwrap();
     let stale = |dir: &Path| shaders::would_prepare(dir, None, cfg!(windows), CompileShaders::Most, get);
     assert!(stale(&second));
     let driver = shaders::driver_id(get).unwrap();
@@ -163,15 +163,15 @@ fn a_second_instance_reuses_only_matching_successful_shader_preparation() {
         bytes.extend_from_slice(more);
         fs::write(cache.join(name), bytes).unwrap();
     };
-    grow("longshot_vk_pipelines.bin", b" and the first start's own");
+    grow("mastersword_vk_pipelines.bin", b" and the first start's own");
     assert!(!stale(&first), "the game's own save of a larger pipeline cache keeps the preparation");
     assert!(!stale(&second), "and keeps it for another installation sharing the cache");
-    grow("longshot_programs.bin", b"a program translated in play");
+    grow("mastersword_programs.bin", b"a program translated in play");
     assert!(!stale(&first), "a program the game appended to the program cache keeps the preparation");
     assert!(!stale(&second));
-    fs::write(cache.join("longshot_vk_pipelines.bin"), b"partial").unwrap();
+    fs::write(cache.join("mastersword_vk_pipelines.bin"), b"partial").unwrap();
     assert!(stale(&first), "a stale local record cannot bless a replaced pipeline cache");
     assert!(stale(&second));
-    fs::remove_file(cache.join("longshot_vk_pipelines.bin")).unwrap();
+    fs::remove_file(cache.join("mastersword_vk_pipelines.bin")).unwrap();
     assert!(stale(&second));
 }

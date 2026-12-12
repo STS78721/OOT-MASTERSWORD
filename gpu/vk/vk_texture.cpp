@@ -4033,9 +4033,12 @@ bool upload_inner(Texture& tex, const Ranges* dirty) {
     const uint32_t copy_layers = tex.type == VK_IMAGE_TYPE_3D ? 1 : tex.layers;
     const VkImageAspectFlags aspect = tex.aspect;
     std::vector<VkBufferImageCopy> copies;
-    std::vector<uint8_t> scratch, lin;
+    std::vector<uint8_t> scratch, lin, hic_buf;
     VkBuffer buffer = VK_NULL_HANDLE;
     UploadLayoutGuard up_guard;
+    const bool use_host_copy = dev.host_image_copy && vkCopyMemoryToImage && tex.host_transfer &&
+                               !tex.astc && !tex.bc && !dirty && !tex.sparse && !tex.gpu_written && !tex.uploaded &&
+                               tex.layout == VK_IMAGE_LAYOUT_GENERAL;
     uint64_t astc_bad_blocks = 0;   // (illegal ASTC blocks decoded here, over every level and layer)
     for (uint32_t level = 0; level < tex.levels; level++) {
         const LevelGeo g = level_geo(tex, level);
@@ -4075,25 +4078,32 @@ bool upload_inner(Texture& tex, const Ranges* dirty) {
                 const uint64_t block_bytes = (uint64_t)g.tw * th * g.td * src_bpb;
                 const uint32_t px_h = std::min(g.h - y0 * (uint32_t)tex.block_h, th * (uint32_t)tex.block_h);
                 const uint64_t out_bytes = tex.astc ? (uint64_t)g.w * px_h * g.d * 4 : (uint64_t)g.tw * th * g.td * out_bpb;
-                const Staging st = staging((out_bytes + 15) & ~15ull, 16);
-                if (!st.buffer) {
-                    // (the sparse binds queued by the rows before are this image's: bound now, not left in sparse_binds
-                    // for the next flush, which binds them into another texture's image)
-                    texture_resident_flush(&tex);
-                    return false;
+                Staging st{};
+                uint8_t* out = nullptr;
+                if (use_host_copy) {
+                    hic_buf.resize((size_t)((out_bytes + 15) & ~15ull));
+                    out = hic_buf.data();
+                } else {
+                    st = staging((out_bytes + 15) & ~15ull, 16);
+                    if (!st.buffer) {
+                        // (the sparse binds queued by the rows before are this image's: bound now, not left in sparse_binds
+                        // for the next flush, which binds them into another texture's image)
+                        texture_resident_flush(&tex);
+                        return false;
+                    }
+                    if (buffer && st.buffer != buffer && !copies.empty()) {   // (a new arena: copy what the last one holds)
+                        texture_resident_flush(&tex);
+                        checkpoint_mark(upload_cmd(), tex.gpu, 'u');
+                        const VkImageLayout up_layout =
+                            is_depth_texture(&tex) ? VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL : VK_IMAGE_LAYOUT_GENERAL;
+                        up_guard.begin(upload_cmd(), &tex, up_layout, !dirty);
+                        vkCmdCopyBufferToImage(upload_cmd(), buffer, tex.image, up_layout,
+                                               (uint32_t)copies.size(), copies.data());
+                        copies.clear();
+                    }
+                    buffer = st.buffer;
+                    out = st.data;
                 }
-                if (buffer && st.buffer != buffer && !copies.empty()) {   // (a new arena: copy what the last one holds)
-                    texture_resident_flush(&tex);
-                    checkpoint_mark(upload_cmd(), tex.gpu, 'u');
-                    const VkImageLayout up_layout =
-                        is_depth_texture(&tex) ? VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL : VK_IMAGE_LAYOUT_GENERAL;
-                    up_guard.begin(upload_cmd(), &tex, up_layout, !dirty);
-                    vkCmdCopyBufferToImage(upload_cmd(), buffer, tex.image, up_layout,
-                                           (uint32_t)copies.size(), copies.data());
-                    copies.clear();
-                }
-                buffer = st.buffer;
-                uint8_t* out = st.data;
                 uint8_t* blocks = (tex.astc || widen_from) ? (lin.resize(block_bytes), lin.data()) : out;
                 if (linear) {
                     const uint64_t row = (uint64_t)g.tw * src_bpb;
@@ -4233,15 +4243,39 @@ bool upload_inner(Texture& tex, const Ranges* dirty) {
                             }
                     if (!some) continue;
                 }
-                flush_mapped_range(st.allocation, st.offset, out_bytes);   // (all CPU conversion workers joined before publication)
-                VkBufferImageCopy c{};
-                c.bufferOffset = st.offset;
-                c.bufferRowLength = tex.astc ? g.w : g.tw * tex.block_w;
-                c.bufferImageHeight = tex.astc ? px_h : th * tex.block_h;
-                c.imageSubresource = {aspect, level, tex.type == VK_IMAGE_TYPE_3D ? 0 : layer, 1};
-                c.imageOffset = {0, (int32_t)(y0 * (uint32_t)tex.block_h), 0};
-                c.imageExtent = {g.w, px_h, g.d};
-                copies.push_back(c);
+                if (use_host_copy) {
+                    VkMemoryToImageCopy region{VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY};
+                    region.pHostPointer = out;
+                    region.memoryRowLength = tex.astc ? g.w : g.tw * tex.block_w;
+                    region.memoryImageHeight = tex.astc ? px_h : th * tex.block_h;
+                    region.imageSubresource = {aspect, level, tex.type == VK_IMAGE_TYPE_3D ? 0 : layer, 1};
+                    region.imageOffset = {0, (int32_t)(y0 * (uint32_t)tex.block_h), 0};
+                    region.imageExtent = {g.w, px_h, g.d};
+                    VkCopyMemoryToImageInfo info{VK_STRUCTURE_TYPE_COPY_MEMORY_TO_IMAGE_INFO};
+                    info.dstImage = tex.image;
+                    info.dstImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+                    info.regionCount = 1;
+                    info.pRegions = &region;
+                    const VkResult hr = vkCopyMemoryToImage(dev.device, &info);
+                    if (hr == VK_SUCCESS) {
+                        static std::atomic<uint64_t> st_hic_copies{0};
+                        const uint64_t n = st_hic_copies.fetch_add(1, std::memory_order_relaxed) + 1;
+                        if (n == 1 || n % 1000 == 0)
+                            logf("vk: Vulkan 1.4 host_image_copy: %llu direct CPU->VRAM tiled uploads", (unsigned long long)n);
+                    } else {
+                        return false;
+                    }
+                } else {
+                    flush_mapped_range(st.allocation, st.offset, out_bytes);   // (all CPU conversion workers joined before publication)
+                    VkBufferImageCopy c{};
+                    c.bufferOffset = st.offset;
+                    c.bufferRowLength = tex.astc ? g.w : g.tw * tex.block_w;
+                    c.bufferImageHeight = tex.astc ? px_h : th * tex.block_h;
+                    c.imageSubresource = {aspect, level, tex.type == VK_IMAGE_TYPE_3D ? 0 : layer, 1};
+                    c.imageOffset = {0, (int32_t)(y0 * (uint32_t)tex.block_h), 0};
+                    c.imageExtent = {g.w, px_h, g.d};
+                    copies.push_back(c);
+                }
             }
         }
     }
@@ -4781,6 +4815,22 @@ Texture* create(const Key& key, const nvn_tex* t, VkFormat vf, bool astc, int bw
     ci.arrayLayers = x.layers;
     ci.samples = x.samples;
     ci.tiling = VK_IMAGE_TILING_OPTIMAL;
+    // Vulkan 1.4 host_image_copy opt-in fast-path (RX_VK_HOST_IMAGE_COPY=1):
+    // Disabled by default because Streamline's Vulkan interposer does not hook vkCopyMemoryToImage/vkTransitionImageLayout
+    // and Switch 2 BC textures frequently have non-block-aligned extents (e.g. 320x107, 341x341) or GPU ASTC->BC3 encoding.
+    static const bool hic_opt_in = env_on("RX_VK_HOST_IMAGE_COPY");
+    if (hic_opt_in && dev.host_image_copy && vkTransitionImageLayout && vkCopyMemoryToImage &&
+        !as_target && !depth && !astc && !x.bc && !x.sparse && x.samples == VK_SAMPLE_COUNT_1_BIT &&
+        is_bc(x.format) && (x.width % (uint32_t)std::max(1, bw)) == 0 && (x.height % (uint32_t)std::max(1, bh)) == 0 &&
+        !output_probe) {
+        VkFormatProperties3 fp3{VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_3};
+        VkFormatProperties2 fp2{VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2, &fp3};
+        vkGetPhysicalDeviceFormatProperties2(dev.physical, x.format, &fp2);
+        if (fp3.optimalTilingFeatures & VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT) {
+            x.usage |= VK_IMAGE_USAGE_HOST_TRANSFER_BIT;
+            x.host_transfer = true;
+        }
+    }
     ci.usage = x.usage;
     ci.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
     if (output_probe) {
@@ -4867,7 +4917,10 @@ Texture* create(const Key& key, const nvn_tex* t, VkFormat vf, bool astc, int bw
                !((ci.usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) && is_bc(x.format) &&
                  (ci.usage &= ~VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, x.usage = ci.usage, create_image(ci, x.image, x.allocation))) &&
                !((ci.usage & VK_IMAGE_USAGE_STORAGE_BIT) && (is_bc(x.format) || is_astc(x.format)) &&
-                 (ci.usage &= ~VK_IMAGE_USAGE_STORAGE_BIT, x.usage = ci.usage, create_image(ci, x.image, x.allocation)))) {
+                 (ci.usage &= ~VK_IMAGE_USAGE_STORAGE_BIT, x.usage = ci.usage, create_image(ci, x.image, x.allocation))) &&
+               !((ci.usage & VK_IMAGE_USAGE_HOST_TRANSFER_BIT) &&
+                 (ci.usage &= ~VK_IMAGE_USAGE_HOST_TRANSFER_BIT, x.usage = ci.usage, x.host_transfer = false,
+                  create_image(ci, x.image, x.allocation)))) {
         static int logged;
         if (logged++ < 16)
             logf("vk: image %ux%ux%u x%u levels %u format %d (NVN %#x) not made", x.width, x.height, x.depth, x.layers,
@@ -4897,6 +4950,19 @@ Texture* create(const Key& key, const nvn_tex* t, VkFormat vf, bool astc, int bw
     total_bytes += x.bytes + x.pad;
     // into GENERAL (or TRANSFER_DST_OPTIMAL -> DEPTH_STENCIL_ATTACHMENT_OPTIMAL for depth), and cleared
     // (a target the game renders into before writing it all reads zeros, not garbage)
+    if (x.host_transfer && vkTransitionImageLayout && is_bc(x.format)) {
+        VkHostImageLayoutTransitionInfo trans{VK_STRUCTURE_TYPE_HOST_IMAGE_LAYOUT_TRANSITION_INFO};
+        trans.image = x.image;
+        trans.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        trans.newLayout = VK_IMAGE_LAYOUT_GENERAL;
+        trans.subresourceRange = {x.aspect, 0, VK_REMAINING_MIP_LEVELS, 0, VK_REMAINING_ARRAY_LAYERS};
+        if (vkTransitionImageLayout(dev.device, 1, &trans) == VK_SUCCESS) {
+            x.layout = VK_IMAGE_LAYOUT_GENERAL;
+            goto layout_ready;
+        }
+        x.host_transfer = false;
+    }
+    {
     VkCommandBuffer cmd = upload_cmd();
     VkImageMemoryBarrier2 b{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
     b.srcStageMask = b.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
@@ -4932,6 +4998,8 @@ Texture* create(const Key& key, const nvn_tex* t, VkFormat vf, bool astc, int bw
         vkCmdPipelineBarrier2(cmd, &di);
     }
     x.layout = depth ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL : VK_IMAGE_LAYOUT_GENERAL;
+    }
+layout_ready:
     Texture* p = tex.get();
     static uint32_t ids;
     p->id = ++ids;

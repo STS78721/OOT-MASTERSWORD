@@ -1,5 +1,5 @@
 //! Every shader program in the game's archives, for the precompile before the first start: the game folder's
-//! `longshot_shaders.bin`, which `gpu/vk/vk_shader.cpp` translates (it is made from the player's own game, and stays
+//! `mastersword_shaders.bin`, which `gpu/vk/vk_shader.cpp` translates (it is made from the player's own game, and stays
 //! on their PC).
 //!
 //! The walk: `Shader/` (`.bfsha` programs, and `ApplicationPackage`'s agl archives), `Layout2Shader/`, `Lib/` (agl, gsys
@@ -28,7 +28,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The shader list, in the game folder.
-pub const FILE: &str = "longshot_shaders.bin";
+pub const FILE: &str = "mastersword_shaders.bin";
 /// The romfs folders the census walks.
 pub const FOLDERS: [&str; 5] = ["Shader", "Layout2Shader", "Lib", "Movie", "Effect"];
 const CONTROL_MAGIC: [u8; 4] = [0x34, 0x12, 0x76, 0x98];

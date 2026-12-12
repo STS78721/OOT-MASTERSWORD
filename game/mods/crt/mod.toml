@@ -3,7 +3,7 @@ id = "system/crt"
 name = "CRT filter"
 version = "1.1.0"
 description = "A CRT look over the finished picture: one of four filters and a virtual raster's lines."
-author = "Longshot"
+author = "MasterSword"
 license = "GPL-3.0-or-later"
 api = "0.1"
 runtime = "js"
@@ -19,7 +19,7 @@ builds = ["*"]
 id = "crt_filter"
 type = "choice"
 label = "CRT filter"
-help = "Filters the finished picture, including the game's HUD, after window effects. Longshot's menu and overlays stay clean. Changes at once; quality presets leave it alone."
+help = "Filters the finished picture, including the game's HUD, after window effects. MasterSword's menu and overlays stay clean. Changes at once; quality presets leave it alone."
 options = [
   { label = "Off", hint = "Off: no extra CRT passes or image allocations." },
   { label = "Lottes aperture grille", hint = "Timothy Lottes' crt-lottes: flat aperture grille, a PVM-style look, not a calibrated Sony model." },

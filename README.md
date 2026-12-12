@@ -1,164 +1,61 @@
-<h1 align="center">
-  <br>
-  <a>
-  <img src="assets/longshot.png" alt="Longshot" width="200">
-</a>
+# 🗡️ SteelTemple MasterSword — Ocarina of Time PC
 
-  <br>
-  <b>Longshot</b>
-  <br>
-</h1>
-
-<h4 align="center">A supported console game running natively on Windows & Linux, without emulation.
-</h4>
+### *Pure-Rust Native Static Recompilation · Vulkan 1.4 Fast-Path · OoT 1.1.3 & 1.1.1*
 
 <p align="center">
-  <a href="https://longshot.magicbean.dev/"><b>Website</b></a> |
-  <a href="https://longshot.magicbean.dev/install/"><b>Download</b></a> |
-  <a href="https://discord.gg/magicbean"><b>Discord</b></a> |
-  <a href="#features">Features</a> |
-  <a href="#install-and-play">Install and play</a> |
-  <a href="#help">Help</a> |
-  <a href="#contributing">Contributing</a> |
-  <a href="#license">License + Credits</a>
+  <img src="assets/mastersword.png" alt="MasterSword Crest" width="220">
 </p>
 
-<p align="center">This website is our Git hosting, similar to GitHub.</p>
-
-Longshot is a static recompilation tool. It translates a supported console game's code to LLVM IR and compiles it into
-a native Windows or Linux program, with the graphics rebuilt on Vulkan and the console's system software reimplemented.
-All of this happens **on your PC, from your own copy of the game**.
-
-Longshot is a continuation of [Hookshot](https://github.com/NotRexed/Hookshot). The top maintainers have moved to this
-project.
-
-**[Join us on Discord](https://discord.gg/magicbean)!**
+[![Latest Release](https://img.shields.io/github/v/release/STS78721/OOT-MASTERSWORD?label=Latest%20Release&color=brightgreen)](https://github.com/STS78721/OOT-MASTERSWORD/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x86--64-0078D6)](https://github.com/STS78721/OOT-MASTERSWORD/releases/latest)
+[![Toolchain](https://img.shields.io/badge/Toolchain-Pure%20Rust%20(Zero%20Python)-DEA584)](https://github.com/STS78721/OOT-MASTERSWORD)
+[![Renderer](https://img.shields.io/badge/Renderer-Vulkan%201.4%20%2F%201.3-AC162C)](https://github.com/STS78721/OOT-MASTERSWORD)
+[![Upscalers](https://img.shields.io/badge/Upscalers-DLSS%204.5%20%7C%20FSR%204.1%20%7C%20XeSS%202.0-76B900)](https://github.com/STS78721/OOT-MASTERSWORD/releases/latest)
+[![DualSense](https://img.shields.io/badge/Controller-PS5%20DualSense%20Native-blueviolet)](https://github.com/STS78721/OOT-MASTERSWORD)
 
 > [!IMPORTANT]
-> This repository **does not contain the game, keys or an executable**, and it does not explain how to get them. You
-> need your own copy. Everything the build creates (`longshot-game.exe`, the generated code, the shader caches and your
-> saves) comes from your game and stays on your PC. Never share those files.
+> **No copyrighted game files are included.** You need your own legally obtained copy of *The Legend of Zelda: Ocarina of Time* (Switch 2 Edition `1.1.3` or `1.1.1`) dumped from your own console. No Nintendo binaries, ROMs, saves, or cryptographic keys are distributed with this repository.
 
-## Install and play
+---
 
-### [🪟 &nbsp;Download for Windows](https://longshot.magicbean.dev/download/launcher/windows)
+## ✨ What's New in MasterSword `v0.3.0`
 
-### [🐧 &nbsp;Download for Linux (AppImage)](https://longshot.magicbean.dev/download/launcher/linux)
+- **Pure-Rust Engine & Zero-Python End-User Pipeline:** Single self-contained `MasterSwordLauncher.exe` (Slint GUI, `.nup` reader, RomFS indexer, ARM64→LLVM IR lifter, site-table patcher, bundled `llvm-mingw` + `ffmpeg` + `SDL3` + Vulkan 1.4 headers) — zero Python runtime required on player PCs.
+- **Full OoT `1.1.3` & `1.1.1` Support:** `96/96` audited high-FPS, graphics, AVX2 cloth, occlusion, Zstd, and memory hook sites across both versions, reading your `.nup` container in place without extracting 24 GB to disk.
+- **Vulkan 1.3 Baseline + Automatic Vulkan 1.4 Fast-Path:** Dynamically negotiates `VK_API_VERSION_1_4` on supported drivers (`maintenance5`, `maintenance6`, `pushDescriptor`, `indexTypeUint8`, `vertexAttributeInstanceRateDivisor`, plus opt-in `RX_VK_HOST_IMAGE_COPY=1`) with automatic Vulkan 1.3 fallback (`RX_VK_NO_14=1`).
+- **Major CPU & GPU Performance Architecture:**
+  - Native Rust Horizon OS sync primitives (`hos-sync`), native Rust AVX2 audio DSP (`hos-audio-dsp`), native AVX2 cloth solver (`cloth`), native AVX2 occlusion rasterizer (`occ-raster`), and native `libzstd` streaming decode.
+  - PtrHash indirect dispatch, hot/cold function splitting, native MXCSR FP flush-to-zero, 256-page write-mark summaries, Skip Upscaler Wait, `LOAD_OP_CLEAR` folding, lean draw recording, and multi-threaded shader & pipeline precompilation (`38,809` programs / `39,232+` graphics pipelines).
+- **Upscaling & Locked Multi-Frame Generation (`2×–6×`):**
+  - NVIDIA DLSS 4.5 + DLSS-G Multi-Frame Generation (Streamline 2.14.16) with **3×+ MFG Reflex paced-off fix** eliminating render-thread `vkLatencySleepNV` stalls for locked `180 FPS` (`Base 60 × 3`) frame pacing.
+  - AMD FSR 4.1.2 / 3.1, Intel XeSS 2.0.2, native 4K output, and full HDR10 support.
+- **AAA MasterSword Obsidian Identity & 7 Built-In Menu Themes:**
+  - Custom **MasterSword Obsidian & Triforce Gold** default UI + 6 additional built-in themes under **Interface → Menu theme**: *OOT MasterSword (Kokiri)*, *OOT Options (Amber)*, *Crimson Dark*, *Switch Light*, *Classic*, and *Modern blue*.
+  - Native MSVC `/MT /GUARD:CF` **MasterSword Setup Wizard** (`MasterSword-0.3.0-Full-Setup-Wizard.exe`) with clean in-place upgrades that preserve your saves, `settings.toml`, `MasterSword.exe`, and mods, plus standalone direct double-click launch on `MasterSword.exe`.
 
-Without installing: choose **Run portable** on the first start · Not sure? [longshot.magicbean.dev/install](https://longshot.magicbean.dev/install/) picks for your computer.
+---
 
-Longshot doesn't come ready to play: the **Longshot Launcher** builds it on your PC, from your own copy of the game, and
-keeps it up to date. Download the launcher, not the builder: the files on
-[Longshot's releases](https://git.magicbean.dev/MagicBeanDev/Longshot/releases) are what the launcher installs for you.
+## 🚀 Quick Start (Windows x86-64)
 
-**You need** your own copy of the game (program `0400486024DEC000`, update v131072, build `e0f3ccfa`), 64-bit Windows
-10/11 or Linux, a Vulkan 1.3 graphics card with 6 GB of video memory (mesh shaders and 8 GB recommended), 12 GB of RAM (16 GB
-recommended)
-and 10 GB free for the build ([requirements](docs/user/requirements.md)). The game reads its files from your copy of the game where it is, so keep it there.
-The [system requirements](docs/user/requirements.md) have the details.
+1. Download **`MasterSword-0.3.0-Full-Setup-Wizard.exe`** (or **`MasterSword-0.3.0-Portable-StandAlone.zip`**) from the [Latest Release](https://github.com/STS78721/OOT-MASTERSWORD/releases/latest).
+2. Run the Setup Wizard to install `MasterSwordLauncher.exe` (upgrades cleanly over existing installs without touching your saves or settings).
+3. Open **MasterSwordLauncher**, select your own *Ocarina of Time* `1.1.3` or `1.1.1` `.nup` file (or unpacked dump folder), and click **Build**.
+4. Launch directly from **MasterSwordLauncher** or double-click **`MasterSword.exe`** anytime.
 
-The player guide, also at [longshot.magicbean.dev](https://longshot.magicbean.dev/):
+---
 
-| Page | What it covers |
+## 🛠️ Architecture Overview
+
+| Layer | Implementation |
 |---|---|
-| [Getting started](docs/user/getting-started.md) | Download the launcher, build, play |
-| [System requirements](docs/user/requirements.md) | The game version, the PC, drivers and memory |
-| [Playing on the Steam Deck](docs/user/steam-deck-playbook.md) | The build, the settings and the switches that help on the Deck |
-| [Settings](docs/user/graphics-and-controls.md) | The in-game menu: every row, and the controls |
-| [Advanced setup](docs/user/advanced.md) | Build options, DLSS, FSR 4 and XeSS, `longshot_env.txt`, the command line |
-| [Updates and saves](docs/user/updates-and-saves.md) | Updates, profiles, moving saves to and from emulators and Hookshot, where the files go, what Longshot connects to |
-| [Mods](docs/user/using-mods.md) | Installing, ordering and checking mods |
-| [Mod packs](docs/user/mod-packs.md) | Playing, updating and sharing packs with their own saves |
+| **Launcher & Build Pipeline** | Pure Rust (`MasterSwordLauncher.exe` + Slint GUI + bundled `llvm-mingw`, `SDL3`, `ffmpeg`, Vulkan 1.4 headers) |
+| **AOT Lifter & Optimizer** | Pure Rust ARM64 → LLVM IR lifter with PtrHash lookup, hot/cold splitting, and PGO support |
+| **Native Rust Runtime Kernels** | `hos-sync`, `hos-audio-dsp` (AVX2), `cloth` (AVX2), `occ-raster` (AVX2), `game-core`, `game-ui`, `effect-compiler`, `mod-store` |
+| **Graphics Backend** | Native Vulkan 1.4 / 1.3 NVN 2 renderer (`mastersword_vk.dll`), mesh shaders, RT acceleration structures + opacity micromaps, ReShade FX, DLSS 4.5 / DLSS-G / FSR 4.1 / XeSS 2.0 |
+| **Windows Installer** | Native MSVC `/MT /GUARD:CF` SDL3 + Dear ImGui + zstd self-extractor (`tools/installers/mastersword/installer.cpp`) |
 
-## Features
+---
 
-- **Native on Windows and Linux**, including the Steam Deck: no emulator, built on your PC by the Longshot Launcher,
-  which keeps the game and itself up to date (stable and nightly channels).
-- **Modern graphics:** Vulkan, any resolution, ultrawide and 4:3 with the HUD kept in place, frame rates above 60, and
-  upscaling and frame generation with NVIDIA DLSS, AMD FSR 3.1 and FSR 4, and Intel XeSS.
-- **Controllers, keyboard and mouse:** any controller SDL supports, rumble and DualSense haptics, motion, a mouse
-  camera, and figure tags read from files or a Switch 2 Pro Controller.
-- **Ray tracing (experimental):** ray-traced ambient occlusion, sun shadows, global illumination and reflections on GPUs with Vulkan ray queries.
-- **Mods:** file mods, ExeFS patches and cheats, ordered and switched on a Mods tab in the in-game menu.
-- **An in-game menu** for graphics, audio, gameplay and controls ([settings](docs/user/graphics-and-controls.md)), and
-  crash and bug reports you can send in one press.
+## ⚖️ License
 
-## Current goals
-
-- **Performance:** a steady high frame rate in the heaviest areas, on every supported GPU.
-- **Stability:** no crashes or freezes, on AMD, Intel and NVIDIA, Windows and Linux.
-- **Mods and multiplayer.**
-
-What is being worked on now: the [open issues](https://git.magicbean.dev/MagicBeanDev/Longshot/issues).
-
-## Help
-
-- [Common problems](docs/user/common-issues.md): what you see, and what to do about it.
-- [Report a bug](docs/user/reporting-and-contributing.md): what to include. **Gameplay → Bug report** in the in-game
-  menu gathers it in one press.
-- [Report slow performance](docs/user/performance-report.md): have the game measure itself.
-- [Discord](https://discord.gg/magicbean): ask the team and other players.
-
-## Contributing
-
-Testing on other graphics cards, playing further into the game than anyone has, and
-[sending your pipeline list](docs/user/reporting-and-contributing.md#send-your-pipeline-list) all help.
-[CONTRIBUTING.md](CONTRIBUTING.md) is the way in for code and docs: it points to the [developer docs](docs/dev/README.md),
-which cover building from source, the [setup](docs/dev/setup.md), the [daily loop](docs/dev/developing.md) and
-[how Longshot works](docs/dev/reference/architecture.md).
-
-## License
-
-Longshot is free software under the [GNU General Public License, version 3 or later](LICENSE) (GPL-3.0-or-later).
-It is a modified version of Hookshot, which NotRexed released under the same license; the changes made since the fork
-are Longshot's.
-
-    Hookshot: Copyright (C) 2026 NotRexed and the Hookshot contributors
-    Longshot: Copyright (C) 2026 the Longshot contributors
-
-It includes code from Eden and suyu, which are under the GPL too. Third-party parts under other licenses that
-work with the GPL (Sirit, the Vulkan Memory Allocator, SDL, Opus, stb_truetype, zstd, shaderc with glslang and SPIRV-Tools,
-the Atkinson Hyperlegible Next and Libertinus fonts and zbic) keep their own notices in their folders; TOTKPort's notice for the parts after a64-kit (host/, builder/rt) is
-host/NOTICE.TOTKPort.md.
-
-Longshot is an unofficial fan project, not affiliated with or endorsed by Nintendo. The Legend of Zelda and Ocarina of
-Time are trademarks of Nintendo.
-
-## Credits
-
-Longshot is a fork of NotRexed's [Hookshot](https://github.com/NotRexed/Hookshot), and exists thanks to the work of many
-people:
-
-- **NotRexed**: [Hookshot](https://github.com/NotRexed/Hookshot), which Longshot is a fork of, BlueShell (Mario Kart World),
-  Skybound (Tears of the Kingdom) and the a64-kit tools (host/ and the lifter's runtime are after them).
-- **[Eden](https://git.eden-emu.dev/eden-emu/eden)** and **Eglantine**: the shader recompiler and Switch 2 shader work.
-- **suyu**: the `common/` headers the shader recompiler builds with; before, the graphics decoders and the AArch64 translator.
-- **[seedds/nxnative](https://github.com/seedds/nxnative)**: reference for how task and mesh shaders work.
-- **[EvilBoyce / evilmfkr](https://github.com/evilmfkr/Hookshot)** (EvilOOT): the GPU culling that brings back Kokiri's foliage
-  (trees, ferns, grass, falling leaves, fireflies), the ambient light probes, the pond's water, the game's own fog, the freeze
-  after Load (Horizon's mutex handoff) and the exposure flicker fix.
-- **[zortos293/Lichii](https://github.com/zortos293/Lichii)**: reference for Ampere shader lowering, and its compare-exchange retry fix.
-- **[mstorsjo/llvm-mingw](https://github.com/mstorsjo/llvm-mingw)**: the bundled Windows compiler (no Visual Studio needed).
-- **NVIDIA DLSS**: builds made with NVIDIA's DLSS SDK (optional, downloaded by each build, never bundled) use NVIDIA DLSS
-  Super Resolution, NVIDIA's technology. NVIDIA and DLSS are trademarks of NVIDIA Corporation.
-- **AMD FSR 3.1 and FSR 4**: every build has AMD FidelityFX Super Resolution 3.1, built from AMD's MIT-licensed FidelityFX
-  SDK shaders, and uses FSR 1's upscaling pass where one of the game's own upscale networks cannot run; builds made with
-  FSR 4 (optional; AMD's DLLs are never bundled) use AMD FidelityFX Super Resolution 4 through AMD's MIT-licensed FSR API
-  headers. Both are AMD's technology. AMD, Radeon and FidelityFX are trademarks of Advanced Micro Devices, Inc.
-- **Snapdragon Game Super Resolution 2**: Qualcomm's upscaler, built into every build from its shaders in
-  [SnapdragonStudios/snapdragon-gsr](https://github.com/SnapdragonStudios/snapdragon-gsr) (BSD-3-Clause,
-  [license](gpu/vk/shaders/sgsr2.LICENSE); Copyright (c) Qualcomm Innovation Center, Inc.). Snapdragon is a trademark of
-  Qualcomm Incorporated.
-- **MAKO Scaler**: the Upscaler's MAKO Scaler is adapted from the open spatial upscaler of
-  [eugeniosegala/MAKO](https://github.com/eugeniosegala/MAKO) (GPL-3.0-or-later, Copyright (C) 2025-2026 Eugenio Segala
-  and contributors; [the pinned original](third_party/mako/PROVENANCE.md)).
-- **[kinnay/zbic](https://github.com/kinnay/zbic)**, **Opus** and **SDL**: decompression, audio and controllers.
-- **[sostenesfreitas/ocarina-recomp](https://github.com/sostenesfreitas/ocarina-recomp)**: this README's layout, and its notes
-  confirmed the mesh stage's control section.
-- **[MythosOfs/Orchid](https://github.com/MythosOfs/Orchid)**: the fog and exposure workaround the game used before
-  its fog and lighting were fixed.
-- **Mesa (NAK)**: the reference for Ampere's instruction encoding.
-- Everyone who sent fixes: SkippySteve (Linux and the AppImage, and many more), monsterlag, klimovich008, hckrman101 (NVIDIA
-  DLSS, DLAA and Reflex, the exposure flicker and fog fixes, build speed, CI), madebyjordan (AMD FSR 4.1), N3oTraX (FSR 4 on
-  Linux), shayderrr, gab9281, Wpaif, nicholasgower, ZurielAtr, Joey-Magnus, Zorkats,
-  d3zessete, chrispository, vzeol, leonidasmark, Segmentree, ShyVortex, hiKareeem and i900gaming, among others.
+This project is licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE) for details.

@@ -116,7 +116,7 @@ fn a_crash_is_shown_reported_and_sent_once() {
         ],
     );
     std::fs::write(
-        game.join("longshot_version.txt"),
+        game.join("mastersword_version.txt"),
         "source=1234abcd\ncrash_reports=https://d.example/telemetry/crash\n",
     )
     .unwrap();
@@ -213,8 +213,8 @@ fn send_1_sends_with_no_window() {
     let game = folder("send1");
     let started = store::now() - 60;
     log(&game, &["[hos Main] CRASH: exception 0xc0000005 (read 0x8) at longshot-game+0x10"]);
-    std::fs::write(game.join("longshot_version.txt"), "crash_reports=https://d.example/c\n").unwrap();
-    std::fs::write(game.join("longshot_crash.ini"), "send=1\n").unwrap();
+    std::fs::write(game.join("mastersword_version.txt"), "crash_reports=https://d.example/c\n").unwrap();
+    std::fs::write(game.join("mastersword_crash.ini"), "send=1\n").unwrap();
     let paths = Paths::of_game(&game);
     let s =
         crash::after_run(&paths, &Run { pid: 7, started, exit: Exit::default(), oom: false, end: crashed(started) })
@@ -228,13 +228,13 @@ fn send_1_sends_with_no_window() {
     assert!(
         std::fs::read_to_string(game.join("logs/longshot_log.txt"))
             .unwrap()
-            .contains("sent on its own (longshot_crash.ini): Sent.")
+            .contains("sent on its own (mastersword_crash.ini): Sent.")
     );
     // (a report that can't be sent shows the window after all)
     let game = folder("send1-fails");
     log(&game, &["[hos Main] CRASH: exception 0xc0000005 (read 0x8) at longshot-game+0x10"]);
-    std::fs::write(game.join("longshot_version.txt"), "crash_reports=https://d.example/c\n").unwrap();
-    std::fs::write(game.join("longshot_crash.ini"), "send=1\n").unwrap();
+    std::fs::write(game.join("mastersword_version.txt"), "crash_reports=https://d.example/c\n").unwrap();
+    std::fs::write(game.join("mastersword_crash.ini"), "send=1\n").unwrap();
     let s = crash::after_run(
         &Paths::of_game(&game),
         &Run { pid: 7, started, exit: Exit::default(), oom: false, end: crashed(started) },
@@ -592,8 +592,8 @@ fn what_was_turned_off_is_told_with_send_1_and_at_the_next_start() {
     let again = crash::at_start(&paths).expect("the record nobody showed");
     assert!(again.text().contains("Frame generation is turned off"), "{}", again.text());
     // (sent with no window: the notice is still a page)
-    std::fs::write(paths.game.join("longshot_version.txt"), "crash_reports=https://d.example/c\n").unwrap();
-    std::fs::write(paths.game.join("longshot_crash.ini"), "send=1\n").unwrap();
+    std::fs::write(paths.game.join("mastersword_version.txt"), "crash_reports=https://d.example/c\n").unwrap();
+    std::fs::write(paths.game.join("mastersword_crash.ini"), "send=1\n").unwrap();
     let mut s = s;
     s.address = Some("https://d.example/c".into());
     let shown = Rc::new(RefCell::new(Vec::new()));

@@ -1,16 +1,16 @@
-"""The SPIR-V Longshot's translator kept in longshot_programs.bin, checked offline before a driver sees it again.
+"""The SPIR-V Longshot's translator kept in mastersword_programs.bin, checked offline before a driver sees it again.
 
 Each stage goes through the Vulkan SDK's spirv-val, and through the device limits spirv-val does not know: the workgroup's
 invocations and its workgroup memory (the mesh fallback keeps a mesh program's outputs there, on top of the game's own
 shared memory). A stage that fails is written to --out as <key>_<n>_<stage>.spv, its disassembly (.spvasm, spirv-dis) and
 the reasons (.txt); the summary groups the validator's errors by message.
 
-python -I scripts/validate_spirv.py "D:\\Games\\Longshot\\cache\\longshot_programs.bin"    (the mesh-as-compute programs)
+python -I scripts/validate_spirv.py "D:\\Games\\Longshot\\cache\\mastersword_programs.bin"    (the mesh-as-compute programs)
 python -I scripts/validate_spirv.py <file> --all                                        (every program)
 python -I scripts/validate_spirv.py <file> --key a5da9f84b72d1471                       (the programs whose key starts so)
 
 A stage whose SPIR-V is in the shader store (gpu/vk/spirv_pack.h) is read from it: --store names its folder, else the
-player's (LONGSHOT_SHADER_STORE, then %LOCALAPPDATA%\\Longshot\\shaders or ~/.cache/longshot/shaders). The store must be
+player's (LONGSHOT_SHADER_STORE, then %LOCALAPPDATA%\\MasterSword\\shaders or ~/.cache/longshot/shaders). The store must be
 the one the cache's head names, and each stage the store does not give (another blob at its place, or none) is a failure:
 a run that could not read the stages it found does not pass.
 
@@ -261,7 +261,7 @@ def dump(out, job, reasons, local, shared, dis):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cache", help="longshot_programs.bin")
+    p.add_argument("cache", help="mastersword_programs.bin")
     p.add_argument("--all", action="store_true", help="every program, not only the mesh-as-compute ones")
     p.add_argument("--key", action="append", default=[], help="a program key (hex) or its start; may be given again")
     p.add_argument("--out", help="where failing stages are written (default: spirv_failures beside the cache)")

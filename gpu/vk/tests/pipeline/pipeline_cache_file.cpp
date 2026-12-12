@@ -15,18 +15,18 @@ static void cleanup_cases(const std::filesystem::path& parent) {
     const auto encoded=root.u8string();const std::string folder(reinterpret_cast<const char*>(encoded.data()),encoded.size());
     const auto old=fs::file_time_type::clock::now()-std::chrono::hours(48);
     auto seed=[&](const char* name,bool aged){const auto p=root/name;std::ofstream out(p,std::ios::binary);out<<"keep";out.close();CHECK(out.good());if(aged)fs::last_write_time(p,old);return p;};
-    const auto abandoned=seed("longshot_vk_pipelines.bin.tmp-aB12cD",true);
+    const auto abandoned=seed("mastersword_vk_pipelines.bin.tmp-aB12cD",true);
     const auto play=seed("longshot_vk_pipelines_play_7.bin.tmp-1234-99",true);
-    const auto young=seed("longshot_vk_pipelines.bin.tmp-12-1",false);
+    const auto young=seed("mastersword_vk_pipelines.bin.tmp-12-1",false);
     const auto other=seed("other.bin.tmp-abcdef",true);
     const auto malformed=seed("longshot_vk_pipelines_play_x.bin.tmp-abcdef",true);
-    const auto suffix=seed("longshot_vk_pipelines.bin.tmp-not-temporary",true);
-    const auto published=seed("longshot_vk_pipelines.bin",true);
-    const auto directory=root/"longshot_vk_pipelines.bin.tmp-44-3";CHECK(fs::create_directory(directory));fs::last_write_time(directory,old);
-    const auto target=seed("target",true), hard=root/"longshot_vk_pipelines.bin.tmp-a1B2c3";
+    const auto suffix=seed("mastersword_vk_pipelines.bin.tmp-not-temporary",true);
+    const auto published=seed("mastersword_vk_pipelines.bin",true);
+    const auto directory=root/"mastersword_vk_pipelines.bin.tmp-44-3";CHECK(fs::create_directory(directory));fs::last_write_time(directory,old);
+    const auto target=seed("target",true), hard=root/"mastersword_vk_pipelines.bin.tmp-a1B2c3";
     fs::create_hard_link(target,hard);
 #ifndef _WIN32
-    const auto link=root/"longshot_vk_pipelines.bin.tmp-a2B3c4";CHECK(symlink(target.c_str(),link.c_str())==0);
+    const auto link=root/"mastersword_vk_pipelines.bin.tmp-a2B3c4";CHECK(symlink(target.c_str(),link.c_str())==0);
 #endif
     CHECK(mkwvk::PipelineCacheFile::cleanup_temporaries(folder)==2);
     CHECK((!fs::exists(abandoned)&&!fs::exists(play)));

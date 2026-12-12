@@ -136,7 +136,7 @@ impl api::services::host::ItemIcons for ItemIcons {
             .unwrap_or_default()
             .into_iter()
             .find(|t| t.kind == content::textures::Kind::Plain2d)
-            .ok_or_else(|| "its icon file holds no picture Longshot reads".to_owned())?;
+            .ok_or_else(|| "its icon file holds no picture MasterSword reads".to_owned())?;
         let data = t.bytes(&b).ok_or_else(|| "its icon file is cut short".to_owned())?;
         let since = Instant::now();
         loop {

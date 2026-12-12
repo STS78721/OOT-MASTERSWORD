@@ -272,7 +272,7 @@ pub const SHADER_CACHE: &str = "LONGSHOT_SHADER_CACHE";
 /// The single files the game writes whole in the user folder, roots on both systems (with their stand-ins,
 /// [`STAND_IN`]): the mods' items journal and the mouse's sensitivity (host/nn_hid.c, with `HOS_MOUSE_SENS`). None in
 /// the game folder: the game reads a `language.txt` a build from before left there and writes none (host/nn_applet.c).
-pub const USER_FILES: [&str; 2] = ["longshot_mod_items.txt", "mouse_sens.txt"];
+pub const USER_FILES: [&str; 2] = ["mastersword_mod_items.txt", "mouse_sens.txt"];
 
 /// The roots, at most this many.
 pub const ROOTS_MAX: usize = 48;

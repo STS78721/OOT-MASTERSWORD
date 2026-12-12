@@ -269,7 +269,7 @@ impl Session {
         game_sites::modsite::fake_reset();
         let disk = Arc::new(TestDisk::new());
         let main = MainThread::for_tests();
-        // (longshot_options.ini, as a test sets and reads its lines: game.setOptionsLine, game.optionsLine)
+        // (mastersword_options.ini, as a test sets and reads its lines: game.setOptionsLine, game.optionsLine)
         let options = Arc::new(api::settings::options::MemOptions::default());
         super::hooks::OPTIONS.with(|o| *o.borrow_mut() = Arc::clone(&options));
         let config = |disk: &Arc<TestDisk>, options: Arc<dyn api::settings::OptionsFile>| ServicesConfig {

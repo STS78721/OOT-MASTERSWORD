@@ -14,7 +14,7 @@ use host_sys::ctx::Ctx;
 use crate::check::{self, Copies, SPAN};
 use crate::declines::{self, Region};
 use crate::ffi;
-use crate::layout::{ANCHOR_FN, BEND_FN, PM_FN, TABLE_PTR};
+use crate::layout::{anchor_fn, bend_fn, pm_fn, table_ptr};
 use crate::mem::{Records, Span, host, mark, overlaps, span, top_u16, u16_span};
 use crate::regs::Regs;
 use crate::stats::{self, Pass, S};
@@ -79,7 +79,7 @@ fn bend_declined(r: &Regs, b: &ffi::BendPass, rec: Span, p: u64, tp: *const u8, 
             Region { a: x3.wrapping_add(32 * d), p: b.records.add(32 * d as usize), n: 32 * (n - d), role: 3 },
             Region { a: r.x[4], p: th, n: 8, role: 5 },
             Region { a: r.x[5], p: b.scale, n: 4, role: 6 },
-            Region { a: TABLE_PTR, p: tp, n: 8, role: 7 },
+            Region { a: table_ptr(), p: tp, n: 8, role: 7 },
             Region { a: p.wrapping_add(0x50), p: t, n: 0x18, role: 8 },
         ]
     };
@@ -105,7 +105,7 @@ fn bend_answer(r: &Regs, cp: Option<&mut Copies>) -> Answer {
         return decline("gate: FPCR");
     }
     let (x1, x2, x3, x4, x5, n) = (r.x[1], r.x[2], r.x[3], r.x[4], r.x[5], u64::from(w0));
-    let Some(tp) = span(TABLE_PTR, 8) else { return decline("memory: the constants' pointer") };
+    let Some(tp) = span(table_ptr(), 8) else { return decline("memory: the constants' pointer") };
     let p = tp.ld64(0);
     let t = span(p.wrapping_add(0x50), 0x18);
     let th = span(x4, 8);
@@ -129,7 +129,7 @@ fn bend_answer(r: &Regs, cp: Option<&mut Copies>) -> Answer {
         });
     };
     // (what the game reads once at entry must not be reachable by a slot store: the lifted rest would read it again)
-    if overlaps(x1, SPAN, x4, 8) || overlaps(x1, SPAN, TABLE_PTR, 8) || overlaps(x1, SPAN, p.wrapping_add(0x50), 0x18) {
+    if overlaps(x1, SPAN, x4, 8) || overlaps(x1, SPAN, table_ptr(), 8) || overlaps(x1, SPAN, p.wrapping_add(0x50), 0x18) {
         return decline("overlap: the slots reach [x4] or the constants");
     }
     let checking = cp.is_some();
@@ -182,7 +182,7 @@ pub(crate) fn on_bend(cx: &mut SiteCx<'_, '_>) -> i32 {
         return 0;
     }
     let mode = crate::mode_at_call();
-    if mode == Mode::Off || !lifted(BEND_FN) {
+    if mode == Mode::Off || !lifted(bend_fn()) {
         return 0;
     }
     let c = crate::ctx(cx);
@@ -198,7 +198,7 @@ pub(crate) fn on_bend(cx: &mut SiteCx<'_, '_>) -> i32 {
         if dx && h != Answer::Refused {
             declines::call(Pass::Bend, rn, native(h, rn), h != Answer::Done);
         }
-        run_lifted(&BEND_INSIDE, c, BEND_FN);
+        run_lifted(&BEND_INSIDE, c, bend_fn());
         if h == Answer::Done {
             stats::count(Pass::Bend, S::All, 1);
             stats::count(Pass::Bend, S::RecNative, rn);
@@ -226,7 +226,7 @@ pub(crate) fn on_bend(cx: &mut SiteCx<'_, '_>) -> i32 {
             r.x[0] = n - done;
             r.x[3] = s3.wrapping_add(32 * done);
             crate::put(c, &r);
-            run_lifted(&BEND_INSIDE, c, BEND_FN);
+            run_lifted(&BEND_INSIDE, c, bend_fn());
             let mut after = crate::regs(c);
             after.x[0] = s0;
             after.x[3] = s3;
@@ -360,7 +360,7 @@ pub(crate) fn on_anchor(cx: &mut SiteCx<'_, '_>) -> i32 {
         return 0;
     }
     let mode = crate::mode_at_call();
-    if mode == Mode::Off || !lifted(ANCHOR_FN) {
+    if mode == Mode::Off || !lifted(anchor_fn()) {
         return 0;
     }
     let c = crate::ctx(cx);
@@ -375,7 +375,7 @@ pub(crate) fn on_anchor(cx: &mut SiteCx<'_, '_>) -> i32 {
         if dx && h != Answer::Refused {
             declines::call(Pass::Anchor, recs, recs, h != Answer::Done);
         }
-        run_lifted(&ANCHOR_INSIDE, c, ANCHOR_FN);
+        run_lifted(&ANCHOR_INSIDE, c, anchor_fn());
         if h == Answer::Done {
             stats::count(Pass::Anchor, S::All, 1);
             stats::count(Pass::Anchor, S::RecNative, recs);
@@ -502,7 +502,7 @@ pub(crate) fn on_matrices(cx: &mut SiteCx<'_, '_>) -> i32 {
         return 0;
     }
     let mode = crate::mode_at_call();
-    if mode == Mode::Off || !lifted(PM_FN) {
+    if mode == Mode::Off || !lifted(pm_fn()) {
         return 0;
     }
     let c = crate::ctx(cx);
@@ -517,7 +517,7 @@ pub(crate) fn on_matrices(cx: &mut SiteCx<'_, '_>) -> i32 {
         if dx && h != Answer::Refused {
             declines::call(Pass::Pm, n, native(h, n), h != Answer::Done);
         }
-        run_lifted(&PM_INSIDE, c, PM_FN);
+        run_lifted(&PM_INSIDE, c, pm_fn());
         if h == Answer::Done {
             stats::count(Pass::Pm, S::All, 1);
             stats::count(Pass::Pm, S::RecNative, n);

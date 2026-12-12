@@ -83,7 +83,7 @@ export function details(r: Record<string, unknown>): [string, string][] {
   const lines: [string, string | null][] = [
     ["Benchmark", text("benchmark") && `v${text("benchmark")}`],
     // (the version, and the system it ran on after it: "v4.1.0 (Linux)")
-    ["Longshot", text("version") && `${text("version")!.replace(/^Longshot /, "")}${text("os") ? ` (${text("os")})` : ""}`],
+    ["MasterSword", text("version") && `${text("version")!.replace(/^MasterSword /, "")}${text("os") ? ` (${text("os")})` : ""}`],
     ["GPU", gpu],
     ["CPU", text("cpu")],
     // (what was asked, on one line: a preset's name alone says it all (its size, no upscaler, uncapped, V-Sync off); your
@@ -103,7 +103,7 @@ export function asText(r: Record<string, unknown>): string {
   const cells = (name: string, v: string[]) =>
     name.padEnd(width) + v.map((c, i) => "  " + c.padStart(Math.max(6, COLUMNS[i].length))).join("");
   const lines = [
-    "Longshot benchmark results",
+    "MasterSword benchmark results",
     ...details(r).map(([label, value]) => `  ${label.padEnd(10)} ${value}`),
     "",
     cells("Area", [...COLUMNS]),
@@ -143,7 +143,7 @@ export function showStopped(why: string): Mounted {
           <Box style={s.buttons}>
             <Row justify="end" gap="$space.2">
               <Button onPress={() => {
-                if (!benchmark.openLogs()) log.info("benchmark: the logs folder opens only in a game Longshot Builder started");
+                if (!benchmark.openLogs()) log.info("benchmark: the logs folder opens only in a game MasterSword Builder started");
               }}>Open logs</Button>
               <Button onPress={() => w.close()}>Close</Button>
             </Row>
@@ -195,7 +195,7 @@ export function showResults(r: Record<string, unknown>): Mounted {
                 if (!benchmark.copy(asText(r))) log.info("benchmark: the results could not be copied");
               }}>Copy</Button>
               <Button onPress={() => {
-                if (!benchmark.openLogs()) log.info("benchmark: the logs folder opens only in a game Longshot Builder started");
+                if (!benchmark.openLogs()) log.info("benchmark: the logs folder opens only in a game MasterSword Builder started");
               }}>Open logs</Button>
               <Button onPress={() => w.close()}>Close</Button>
             </Row>

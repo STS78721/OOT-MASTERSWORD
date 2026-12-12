@@ -25,7 +25,7 @@ pub fn config(game: &Path) -> PathBuf {
 /// game and starts it; started any other way it refuses, host/builder_channel.c). A name nobody would take for the
 /// game's own program. NVIDIA's Linux driver files its shader cache by it: renaming it starts that cache afresh once.
 pub fn program_name(windows: bool) -> &'static str {
-    if windows { "longshot-game.exe" } else { "longshot-game" }
+    if windows { "MasterSword.exe" } else { "mastersword" }
 }
 
 /// [`program_name`] for this system.
@@ -38,7 +38,7 @@ pub fn program_name_here() -> &'static str {
 /// .nup's build is. The game reads it before a `romfs` folder or an index (host/hos_main.c): it goes in and out with a
 /// build's swap, so a build stopped half way, or an old folder that could not be removed, changes nothing the game
 /// reads.
-pub const ROMFS_NOTE: &str = "longshot_romfs.dir";
+pub const ROMFS_NOTE: &str = "mastersword_romfs.dir";
 
 /// The longest path [`ROMFS_NOTE`] may hold, in bytes: the game joins each file's name to it in buffers of
 /// `HOS_ROMFS_PATH` (host/romfs.h, 1024), and this leaves the longest name its room.
@@ -61,7 +61,7 @@ pub fn romfs_path_fits(text: &str) -> bool {
 /// home) gets no read of it.
 pub fn romfs_granted(game: &Path, note: &Path) -> Option<PathBuf> {
     let noted = romfs_noted(note)?;
-    let record = std::fs::read(game.join("longshot_build.json")).ok()?;
+    let record = std::fs::read(game.join("mastersword_build.json")).ok()?;
     let record = serde_json::from_slice::<serde_json::Value>(&record).ok()?;
     let built_from = record.pointer("/game/folder/romfs")?.as_str()?;
     (std::fs::canonicalize(&noted).ok()? == std::fs::canonicalize(built_from).ok()?).then_some(noted)
@@ -69,21 +69,21 @@ pub fn romfs_granted(game: &Path, note: &Path) -> Option<PathBuf> {
 
 /// The game keeps its mods' grant queue with each tree of saves (`game/features.txt`; the api's
 /// `items::journal_path`): a launcher profile's start of it is neither granted nor made the user folder's
-/// `longshot_mod_items.txt`, which an older game reads in every run (the sandboxes' gathers).
+/// `mastersword_mod_items.txt`, which an older game reads in every run (the sandboxes' gathers).
 pub const ITEMS_PER_SAVE_TREE: &str = "items_per_save_tree";
 
 /// The game folder `game`'s game does `feature` (a name of `game/features.txt`): its build record's `features`
-/// (`longshot_build.json`), else its `longshot_version.txt`'s `features=` line (a folder built before the record kept
+/// (`mastersword_build.json`), else its `mastersword_version.txt`'s `features=` line (a folder built before the record kept
 /// them). False when neither names it: a game the builder cannot tell about is given what an older one needs.
 pub fn has_feature(game: &Path, feature: &str) -> bool {
-    let record = std::fs::read(game.join("longshot_build.json"))
+    let record = std::fs::read(game.join("mastersword_build.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok());
     let listed = record.as_ref().and_then(|r| r.get("features")?.as_array().filter(|f| !f.is_empty()).cloned());
     if let Some(list) = listed {
         return list.iter().any(|f| f.as_str() == Some(feature));
     }
-    std::fs::read_to_string(game.join("longshot_version.txt"))
+    std::fs::read_to_string(game.join("mastersword_version.txt"))
         .unwrap_or_default()
         .lines()
         .find_map(|l| l.strip_prefix("features="))
@@ -107,7 +107,7 @@ mod tests {
         std::fs::write(&note, romfs.to_str().unwrap()).unwrap();
         assert_eq!(romfs_granted(&game, &note), None, "no record");
         let record = serde_json::json!({"game": {"folder": {"romfs": romfs, "exefs": d.join("dump/exefs")}}});
-        std::fs::write(game.join("longshot_build.json"), record.to_string()).unwrap();
+        std::fs::write(game.join("mastersword_build.json"), record.to_string()).unwrap();
         assert_eq!(romfs_granted(&game, &note), Some(romfs.clone()));
         std::fs::write(&note, other.to_str().unwrap()).unwrap();
         assert_eq!(romfs_granted(&game, &note), None, "a note naming another folder");
@@ -121,11 +121,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         assert!(!has_feature(&d, ITEMS_PER_SAVE_TREE), "an empty folder: none");
-        std::fs::write(d.join("longshot_version.txt"), "version=v1\nfeatures=profile, items_per_save_tree\n").unwrap();
+        std::fs::write(d.join("mastersword_version.txt"), "version=v1\nfeatures=profile, items_per_save_tree\n").unwrap();
         assert!(has_feature(&d, ITEMS_PER_SAVE_TREE), "the version file's line");
-        std::fs::write(d.join("longshot_build.json"), r#"{"format":1,"features":["profile"]}"#).unwrap();
+        std::fs::write(d.join("mastersword_build.json"), r#"{"format":1,"features":["profile"]}"#).unwrap();
         assert!(!has_feature(&d, ITEMS_PER_SAVE_TREE), "the record's list, over the version file's");
-        std::fs::write(d.join("longshot_build.json"), r#"{"format":1,"features":["profile","items_per_save_tree"]}"#)
+        std::fs::write(d.join("mastersword_build.json"), r#"{"format":1,"features":["profile","items_per_save_tree"]}"#)
             .unwrap();
         assert!(has_feature(&d, ITEMS_PER_SAVE_TREE));
         assert!(!has_feature(&d, "items_per"), "a whole name only");

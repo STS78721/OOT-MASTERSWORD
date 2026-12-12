@@ -785,7 +785,7 @@ mod tests {
         // (a `.nup`'s build: its index in the organized game folder's data/, read rather than a dump's folder)
         std::fs::remove_dir_all(game.join("romfs")).unwrap();
         v.write("builds/default/data/image.bin", "x");
-        v.write("builds/default/data/longshot_romfs.idx", "not an index");
+        v.write("builds/default/data/mastersword_romfs.idx", "not an index");
         let (r, text) = b.run(&["data", "--lists", "maps"]);
         assert!(r.is_err());
         assert!(!text.contains("no game's files"), "the build's index is the one read: {text}");
@@ -793,7 +793,7 @@ mod tests {
         std::fs::remove_dir_all(game.join("data")).unwrap();
         fake_game(&v);
         std::fs::rename(v.path().join("romfs"), game.join("romfs")).unwrap();
-        v.write("longshot_romfs.idx", "not an index");
+        v.write("mastersword_romfs.idx", "not an index");
         let (r, text) = b.run(&["data", "--json", "--language", "en-US", "--lists", "maps"]);
         assert!(r.is_ok(), "the build's files, not the stale index: {text}");
         assert!(text.contains("FakeField_Adult"), "{text}");

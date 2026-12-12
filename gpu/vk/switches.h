@@ -11,7 +11,7 @@
 //   kill    turns off, or back to an older way, something that is on for every PC
 //   attempt turns on something that is off for every PC: an experiment nobody ships
 //   hw      unset, it follows the PC: the GPU's vendor or driver, its VRAM, the CPU count, the OS
-//   player  a setting the player has (the Insert menu, longshot_options.ini), or one the launcher or the Builder sets
+//   player  a setting the player has (the Insert menu, mastersword_options.ini), or one the launcher or the Builder sets
 //
 // A choice (tune, hw, player) is no switch read where it is used: it is a system mod's hidden setting, and its old name a
 // SETTING(name, "mod:key") row, which sets the setting for the run when the environment has it (run_set.rs switches).

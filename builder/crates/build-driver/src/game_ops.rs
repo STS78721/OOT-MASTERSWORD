@@ -247,7 +247,7 @@ pub fn open_roots(game: &Path) -> Vec<PathBuf> {
 fn perf_address(game: &Path) -> Option<String> {
     let mut stamp = String::new();
     use std::io::Read;
-    std::fs::File::open(game.join("longshot_version.txt")).ok()?.take(16 << 10).read_to_string(&mut stamp).ok()?;
+    std::fs::File::open(game.join("mastersword_version.txt")).ok()?.take(16 << 10).read_to_string(&mut stamp).ok()?;
     crash::names::stamp_address(&stamp, "perf_reports").filter(|a| a.starts_with("https://") && clean(a))
 }
 
@@ -255,7 +255,7 @@ fn perf_address(game: &Path) -> Option<String> {
 fn issue_prefix(game: &Path) -> Option<String> {
     let mut stamp = String::new();
     use std::io::Read;
-    std::fs::File::open(game.join("longshot_version.txt")).ok()?.take(16 << 10).read_to_string(&mut stamp).ok()?;
+    std::fs::File::open(game.join("mastersword_version.txt")).ok()?.take(16 << 10).read_to_string(&mut stamp).ok()?;
     let a = crash::names::stamp_address(&stamp, "crash_issue")?;
     Some(a[..a.find(['?', '#']).unwrap_or(a.len())].to_owned())
 }
@@ -964,7 +964,7 @@ mod tests {
         let ask = |p: &Path| json!({"path": p.to_str().unwrap()});
         let sum = game.join("perf_pending").join("1.json");
         assert_eq!(b.perf_take(Some(&game), &ask(&sum)).unwrap_err().code, "none", "no address in the stamp");
-        std::fs::write(game.join("longshot_version.txt"), "perf_reports=https://api.example.org/perf\n").unwrap();
+        std::fs::write(game.join("mastersword_version.txt"), "perf_reports=https://api.example.org/perf\n").unwrap();
         let (bytes, address) = b.perf_take(Some(&game), &ask(&sum)).expect("a summary");
         assert_eq!((bytes.as_slice(), address.as_str()), (&b"{\"s\":1}"[..], "https://api.example.org/perf"));
         assert_eq!(b.perf_take(Some(&game), &ask(&sum)).unwrap_err().code, "busy", "one at a time");

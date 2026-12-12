@@ -89,7 +89,7 @@ impl Target {
     pub fn system_libs(self) -> &'static [&'static str] {
         match self {
             Target::Linux => &[],
-            Target::WindowsGnu | Target::WindowsMsvc => &["-lntdll", "-luserenv", "-lws2_32", "-lbcrypt"],
+            Target::WindowsGnu | Target::WindowsMsvc => &["-lntdll", "-luserenv", "-lws2_32", "-lbcrypt", "-lsynchronization"],
         }
     }
 }

@@ -17,30 +17,30 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
     const std::string dir = tmp.path.string() + "/";
     using namespace pcache_stamp;
 
-    CHECK((is_cache_file("longshot_vk_pipelines.bin") && is_cache_file("longshot_vk_pipelines.bin.tmp")));
+    CHECK((is_cache_file("mastersword_vk_pipelines.bin") && is_cache_file("mastersword_vk_pipelines.bin.tmp")));
     CHECK((is_cache_file("longshot_vk_pipelines_play_1.bin") && is_cache_file("longshot_vk_pipelines_play_123.bin.tmp")));
-    CHECK((!is_cache_file("longshot_vk_pipelines.stamp") && !is_cache_file("longshot_programs.bin") && !is_cache_file("longshot_pipelines.bin")));
+    CHECK((!is_cache_file("longshot_vk_pipelines.stamp") && !is_cache_file("mastersword_programs.bin") && !is_cache_file("longshot_pipelines.bin")));
     CHECK((!is_cache_file("longshot_vk_pipelines_play_.bin") && !is_cache_file("longshot_vk_pipelines_play_x.bin") &&
           !is_cache_file("longshot_vk_pipelines_play_1.txt") && !is_cache_file("longshot_vk_pipelines_play_1")));
-    CHECK((!is_cache_file("old_longshot_vk_pipelines.bin") && !is_cache_file("save.bin")));
+    CHECK((!is_cache_file("old_mastersword_vk_pipelines.bin") && !is_cache_file("save.bin")));
     CHECK(!is_cache_file(kBaseFile));   // (the base goes by write_base, not with the cache's files)
 
-    put(dir + "longshot_vk_pipelines.bin", 3000);
+    put(dir + "mastersword_vk_pipelines.bin", 3000);
     put(dir + "longshot_vk_pipelines_play_1.bin", 200);
     put(dir + "longshot_vk_pipelines_play_7.bin", 100);
-    put(dir + "longshot_programs.bin", 50);
+    put(dir + "mastersword_programs.bin", 50);
     put(dir + "save.bin", 10);
     Dropped d = check(dir, 0x1234);
     CHECK((d.files == 3 && d.bytes == 3300));
-    CHECK((!there(dir + "longshot_vk_pipelines.bin") && !there(dir + "longshot_vk_pipelines_play_1.bin") && !there(dir + "longshot_vk_pipelines_play_7.bin")));
-    CHECK((there(dir + "longshot_programs.bin") && there(dir + "save.bin")));
+    CHECK((!there(dir + "mastersword_vk_pipelines.bin") && !there(dir + "longshot_vk_pipelines_play_1.bin") && !there(dir + "longshot_vk_pipelines_play_7.bin")));
+    CHECK((there(dir + "mastersword_programs.bin") && there(dir + "save.bin")));
     uint64_t s = 0;
     CHECK((read(dir, &s) && s == 0x1234));
 
-    put(dir + "longshot_vk_pipelines.bin", 4000);
+    put(dir + "mastersword_vk_pipelines.bin", 4000);
     put(dir + "longshot_vk_pipelines_play_2.bin", 300);
     d = check(dir, 0x1234);
-    CHECK((d.files == 0 && there(dir + "longshot_vk_pipelines.bin") && there(dir + "longshot_vk_pipelines_play_2.bin")));
+    CHECK((d.files == 0 && there(dir + "mastersword_vk_pipelines.bin") && there(dir + "longshot_vk_pipelines_play_2.bin")));
 
     const auto base_of = [&](uint64_t st) { return read_base(dir, st, st); };
     const auto built = [&](uint64_t st) {
@@ -50,24 +50,24 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
         fclose(f);
     };
     d = check(dir, 0x5678);
-    CHECK((d.files == 0 && d.carried && d.main == 4000 && d.all == 4300 && d.base == 0 && there(dir + "longshot_vk_pipelines.bin") &&
+    CHECK((d.files == 0 && d.carried && d.main == 4000 && d.all == 4300 && d.base == 0 && there(dir + "mastersword_vk_pipelines.bin") &&
           there(dir + "longshot_vk_pipelines_play_2.bin")));
     CHECK((read(dir, &s) && s == 0x5678 && base_of(0x5678).bytes == 0 && base_of(0x5678).carries == 1));
     d = check(dir, 0x5678);
     CHECK((d.files == 0 && !d.carried && base_of(0x5678).carries == 1));
-    put(dir + "longshot_vk_pipelines.bin", 6000);
+    put(dir + "mastersword_vk_pipelines.bin", 6000);
     built(0x5678);
     d = check(dir, 0x9999);
     CHECK((d.carried && d.files == 0 && d.base == 6300 && read(dir, &s) && s == 0x9999 && base_of(0x9999).bytes == 6300));
-    put(dir + "longshot_vk_pipelines.bin", 9150);
+    put(dir + "mastersword_vk_pipelines.bin", 9150);
     d = check(dir, 0xa000);
     CHECK((d.carried && d.files == 0 && read(dir, &s) && s == 0xa000 && base_of(0xa000).bytes == 6300));
-    put(dir + "longshot_vk_pipelines.bin", 9151);
+    put(dir + "mastersword_vk_pipelines.bin", 9151);
     d = check(dir, 0xaaaa);
-    CHECK((!d.carried && d.files == 2 && d.bytes == 9451 && !there(dir + "longshot_vk_pipelines.bin") && !there(dir + kBaseFile)));
+    CHECK((!d.carried && d.files == 2 && d.bytes == 9451 && !there(dir + "mastersword_vk_pipelines.bin") && !there(dir + kBaseFile)));
     CHECK((read(dir, &s) && s == 0xaaaa && base_of(0xaaaa).bytes == 0));
 
-    put(dir + "longshot_vk_pipelines.bin", 1000);
+    put(dir + "mastersword_vk_pipelines.bin", 1000);
     write(dir, 0xb800);
     {
         FILE* f = fopen((dir + kBuiltFile).c_str(), "wb");
@@ -90,7 +90,7 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
     std::filesystem::remove(dir + kBaseFile);
 
     std::filesystem::remove(dir + kBuiltFile);
-    put(dir + "longshot_vk_pipelines.bin", 1000);
+    put(dir + "mastersword_vk_pipelines.bin", 1000);
     uint64_t st = 0xb000;
     write(dir, st);
     for (uint64_t i = 1; i <= kUnfinishedCarries; i++) {
@@ -100,7 +100,7 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
     d = check(dir, st + kUnfinishedCarries + 1);
     CHECK((!d.carried && d.files == 1 && !there(dir + kBaseFile)));
 
-    put(dir + "longshot_vk_pipelines.bin", 1000);
+    put(dir + "mastersword_vk_pipelines.bin", 1000);
     write(dir, 0xc000);
     write_base(dir, Base{0, 0xc001, 0xc000, kUnfinishedCarries});
     CHECK((read_base(dir, 0xc000, 0xc001).carries == kUnfinishedCarries && read_base(dir, 0xc000, 0xc002).carries == 0));
@@ -121,7 +121,7 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
     put(stuck + "/x", 1);
     write(dir, 0xc200);
     write_base(dir, Base{100, 0xc200, 0, 0});
-    put(dir + "longshot_vk_pipelines.bin", 1000);
+    put(dir + "mastersword_vk_pipelines.bin", 1000);
     d = check(dir, 0xc201);
     CHECK((!d.carried && read(dir, &s) && s == 0xc200 && there(dir + kBaseFile)));
     std::filesystem::remove_all(stuck);
@@ -130,7 +130,7 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
 
     write_base(dir, Base{3000, 0xbbbb, 0xbbba, 0});
     write(dir, 0xcccc);
-    put(dir + "longshot_vk_pipelines.bin", 9000);   // (9000 of the old base 3000: dropped, were that base taken)
+    put(dir + "mastersword_vk_pipelines.bin", 9000);   // (9000 of the old base 3000: dropped, were that base taken)
     CHECK(read_base(dir, 0xcccc, 0xdddd).bytes == 0);
     d = check(dir, 0xdddd);
     CHECK((d.carried && base_of(0xdddd).bytes == 0 && base_of(0xdddd).carries == 1));
@@ -140,7 +140,7 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
     d = check(dir, 0xd001);
     CHECK((d.carried && base_of(0xd001).bytes == 0 && base_of(0xd001).carries == 1));
 
-    std::filesystem::remove(dir + "longshot_vk_pipelines.bin");
+    std::filesystem::remove(dir + "mastersword_vk_pipelines.bin");
     put(dir + "longshot_vk_pipelines_play_3.bin", 100);
     d = check(dir, 0xeeee);
     CHECK((!d.carried && d.files == 1 && !there(dir + "longshot_vk_pipelines_play_3.bin") && read(dir, &s) && s == 0xeeee &&
@@ -161,7 +161,7 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
     CHECK(d.files == 0);
     put(dir + "longshot_vk_pipelines.stamp", 3);
     CHECK(!read(dir, &s));
-    put(dir + "longshot_vk_pipelines.bin", 10);
+    put(dir + "mastersword_vk_pipelines.bin", 10);
     d = check(dir, 0x5678);
     CHECK((d.files == 1 && read(dir, &s) && s == 0x5678));
     put(dir + "longshot_vk_pipelines.stamp", 9);   // (a byte too many)
@@ -171,11 +171,11 @@ TEST_CASE("the cache files a folder keeps, carries and drops") {
 
     write(dir, 0x5678);
     std::filesystem::remove(dir + kBaseFile);
-    put(dir + "longshot_vk_pipelines.bin", 500);
+    put(dir + "mastersword_vk_pipelines.bin", 500);
     d = check(dir, 0x9abc, [](uint64_t kept) { return kept == 0x5678; });
-    CHECK((d.files == 0 && !d.carried && there(dir + "longshot_vk_pipelines.bin") && read(dir, &s) && s == 0x5678));
+    CHECK((d.files == 0 && !d.carried && there(dir + "mastersword_vk_pipelines.bin") && read(dir, &s) && s == 0x5678));
     d = check(dir, 0x9abc, [](uint64_t kept) { return kept == 0x1111; });
-    CHECK((d.carried && there(dir + "longshot_vk_pipelines.bin") && read(dir, &s) && s == 0x9abc && base_of(0x9abc).carries == 1));
+    CHECK((d.carried && there(dir + "mastersword_vk_pipelines.bin") && read(dir, &s) && s == 0x9abc && base_of(0x9abc).carries == 1));
 
 }
 

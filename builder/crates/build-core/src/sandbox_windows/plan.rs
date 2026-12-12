@@ -20,7 +20,7 @@ pub const PROGRAM_FILES_MAX: usize = 48;
 /// The most dropped paths a plan says (`SBXW_DROPPED_MAX`).
 pub const DROPPED_MAX: usize = 16;
 /// The mods' items journal's name, in the user folder (game/crates/api/src/services/items.rs).
-pub const ITEMS_NAME: &str = "longshot_mod_items.txt";
+pub const ITEMS_NAME: &str = "mastersword_mod_items.txt";
 /// The most folders [`Input::never`] holds: a plan with more is refused, never cut short.
 pub const NEVER_MAX: usize = 8;
 /// The needs list's longest (`SBXW_NEEDS_MAX`, host/sandbox_win_plan.h: the confined game's buffer).
@@ -67,7 +67,7 @@ pub struct Input {
     pub mod_store: Vec<String>,
     /// `--romfs`, else the dump's folder [`Input::romfs_note`] names, else the game folder's `romfs\`.
     pub romfs: Option<String>,
-    /// The note that names a dump read where it is (`longshot_romfs.dir`), which the game opens.
+    /// The note that names a dump read where it is (`mastersword_romfs.dir`), which the game opens.
     pub romfs_note: Option<String>,
     /// The image's file, when it is not the game folder's image.bin.
     pub image: Option<String>,
@@ -77,15 +77,15 @@ pub struct Input {
     pub local_appdata: Option<String>,
     /// The PCI vendor ids of this PC's display adapters: whose cache folders are made (empty: not known, all made).
     pub gpu_vendors: Vec<u32>,
-    /// `LONGSHOT_NFC_DIR`, else `%LOCALAPPDATA%\Longshot\nfc`.
+    /// `LONGSHOT_NFC_DIR`, else `%LOCALAPPDATA%\MasterSword\nfc`.
     pub nfc_dir: Option<String>,
-    /// The renderer's shader store (gpu/vk/spirv_pack.h): `LONGSHOT_SHADER_STORE`, else `%LOCALAPPDATA%\Longshot\shaders`.
+    /// The renderer's shader store (gpu/vk/spirv_pack.h): `LONGSHOT_SHADER_STORE`, else `%LOCALAPPDATA%\MasterSword\shaders`.
     pub shader_store: Option<String>,
     /// The builder's shader caches for the game it plays (`LONGSHOT_SHADER_CACHE`, files_rules::SHADER_CACHE).
     pub shader_cache: Option<String>,
     /// The folders the diagnostic switches name (files_rules::SWITCH_DIRS, and SWITCH_FILES' folders).
     pub switch_dirs: Vec<String>,
-    /// DLSS's runtime: `%LOCALAPPDATA%\Longshot\ngx` and `RX_VK_DLSS_DIR`, read: two at most.
+    /// DLSS's runtime: `%LOCALAPPDATA%\MasterSword\ngx` and `RX_VK_DLSS_DIR`, read: two at most.
     pub dlss_dirs: Vec<String>,
     /// Whether the game folder has `ngx\`, where a build places DLSS's runtime.
     pub game_ngx: bool,
@@ -568,9 +568,9 @@ mod tests {
             mods_dir: s(r"C:\Games\Longshot\mods"),
             romfs: s(r"C:\Games\Longshot\romfs"),
             local_appdata: s(r"C:\Users\p\AppData\Local"),
-            nfc_dir: s(r"C:\Users\p\AppData\Local\Longshot\nfc"),
-            shader_store: s(r"C:\Users\p\AppData\Local\Longshot\shaders"),
-            dlss_dirs: vec![r"C:\Users\p\AppData\Local\Longshot\ngx".into()],
+            nfc_dir: s(r"C:\Users\p\AppData\Local\MasterSword\nfc"),
+            shader_store: s(r"C:\Users\p\AppData\Local\MasterSword\shaders"),
+            dlss_dirs: vec![r"C:\Users\p\AppData\Local\MasterSword\ngx".into()],
             nup: s(r"C:\Users\p\Downloads\game.nup"),
             never: [
                 r"C:\Users\p",
@@ -701,7 +701,7 @@ mod tests {
         );
         assert!(!has(&p, r"C:\Users\p\AppData\Roaming\Longshot\profile.json", Access::FileWrite));
         assert!(has(&p, r"C:\Users\p\AppData\Roaming\Longshot\trust.json", Access::FileRead), "trust.json read alone");
-        assert!(has(&p, r"C:\Users\p\AppData\Roaming\Longshot\longshot_mod_items.txt", Access::FileWrite));
+        assert!(has(&p, r"C:\Users\p\AppData\Roaming\Longshot\mastersword_mod_items.txt", Access::FileWrite));
         assert!(has(&p, r"C:\Users\p\AppData\Roaming\Longshot\mouse_sens.txt", Access::FileWrite), "mouse_sens.txt");
         assert!(p.find(r"C:\Games\Longshot\language.txt").is_none(), "language.txt: the game writes none");
         assert!(
@@ -711,10 +711,10 @@ mod tests {
         for c in ["NVIDIA\\DXCache", "NVIDIA\\GLCache", "AMD\\VkCache", "Intel\\ShaderCache", "D3DSCache"] {
             assert!(has(&p, &format!(r"C:\Users\p\AppData\Local\{c}"), Access::Write), "{c}");
         }
-        assert!(has(&p, r"C:\Users\p\AppData\Local\Longshot\nfc", Access::Write), "the NFC tags");
-        let store = p.find(r"C:\Users\p\AppData\Local\Longshot\shaders").unwrap();
+        assert!(has(&p, r"C:\Users\p\AppData\Local\MasterSword\nfc", Access::Write), "the NFC tags");
+        let store = p.find(r"C:\Users\p\AppData\Local\MasterSword\shaders").unwrap();
         assert!(store.access == Access::Write && store.make, "the shader store written, made first");
-        assert!(has(&p, r"C:\Users\p\AppData\Local\Longshot\ngx", Access::Read), "DLSS's runtime read");
+        assert!(has(&p, r"C:\Users\p\AppData\Local\MasterSword\ngx", Access::Read), "DLSS's runtime read");
         assert!(
             has(&p, r"C:\Users\p\Downloads\game.nup", Access::FileRead) && p.find(r"C:\Users\p\Downloads").is_none(),
             "the .nup read alone"
@@ -725,7 +725,7 @@ mod tests {
             let local =
                 under(&g.path, r"C:\Users\p\AppData\Local") && !under(&g.path, r"C:\Users\p\AppData\Local\Longshot");
             let acl = local
-                || same(&g.path, r"C:\Users\p\AppData\Local\Longshot\ngx")
+                || same(&g.path, r"C:\Users\p\AppData\Local\MasterSword\ngx")
                 || i.program_files.iter().any(|f| same(&g.path, f));
             assert_eq!(g.served, !acl, "{}", g.path);
         }
@@ -893,7 +893,7 @@ mod tests {
     /// is a junction.
     #[test]
     fn the_game_folder_s_dlss_runtime_is_read() {
-        let ngx = r"C:\Games\Longshot\ngx";
+        let ngx = r"C:\Games\MasterSword\ngx";
         let mut i = layout();
         assert!(made(&i).find(ngx).is_none(), "none without the folder");
         i.game_ngx = true;
@@ -1033,7 +1033,7 @@ mod tests {
         // the grant)
         let p = made(&i);
         assert!(
-            has(&p, r"C:\Users\p\AppData\Roaming\Longshot\longshot_mod_items.txt", Access::FileWrite),
+            has(&p, r"C:\Users\p\AppData\Roaming\Longshot\mastersword_mod_items.txt", Access::FileWrite),
             "an older game's profile start loses the grant queue it reads"
         );
         i.items_per_save_tree = true;
@@ -1046,7 +1046,7 @@ mod tests {
         // (the mods' grant queue is the profile's, in its saves\modstore\: the user folder's, every profile's from
         // before, is never reached, so its grants are not given in this profile's play; the other single file kept)
         assert!(
-            p.find(r"C:\Users\p\AppData\Roaming\Longshot\longshot_mod_items.txt").is_none(),
+            p.find(r"C:\Users\p\AppData\Roaming\Longshot\mastersword_mod_items.txt").is_none(),
             "a profile's run is granted the user folder's grant queue"
         );
         assert!(has(&p, r"C:\Users\p\AppData\Roaming\Longshot\mouse_sens.txt", Access::FileWrite), "mouse_sens.txt");
@@ -1165,7 +1165,7 @@ mod tests {
         assert!(!needs_add(&mut needs, r"D:\a|b") && !needs_add(&mut needs, ""));
         let mut full = "x".repeat(NEEDS_MAX - 4);
         assert!(!needs_add(&mut full, r"D:\Longer\path"), "a full list refused");
-        assert_eq!(items_file(Some(r"C:\U\")).as_deref(), Some(r"C:\U\longshot_mod_items.txt"));
+        assert_eq!(items_file(Some(r"C:\U\")).as_deref(), Some(r"C:\U\mastersword_mod_items.txt"));
         assert_eq!(items_file(Some("")), None);
     }
 }

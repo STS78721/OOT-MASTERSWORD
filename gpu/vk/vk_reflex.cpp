@@ -108,6 +108,7 @@ std::atomic<int> reflex_row{0};
 /// settings field: the rows as their owner published them (reflex_row, framegen_running's framegen_row) and atomics
 int decide_mode() {
     static const char* e = getenv("RX_VK_REFLEX");
+    static const bool mfg_force_sleep = env_on("RX_VK_REFLEX_MFG_SLEEP");
     int mode;
     bool holds = false;
     if (e && *e) {
@@ -115,8 +116,17 @@ int decide_mode() {
     } else {
         const int row = std::clamp(reflex_row.load(std::memory_order_acquire), 0, 2);
         const bool fg = framegen_on();
-        holds = fg && row == 0;
-        mode = fg ? std::max(1, row) : row;
+        // During 3x+ NGX/built-in MFG (non-Streamline), vkLatencySleepNV on the render thread sleeps ~7-12 ms
+        // (frame_interval - gpu_time) and pushes MainThread's capture write-back waits to 6-8 ms/frame.
+        // Keep VK_NV_low_latency2 markers + sleep handshake active in paced-off mode (0) so vkQueuePresentKHR
+        // never stalls without sleeping the render thread. RX_VK_REFLEX_MFG_SLEEP=1 restores active sleep.
+        if (fg && framegen_now() >= 3 && !mfg_force_sleep) {
+            holds = false;
+            mode = 0;
+        } else {
+            holds = fg && row == 0;
+            mode = fg ? std::max(1, row) : row;
+        }
     }
     fg_holds.store(holds, std::memory_order_relaxed);
     mode_now.store(mode, std::memory_order_release);

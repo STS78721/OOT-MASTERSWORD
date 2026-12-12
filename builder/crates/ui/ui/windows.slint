@@ -1,6 +1,6 @@
 // The builder's windows (builder/crates/ui): the first run's setup (the copy of the game and the optional modules), a
-// build's progress, and a page (an error, a question, the crash window and its pages). They are drawn as the Longshot
-// Launcher's own (LongshotLauncher's ui/): its Ink palette and fonts (Longshot Display, Atkinson Hyperlegible Next), its
+// build's progress, and a page (an error, a question, the crash window and its pages). They are drawn as the MasterSword
+// Launcher's own (LongshotLauncher's ui/): its Ink palette and fonts (MasterSword Display, Atkinson Hyperlegible Next), its
 // frameless window with the stripe, the header (logo, name, version, − □ ×) and the 1 px edge; its build page's wizard
 // steps, poster title, game-file selector (found copies, Search again, Choose file, Choose folder), module cards and
 // licence dialog, and its side card ("Your build", rows, the full-width button); its build progress page; and its
@@ -11,26 +11,26 @@ import "../fonts/AtkinsonHyperlegibleNext-Regular.ttf";
 import "../fonts/AtkinsonHyperlegibleNext-Bold.ttf";
 import "../fonts/AtkinsonHyperlegibleNext-ExtraBold.ttf";
 
-// The launcher's Ink and Typography (widgets.slint), the parts these windows use.
+// MasterSword Obsidian & Royal Hylian palette.
 global Ink {
-    out property <color> page: #211710;
-    out property <color> raised: #33261b;
-    out property <color> selected: #3b2c20;
-    out property <color> well: #16100b;
-    out property <color> black: #0d0a08;
-    out property <color> text: #f2e3c6;
-    out property <color> sand: #d8bc8c;
-    out property <color> muted: #c4b092;
-    out property <color> line: #4b3b2e;
-    out property <color> button-outline: #f2e3c666;
-    out property <color> sage: #7f9d53;
-    out property <color> primary: #536d36;
-    out property <color> primary-hover: #607b40;
+    out property <color> page: #0b0e16;
+    out property <color> raised: #151d30;
+    out property <color> selected: #1c2842;
+    out property <color> well: #070a10;
+    out property <color> black: #05070c;
+    out property <color> text: #f0ede6;
+    out property <color> sand: #8ec5fc;
+    out property <color> muted: #9ba8bf;
+    out property <color> line: #2a3854;
+    out property <color> button-outline: #f0c44b66;
+    out property <color> sage: #52d18c;
+    out property <color> primary: #1e5aa8;
+    out property <color> primary-hover: #2a72cc;
     out property <color> on-primary: #ffffff;
-    out property <color> mustard: #d8a840;
-    out property <color> russet: #a9573c;
-    out property <color> olive: #56643a;
-    out property <color> warning: #f4a487;
+    out property <color> mustard: #f0c44b;
+    out property <color> russet: #1e4b8a;
+    out property <color> olive: #1a5c45;
+    out property <color> warning: #f0b44c;
     out property <string> display: "Longshot Display";
     out property <string> body: "Atkinson Hyperlegible Next";
     out property <float> tracking: -0.015;
@@ -124,7 +124,7 @@ component Header inherits VerticalLayout {
                     }
                 }
                 Text {
-                    text: "Longshot";
+                    text: "MasterSword";
                     color: Ink.text;
                     font-family: Ink.display;
                     font-size: 23px;
@@ -822,7 +822,7 @@ component ProgressPage inherits Rectangle {
                 }
                 Note {
                     text: root.done ? (root.launching ? "Built and installed. The game starts now." : "Built and installed.")
-                        : "You can keep using your PC while Longshot builds your game." + (root.launching ? " It starts by itself when it's done." : "");
+                        : "You can keep using your PC while MasterSword builds your game." + (root.launching ? " It starts by itself when it's done." : "");
                     font-size: 17px;
                     color: Ink.text;
                 }
@@ -893,7 +893,7 @@ export component ProgressWindow inherits Window {
     in property <string> step;
     in property <float> fraction;
     callback cancel();
-    title: "Longshot";
+    title: "MasterSword";
     icon: @image-url("../images/longshot.png");
     // (its minimum and maximum the same: a tiling Wayland compositor floats it, as the launcher's own dialogs)
     min-width: 520px;
@@ -919,7 +919,7 @@ export component ProgressWindow inherits Window {
                     }
                 }
                 PanelTitle {
-                    text: "Updating Longshot";
+                    text: "Updating MasterSword";
                     font-size: 22px;
                     vertical-alignment: center;
                     horizontal-stretch: 1;
@@ -964,7 +964,7 @@ export component ProgressWindow inherits Window {
 }
 
 // The builder's window: the first run's setup (the player's copy of the game and the optional modules, each enabled in
-// its licence's dialog, then Build Longshot: the launcher's build page, as the builder has it), and a build's progress
+// its licence's dialog, then Build MasterSword: the launcher's build page, as the builder has it), and a build's progress
 // (`building`), one window from the setup to the game's start.
 export component SetupWindow inherits Window {
     in property <string> version;
@@ -1013,7 +1013,7 @@ export component SetupWindow inherits Window {
         Modal.open = root.dialog >= 0;
         if root.dialog < 0 { keys.focus(); }
     }
-    title: "Longshot";
+    title: "MasterSword";
     icon: @image-url("../images/longshot.png");
     no-frame: true;
     resize-border-width: 5px;
@@ -1090,7 +1090,7 @@ export component SetupWindow inherits Window {
                             VerticalLayout {
                                 padding-bottom: body.width < 1000px ? 11px : 17px;
                                 Text {
-                                    text: "Choose your own game file. Longshot reads it on this PC and builds a separate PC version.";
+                                    text: "Choose your own game file. MasterSword reads it on this PC and builds a separate PC version.";
                                     color: Ink.text;
                                     font-size: 18px;
                                     wrap: word-wrap;
@@ -1126,7 +1126,7 @@ export component SetupWindow inherits Window {
                                 }
                             }
                             if root.modules-locked: Note {
-                                text: "This version's modules are chosen in the Longshot Launcher.";
+                                text: "This version's modules are chosen in the MasterSword Launcher.";
                                 font-size: 13px;
                             }
                         }
@@ -1166,7 +1166,7 @@ export component SetupWindow inherits Window {
                     }
                     Rectangle { vertical-stretch: 1; }
                     Button {
-                        text: root.checking ? "Checking your copy…" : "Build Longshot";
+                        text: root.checking ? "Checking your copy…" : "Build MasterSword";
                         primary: true;
                         sidebar: true;
                         enabled: root.path != "" && !root.checking;
@@ -1282,7 +1282,7 @@ export component SetupWindow inherits Window {
 // facts), and its buttons, the first (primary) Enter's and the last Escape's. What a button does is the caller's:
 // pressed(index); key(0 Enter, 1 Escape, repeat).
 export component PageWindow inherits Window {
-    in property <string> window-title: "Longshot";
+    in property <string> window-title: "MasterSword";
     in property <string> heading;
     in property <string> text;
     in property <string> block;

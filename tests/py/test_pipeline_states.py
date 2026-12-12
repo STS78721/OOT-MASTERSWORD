@@ -58,7 +58,7 @@ class PipelineStates(unittest.TestCase):
         for const in ('MAGIC1: &[u8; 8] = b"%s"' % tool.MAGIC.decode(), 'MAGIC2: &[u8; 8] = b"%s"' % tool.MAGIC2.decode(),
                       "SIZE1: usize = %d;" % tool.SIZE, "SIZE2: usize = %d;" % tool.SIZE2):
             self.assertIn("pub const " + const, rust)
-        self.assertIn("longshot_pipeline_states_shipped.bin", DRAW)
+        self.assertIn("mastersword_pipeline_states_shipped.bin", DRAW)
 
     def test_v1_table_is_vk_formats(self):
         formats = (ROOT / "gpu/vk/vk_formats.cpp").read_text(encoding="utf-8")

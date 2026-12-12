@@ -1,7 +1,7 @@
 //! The game binary's own command line: `longshot --version [--json]` and `longshot --help` (`game_mod_tool`, which the
 //! host's main calls first, before anything of the game starts).
 //!
-//! The mod tools are the builder's, `Longshot.exe mod <command>` (the crate `modtool`, docs/modding/tools.md): the
+//! The mod tools are the builder's, `MasterSword.exe mod <command>` (the crate `modtool`, docs/modding/tools.md): the
 //! game binary's `longshot mod` says so and exits.
 
 use core::ffi::{CStr, c_char, c_int};
@@ -14,16 +14,16 @@ usage: longshot [--romfs <dir>] [--user <dir>] [--mod-dev] ...    start the game
          [--set <mod id>:<key>=<value>] ...                         a setting for this run alone, never saved
          [--settings <file.toml>] ...                               a settings.toml's settings for this run alone
        longshot --list-settings                                   every setting, its values and its default
-       longshot --version [--json]                                which Longshot this is
+       longshot --version [--json]                                which MasterSword this is
        longshot --help                                            this
 
-  The mod tools are the builder's: Longshot.exe mod <command> (Longshot.exe mod help lists them;
+  The mod tools are the builder's: MasterSword.exe mod <command> (MasterSword.exe mod help lists them;
   docs/modding/tools.md).
 ";
 
 /// What `longshot mod ...` says: the tools moved to the builder.
-const MOVED: &str = "longshot mod: the mod tools are the builder's now: run Longshot.exe mod <command> \
-                     (Longshot.exe mod help lists them; docs/modding/tools.md)";
+const MOVED: &str = "longshot mod: the mod tools are the builder's now: run MasterSword.exe mod <command> \
+                     (MasterSword.exe mod help lists them; docs/modding/tools.md)";
 
 /// The game folder of the running exe: its folder, or the one above a `bin/` beside an `image.bin` or a
 /// `data/image.bin` (a game folder's layout, an organized build's).
@@ -113,7 +113,7 @@ pub fn tool_command(args: &[String]) -> Option<i32> {
             json_text(&dir)
         );
     } else {
-        let _ = writeln!(out, "Longshot {version} (mods API {api})");
+        let _ = writeln!(out, "MasterSword {version} (mods API {api})");
     }
     Some(0)
 }
@@ -144,7 +144,7 @@ pub unsafe extern "C" fn game_mod_tool(argc: c_int, argv: *const *mut c_char) ->
             }
         })
         .collect();
-    // (the game's own start: dev mode is `--mod-dev` on its command line, which `Longshot.exe mod run` passes)
+    // (the game's own start: dev mode is `--mod-dev` on its command line, which `MasterSword.exe mod run` passes)
     if args.iter().skip(1).any(|a| a == "--mod-dev") {
         crate::runtime::set_dev_mode(true);
     }

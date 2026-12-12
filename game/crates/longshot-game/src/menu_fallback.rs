@@ -268,13 +268,13 @@ pub fn build_in(lang: &str, facts: &Facts, asking: bool, turned_off: bool) -> Bu
     } else {
         let sec = match &facts.down {
             Down::Starting { id } => {
-                let sec = t.section(page, &tr("Longshot's menu is starting"));
+                let sec = t.section(page, &tr("MasterSword's menu is starting"));
                 let line = tr("The menu's system mod (%s) is starting: it shows in a moment.").replacen("%s", id, 1);
                 t.text(sec, &line, MUTED);
                 sec
             }
             Down::NotStarted { id, why } => {
-                let sec = t.section(page, &tr("Longshot's menu could not start"));
+                let sec = t.section(page, &tr("MasterSword's menu could not start"));
                 let line = tr("The menu's system mod (%s) did not start, so this is the fallback. The log says why.")
                     .replacen("%s", id, 1);
                 t.text(sec, &line, MUTED);
@@ -284,7 +284,7 @@ pub fn build_in(lang: &str, facts: &Facts, asking: bool, turned_off: bool) -> Bu
                 sec
             }
             Down::Stopped { id, faults, last } => {
-                let sec = t.section(page, &tr("Longshot's menu stopped"));
+                let sec = t.section(page, &tr("MasterSword's menu stopped"));
                 let line =
                     tr("The menu's system mod (%s) stopped after %s faults, so this is the fallback. The last: %s")
                         .replacen("%s", id, 1)
@@ -662,7 +662,7 @@ mod tests {
         let down = Down::of(MENU, Some((State::Failed, "its entry threw:\n  TypeError", None)));
         assert_eq!(down, Down::NotStarted { id: MENU.into(), why: "its entry threw: TypeError".into() });
         let b = build_in("en", &Facts { down, ..Facts::default() }, false, false);
-        assert!(b.ops.contains("Longshot's menu could not start"), "{}", b.ops);
+        assert!(b.ops.contains("MasterSword's menu could not start"), "{}", b.ops);
         assert!(b.ops.contains("The menu's system mod (system/menu) did not start"), "{}", b.ops);
         assert!(b.ops.contains("\"its entry threw: TypeError\""), "its reason on a line: {}", b.ops);
         assert!(!b.ops.contains("@restart-menu"), "{}", b.ops);
@@ -685,7 +685,7 @@ mod tests {
             );
             assert!(!b.ops.contains("could not start"), "{id}: {}", b.ops);
             assert!(!b.ops.contains("did not start"), "{id}: {}", b.ops);
-            assert!(b.ops.contains("Longshot's menu is starting"), "{id}: {}", b.ops);
+            assert!(b.ops.contains("MasterSword's menu is starting"), "{id}: {}", b.ops);
             assert!(b.ops.contains(&format!("The menu's system mod ({id}) is starting")), "{id}: {}", b.ops);
             assert!(b.ops.contains("@close"), "Resume is there while it starts: {}", b.ops);
         }
@@ -706,7 +706,7 @@ mod tests {
             "longshot/ui flush: interrupted: it ran past the 5 ms of CPU it may (6.4 ms of CPU, 21.6 ms on the wall clock)"
         );
         let b = build_in("en", &Facts { down, ..Facts::default() }, false, false);
-        assert!(b.ops.contains("Longshot's menu stopped"), "{}", b.ops);
+        assert!(b.ops.contains("MasterSword's menu stopped"), "{}", b.ops);
         assert!(
             b.ops
                 .contains("(system/menu) stopped after 3 faults, so this is the fallback. The last: longshot/ui flush"),

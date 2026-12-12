@@ -37,7 +37,7 @@ TEST_CASE("the builder's file, asked once; none said is none; nothing made, move
     TempDir t;
     const fs::path g = t.path / "a" / "game", prof = t.path / "profiles" / "ann";
     fs::create_directories(g), fs::create_directories(prof);
-    for (auto [p, text] : {std::pair{g / "longshot_options.ini", "dlss=1\n"}, {g / "settings.toml", "[graphics]\n"}, {prof / "settings.ini", "dlss=3\n"}})
+    for (auto [p, text] : {std::pair{g / "mastersword_options.ini", "dlss=1\n"}, {g / "settings.toml", "[graphics]\n"}, {prof / "settings.ini", "dlss=3\n"}})
         write_file(p.string(), text, std::strlen(text));
     const std::string said = (t.path / "chosen" / "settings.toml").string(), own = (t.path / "own.ini").string();
     {

@@ -18,11 +18,11 @@ pub fn marked(data: &Path) -> bool {
     let regular = |p: PathBuf| p.symlink_metadata().is_ok_and(|m| m.is_file());
     let Some(name) = data.file_name() else { return false };
     if name == "data"
-        && data.parent().is_some_and(|c| c.file_name().is_some_and(|n| n == "Longshot") && regular(c.join(".portable")))
+        && data.parent().is_some_and(|c| c.file_name().is_some_and(|n| n == "MasterSword") && regular(c.join(".portable")))
     {
         return true;
     }
-    (name == "Longshot" && regular(data.join(".portable")))
+    (name == "MasterSword" && regular(data.join(".portable")))
         || (cfg!(windows)
             && name == "LongshotLauncher-data"
             && data.parent().is_some_and(|p| regular(p.join("portable"))))

@@ -1461,9 +1461,9 @@ pub fn gather(
         }
     }
     let index = match &index_dir {
-        Some(d) => d.join("longshot_romfs.idx"),
-        None if game.join("longshot_romfs.idx").exists() => game.join("longshot_romfs.idx"),
-        None => game.join("data/longshot_romfs.idx"),
+        Some(d) => d.join("mastersword_romfs.idx"),
+        None if game.join("mastersword_romfs.idx").exists() => game.join("mastersword_romfs.idx"),
+        None => game.join("data/mastersword_romfs.idx"),
     };
     i.nup = nup_named(&index).map(|n| if n.is_absolute() { n } else { index_dir.as_ref().unwrap_or(&game).join(n) });
 
@@ -1508,7 +1508,7 @@ pub fn gather(
     for u in &i.user_dirs {
         for name in crate::files_rules::USER_FILES {
             let f = u.join(name);
-            if name == "longshot_mod_items.txt" {
+            if name == "mastersword_mod_items.txt" {
                 if i.modpack.is_some() || (items_per_save_tree && (i.save_dir.is_some() || profile.is_some())) {
                     continue;
                 }
@@ -2125,7 +2125,7 @@ mod tests {
             ],
             user_dirs: vec![p("/home/p/.local/share/longshot")],
             writable_files: vec![
-                p("/home/p/.local/share/longshot/longshot_mod_items.txt"),
+                p("/home/p/.local/share/longshot/mastersword_mod_items.txt"),
                 p("/home/p/.local/share/longshot/mouse_sens.txt"),
             ],
             read_only: vec![p("relative/ignored")],
@@ -2430,7 +2430,7 @@ mod tests {
         std::fs::write(game.join("longshot-game-process"), "x").unwrap();
         let exe = game.join("longshot-game-process");
         let user = home.join(".local/share/longshot");
-        let (items, sens) = (user.join("longshot_mod_items.txt"), user.join("mouse_sens.txt"));
+        let (items, sens) = (user.join("mastersword_mod_items.txt"), user.join("mouse_sens.txt"));
         let mut env = Env::new();
         env.insert("HOME".into(), home.clone().into());
         let (i, _) = gathered(&env, &exe, &[], &game);
@@ -2439,12 +2439,12 @@ mod tests {
         env.insert("LONGSHOT_PROFILE".into(), profile.clone().into());
         // (an older game, with no record saying it keeps the queue with its saves: its profile start keeps the user
         // folder's, which it reads)
-        std::fs::write(game.join("longshot_build.json"), r#"{"format":1,"features":["profile"]}"#).unwrap();
+        std::fs::write(game.join("mastersword_build.json"), r#"{"format":1,"features":["profile"]}"#).unwrap();
         let (i, _) = gathered(&env, &exe, &[], &game);
         assert!(i.writable_files.contains(&items) && items.is_file(), "an older game's profile start lost its queue");
         std::fs::remove_file(&items).unwrap();
         let record = r#"{"format":1,"features":["profile","items_per_save_tree"]}"#;
-        std::fs::write(game.join("longshot_build.json"), record).unwrap();
+        std::fs::write(game.join("mastersword_build.json"), record).unwrap();
         let (i, _) = gathered(&env, &exe, &[], &game);
         assert!(!i.writable_files.contains(&items), "a profile's start has the user folder's grant queue");
         assert!(!items.exists(), "made for a profile's start");

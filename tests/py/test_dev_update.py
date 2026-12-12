@@ -245,7 +245,7 @@ class Update(unittest.TestCase):
                 self.assertEqual(cmd[:len(run) + 8],
                                  run + ["dev", "build", "--game", "/g/R.nup", "--out", self.game, "--upscaler", "fsr4"])
                 os.remove(os.path.join(self.game, old))
-            with open(os.path.join(self.game, "longshot_build.json"), "w") as f:
+            with open(os.path.join(self.game, "mastersword_build.json"), "w") as f:
                 f.write('{"format":1,"builder":"v1","game":{"folder":{"romfs":"/d/romfs","exefs":"/d/exefs"}},"upscalers":[]}')
             e, cmd = update.build_cmd(tree, self.game, "L")   # (the folder's own record, a dump's)
             self.assertEqual(cmd[:len(run) + 8],
@@ -253,7 +253,7 @@ class Update(unittest.TestCase):
             self.assertNotIn("--language", cmd, "the folder's language kept")
         self.assertEqual(cmd[cmd.index("--work") + 1], update.part("work"))
         self.assertEqual(cmd[cmd.index("--log") + 1], "L")
-        for note in (".longshot_installed.json", "longshot_build.json", "longshot_builder.json", "longshot.json"):
+        for note in (".longshot_installed.json", "mastersword_build.json", "longshot_builder.json", "longshot.json"):
             self.assertIn(note, update.BACKED_UP)   # (a rollback puts the install note back with the files)
 
     def test_newer_tree_builds_with_its_own_dev_py(self):

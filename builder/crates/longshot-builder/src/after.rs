@@ -3,7 +3,7 @@
 //! crashed (builder/crates/crash), said as the output asks:
 //!
 //! - the windows (no `--output`, a person looking): the crash window (Report automatically, Report manually, Open the log folder, Save diagnostics, Close);
-//!   `send=1` in longshot_crash.ini sends with no window. No window could open: said on stderr, and the record is kept
+//!   `send=1` in mastersword_crash.ini sends with no window. No window could open: said on stderr, and the record is kept
 //!   for the next start.
 //! - `text`, `recomplauncher`: what happened and where the record is, on stderr.
 //! - `json`: a `crash` event (docs/dev/reference/build-events.md).
@@ -55,7 +55,7 @@ impl crate::progress::UserUi for Windows {
     }
 }
 
-/// Where a run's crash files are: the game folder's (`bug-reports/`, `logs/`, longshot_crash.ini), the profile's
+/// Where a run's crash files are: the game folder's (`bug-reports/`, `logs/`, mastersword_crash.ini), the profile's
 /// settings file (`settings/settings.toml`) when there is one, and what the diagnostics bundle adds (the build's record,
 /// profile.json, the update's log).
 pub fn paths(folder: &Path, profile: &Path) -> crash::Paths {

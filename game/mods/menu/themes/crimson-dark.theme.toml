@@ -1,0 +1,37 @@
+# Crimson Dark: near-black obsidian panels with razor-sharp crimson red accents and bright white text.
+name = "Crimson Dark"
+
+[colors]
+ink = "#ececf2"
+inkBright = "#ffffff"
+muted = "#8e909c"
+accent = "#e8303c"
+accentInk = "#fff8f8"
+danger = "#ff5a64"
+warn = "#f0a848"
+good = "#52d18c"
+surface = "#141419f6"
+surfaceRaised = "#22222af2"
+surfaceSunken = "#0c0c10fa"
+border = "#484854"
+focus = "#ff848a"
+shade = "#040406ba"
+selected = "#e02a36"
+hover = "#e8303c26"
+backdrop = "#0c0c0f"
+backdropGlow = "#541218"
+wordmark = "#f4f4fa"
+card = "#121218eb"
+cardCompact = "#121218c2"
+sand = "#ff6e74"
+tab = "#c01c28"
+tabHover = "#281e24"
+shadow = "#00000090"
+sandInk = "#16080a"
+
+[corners]
+small = 6
+radius = 10
+tab = 10
+card = 18
+pill = 999

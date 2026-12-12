@@ -452,7 +452,7 @@ WARM_S = 600   # (the longest a warm-up waits for the first launch's caches: l8-
 
 # (the renderer's program cache, plain or compressed (gpu/vk/vk_progcache.cpp): the one cache every first boot writes,
 # so the warm-up waits on it)
-PROGRAM_CACHES = ("longshot_programs.bin", "longshot_programs.zst.bin")
+PROGRAM_CACHES = ("mastersword_programs.bin", "longshot_programs.zst.bin")
 
 
 def program_cache_times(cache):

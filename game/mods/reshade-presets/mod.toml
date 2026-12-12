@@ -2,8 +2,8 @@
 id = "system/reshade-presets"
 name = "ReShade presets"
 version = "1.0.0"
-description = "Longshot's own ReShade FX presets: Warm, Cool, HDR Vibrance, the two depth views and the twenty Clarity looks."
-author = "Longshot"
+description = "MasterSword's own ReShade FX presets: Warm, Cool, HDR Vibrance, the two depth views and the twenty Clarity looks."
+author = "MasterSword"
 license = "GPL-3.0-or-later"
 api = "0.1"
 permissions = []

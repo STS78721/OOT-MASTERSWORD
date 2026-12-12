@@ -8,7 +8,7 @@
 //! - with a scope ([`Store::Global`], [`Store::Profile`], [`Store::Save`]): in the mod's settings store beside its data
 //!   ([`Storage::setting_get`]), each in its scope's file, so it persists across restarts and the launcher reads it
 //!   with the game closed;
-//! - with `"store": "options"` ([`Store::Options`]): in `longshot_options.ini` under its key ([`OptionsFile`]), so a
+//! - with `"store": "options"` ([`Store::Options`]): in `mastersword_options.ini` under its key ([`OptionsFile`]), so a
 //!   player's file reads as before; a key one mod holds no other may take, nor a mod not Longshot's a key of the
 //!   renderer's own ([`Settings::refused`]);
 //! - with `"store": "run"` ([`Store::Run`]): in memory for the run alone.

@@ -120,7 +120,7 @@ pub struct ServicesConfig {
     pub mods_list: Option<String>,
     /// The save folder's last part, `None` before the game mounted its saves.
     pub save_user: Box<dyn Fn() -> Option<String> + Send + Sync>,
-    /// `longshot_options.ini`'s lines.
+    /// `mastersword_options.ini`'s lines.
     pub options: Arc<dyn OptionsFile>,
     /// A mod's setting set for this run (a mod test's, `LONGSHOT_SET`'s).
     pub setting_switch: SettingSwitch,

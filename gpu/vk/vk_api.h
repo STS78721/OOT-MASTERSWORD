@@ -95,7 +95,7 @@ enum { HOS_RENDER_HDR = 1, HOS_RENDER_NATIVE_HDR = 2, HOS_RENDER_MENU_OPEN = 4 }
    the game's own network and Off are NONE), for longshot/settings-host's state().upscaler: the About page's trademark line */
 enum { HOS_UPSCALER_NONE = 0, HOS_UPSCALER_DLSS = 1, HOS_UPSCALER_FSR = 2, HOS_UPSCALER_XESS = 3 };
 
-/* (longshot) the controls' names (host/nn_hid.c, host/pad_sdl.c, the pad_ and key_ lines of longshot_options.ini):
+/* (longshot) the controls' names (host/nn_hid.c, host/pad_sdl.c, the pad_ and key_ lines of mastersword_options.ini):
    the Switch's buttons in nn::hid's bit order, and a gamepad's inputs by position (the bottom face button first:
    A on an Xbox pad, cross on a DualSense). Keep the saved position values when adding inputs. */
 enum { HOS_SW_A, HOS_SW_B, HOS_SW_X, HOS_SW_Y, HOS_SW_LS, HOS_SW_RS, HOS_SW_L, HOS_SW_R, HOS_SW_ZL, HOS_SW_ZR,
@@ -282,7 +282,7 @@ typedef struct MkwVkHost {
        max, in order (characters and HOS_TEXT_KEY editing keys, repeats included; Ctrl+V and Shift+Insert paste): the count.
        host/display.c (WM_CHAR, WM_KEYDOWN) and host/posix/display_sdl.c (SDL's text input and key events) put them in */
     int (*take_text)(int focus, uint32_t *out, int max);
-    /* (version 23, longshot) the player's settings file, longshot_options.ini in the user folder (host/options_path.c): the
+    /* (version 23, longshot) the player's settings file, mastersword_options.ini in the user folder (host/options_path.c): the
        Insert menu's (gpu/vk/settings/ ini_path) and the switches its rows read before it loads. "" when none could be chosen:
        every row at its default, and nothing saved */
     const char *(*options_path)(void);
@@ -345,7 +345,7 @@ typedef struct MkwVkHost {
     const GamePassList *(*game_post_passes)(void);
     /* (version 51, longshot; named builder_* since 80) what the renderer asks the builder for, every run being confined
        (game/game.h game_builder_*; docs/dev/reference/sandbox.md#what-the-builder-does-for-the-game): a performance
-       summary's file (path, UTF-8) posted to longshot_version.txt's perf_reports= address: the HTTP status, 0 no answer,
+       summary's file (path, UTF-8) posted to mastersword_version.txt's perf_reports= address: the HTTP status, 0 no answer,
        -1 when no builder serves the game (the renderer then does it itself). Any thread but a frame's: it waits for the
        answer (up to 45 s) */
     int (*builder_perf_send)(const char *path);

@@ -5,7 +5,7 @@
 //! checked first, as a list someone sent is: whole, of a format this build reads, holding pipelines) and
 //! `longshot_pipeline_report.txt`, the issue's template filled in from the game folder: the version, the OS, the GPU
 //! and its driver (the game's last log), the output and render resolution, the upscaler, frame generation and HDR
-//! (`settings.toml`: the one the log names, a profile's, else the game folder's; an older `longshot_options.ini` too) and the mods in its
+//! (`settings.toml`: the one the log names, a profile's, else the game folder's; an older `mastersword_options.ini` too) and the mods in its
 //! mods folder. Where the player played is left for them to fill in. Nothing is uploaded.
 //!
 //! The game's Insert menu does the same (`game/crates/longshot-game/src/pipeline_share.rs`); this is the builders'.
@@ -17,7 +17,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 /// The issue the zip goes to.
-pub const ISSUE_URL: &str = "https://git.magicbean.dev/MagicBeanDev/Longshot/issues/14";
+pub const ISSUE_URL: &str = "https://github.com/STS78721/OOT-MASTERSWORD/issues";
 /// The list, in the shader cache folder (the game folder's `cache/`, or the shared one: gpu/vk/vk_paths.h cache_path).
 pub const LIST: &str = "longshot_pipeline_states.bin";
 /// The report, in the zip.
@@ -93,7 +93,7 @@ fn options_file(folder: &Path, log: &[String]) -> PathBuf {
     for line in log.iter().rev() {
         if let Some(i) = line.find("options: the settings file is ") {
             let rest = line[i + "options: the settings file is ".len()..].trim_end();
-            if rest.ends_with("settings.toml") || rest.ends_with("longshot_options.ini") {
+            if rest.ends_with("settings.toml") || rest.ends_with("mastersword_options.ini") {
                 return PathBuf::from(rest);
             }
         }
@@ -143,7 +143,7 @@ fn choice_number(key: &str, name: &str) -> Option<i64> {
 }
 
 /// settings.toml's values as the game's lines (`key` = its text: a choice's number, a toggle's 1 or 0), `None` for a
-/// file that is not TOML (an older longshot_options.ini).
+/// file that is not TOML (an older mastersword_options.ini).
 fn toml_lines(text: &str) -> Option<BTreeMap<String, String>> {
     let t = text.parse::<toml::Table>().ok()?;
     // (settings.toml holds tables alone: an older file's key=value lines read as TOML too, as bare values)
@@ -295,7 +295,7 @@ fn log_lines(folder: &Path) -> Vec<String> {
     Vec::new()
 }
 
-/// The version the game's last run said (its log's first lines), else `longshot_version.txt`'s.
+/// The version the game's last run said (its log's first lines), else `mastersword_version.txt`'s.
 fn version_text(folder: &Path, log: &[String]) -> String {
     for line in log.iter().take(5) {
         if let Some(i) = line.find("longshot ")
@@ -317,7 +317,7 @@ fn version_text(folder: &Path, log: &[String]) -> String {
             return word;
         }
     }
-    std::fs::read_to_string(folder.join("longshot_version.txt"))
+    std::fs::read_to_string(folder.join("mastersword_version.txt"))
         .ok()
         .and_then(|t| t.lines().find_map(|l| l.strip_prefix("version=").map(|v| v.trim().to_string())))
         .unwrap_or_default()

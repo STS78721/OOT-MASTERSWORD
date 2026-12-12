@@ -915,7 +915,7 @@ pub fn build(o: &BuildOptions, p: &Places, st: &Stages, r: &Reporter) -> Result<
     version.push_str(&folder::mods_api_line(
         &std::fs::read_to_string(p.root.join("game/modapi/schema/api.toml")).unwrap_or_default(),
     ));
-    fsx::write_if_changed(&p.out.join("longshot_version.txt"), version.as_bytes())?;
+    fsx::write_if_changed(&p.out.join("mastersword_version.txt"), version.as_bytes())?;
     // (the two the finish wrote itself, in the note beside what the swap put in: `verify` checks them too)
     if let Err(why) = folder::note_written(&p.out, &folder::WRITTEN) {
         r.log(format!("the note of what the builder put in the game folder could not be written ({why})"));
@@ -1279,14 +1279,14 @@ mod tests {
         let exe = out.join(build_core::game_layout::program_name_here());
         std::fs::create_dir_all(profile.join("settings")).unwrap();
         std::fs::write(profile.join("settings/settings.ini"), "hdr=2\nhdr_tone_mapper=1\n").unwrap();
-        std::fs::write(out.join("longshot_options.ini"), "hdr=0\n").unwrap();
+        std::fs::write(out.join("mastersword_options.ini"), "hdr=0\n").unwrap();
         std::fs::write(
             &exe,
             r#"#!/bin/sh
 if [ -n "$LONGSHOT_PROFILE" ]; then
     cat "$LONGSHOT_PROFILE/settings/settings.ini" > settings-seen || exit 1
 else
-    cat longshot_options.ini > settings-seen || exit 1
+    cat mastersword_options.ini > settings-seen || exit 1
 fi
 echo '@@done shaders'
 "#,

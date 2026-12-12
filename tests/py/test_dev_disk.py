@@ -147,7 +147,7 @@ class Disk(unittest.TestCase):
 
     def test_a_checkout_s_runtime_and_targets(self):
         idle = os.path.join(self.other, "build-linux", "rt-b")
-        write(os.path.join(idle, "cache", "longshot_programs.bin"))
+        write(os.path.join(idle, "cache", "mastersword_programs.bin"))
         warm = os.path.join(self.me, "build-linux", "rt-Longshot")
         write(os.path.join(warm, "longshot-game"))
         recent = os.path.join(self.me, "build-linux", "game")

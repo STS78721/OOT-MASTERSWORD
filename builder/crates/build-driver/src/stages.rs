@@ -148,10 +148,10 @@ pub trait Assets: Sync {
     fn texts(&self, at: &AssetPlaces<'_>, r: &Reporter) -> Result<()>;
     /// The button prompts of other controllers, the game's icon font redrawn (`out/prompts`, host/prompts.c).
     fn prompts(&self, at: &AssetPlaces<'_>, r: &Reporter) -> Result<()>;
-    /// Every shader of the game, for the shader preparation (`out/longshot_shaders.bin`, gpu/vk/vk_shader.cpp).
+    /// Every shader of the game, for the shader preparation (`out/mastersword_shaders.bin`, gpu/vk/vk_shader.cpp).
     fn shader_list(&self, at: &AssetPlaces<'_>, r: &Reporter) -> Result<()>;
     /// The pipeline lists shipped with the tools (`out/cache/longshot_pipelines.bin`,
-    /// `out/longshot_pipeline_states_shipped.bin`): hashes and states, no game code.
+    /// `out/mastersword_pipeline_states_shipped.bin`): hashes and states, no game code.
     fn pipelines(&self, at: &AssetPlaces<'_>, r: &Reporter) -> Result<()>;
     /// The SDL window's icon (`out/longshot.png`): Longshot's compact mark, with a legacy fallback.
     fn window_icon(&self, at: &AssetPlaces<'_>, r: &Reporter) -> Result<()>;

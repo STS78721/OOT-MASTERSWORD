@@ -157,7 +157,7 @@ impl Refusal {
     pub fn read_only() -> Self {
         Self::new(
             "read_only",
-            "Mods can be installed, updated and removed only when Longshot starts the game: start it from Longshot",
+            "Mods can be installed, updated and removed only when MasterSword starts the game: start it from MasterSword",
         )
     }
 }
@@ -764,7 +764,7 @@ pub fn check(op: &str, args: &Value, releases: &HashSet<Release>) -> Result<(), 
     Ok(())
 }
 
-/// The builder's `open` (a link under Longshot's pages, or a log or bug report's file or folder; the builder's rule,
+/// The builder's `open` (a link under MasterSword's pages, or a log or bug report's file or folder; the builder's rule,
 /// build_driver::game_ops): `true` opened. Any thread but a frame's (it waits for the answer).
 pub fn open(what: &str) -> bool {
     let Some(l) = link() else { return false };
@@ -1001,7 +1001,7 @@ impl Saved {
     }
 }
 
-/// The builder's `save_download` (build_driver::game_ops): `bytes` saved as `name` (a name of Longshot's,
+/// The builder's `save_download` (build_driver::game_ops): `bytes` saved as `name` (a name of MasterSword's,
 /// `longshot-<...>.zip`) in the player's Downloads folder, the folder opened when `show`. The bytes go as a file of the
 /// game's own, never a path: Linux a memory file beside the request; Windows a temporary file the builder duplicates
 /// the handle of. `None`: no channel to a builder; `Some(None)`: not saved. Any thread but a frame's.
@@ -1392,7 +1392,7 @@ mod message_box_tests {
     fn the_game_sends_a_message_box_with_its_title_and_text_alone() {
         let none = HashSet::new();
         assert!(GAME_OPS.contains(&"message_box"));
-        assert!(check("message_box", &json!({"title": "Longshot", "text": "out of memory"}), &none).is_ok());
+        assert!(check("message_box", &json!({"title": "MasterSword", "text": "out of memory"}), &none).is_ok());
         assert!(check("message_box", &json!({"text": "t"}), &none).is_ok());
         assert!(check("message_box", &json!({"title": "t"}), &none).is_err(), "no text");
         assert!(check("message_box", &json!({"text": "t", "url": "x"}), &none).is_err(), "nothing else");

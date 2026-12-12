@@ -38,7 +38,7 @@ use game_sites::SiteCx;
 use crate::check::{self, Copies, PENDING, Pending, SPAN};
 use crate::declines;
 use crate::ffi;
-use crate::layout::{CAP_MASK_CONST, CAP_TABLES, SPH_TABLES};
+use crate::layout::{cap_mask_const, cap_tables, sph_tables};
 use crate::loops::exit_kept;
 use crate::mem::{self, BATCH_AT, host, mark, overlaps, top_u16};
 use crate::regs::Regs;
@@ -107,7 +107,7 @@ fn batches_meet(
         (col, 0x40),
         (fcell, 8),
         (rcell, 8),
-        (CAP_MASK_CONST, 16),
+        (cap_mask_const(), 16),
         (tables, 0x78),
     ];
     let frame_reads = [(x8, 32 * n), (rad, 64 * n), (fric, 64 * n), (col, 0x40), (fcell, 8), (rcell, 8)];
@@ -154,7 +154,7 @@ fn caprec_answer(r: &mut Regs, cp: Option<&mut Copies>, count: &mut u64, native:
     };
     // (the slots written meet nothing read: the kernel reads each batch's inputs before its stores, and the routine
     // reads the frame's inputs, the pointers, the collidable and the image's tables and mask every batch)
-    if batches_meet(r, (pos, prev, span), (sp, CAP_FRAME), n, (rad, fric), (fcell, rcell), CAP_TABLES) {
+    if batches_meet(r, (pos, prev, span), (sp, CAP_FRAME), n, (rad, fric), (fcell, rcell), cap_tables()) {
         return decline("overlap: the slots or the frame reach what the routine reads");
     }
     let checking = cp.is_some();
@@ -301,7 +301,7 @@ fn sphrec_answer(r: &mut Regs, cp: Option<&mut Copies>, count: &mut u64, native:
     let (Some(mut hp), Some(mut hq)) = (host(pos, span), host(prev, span)) else {
         return decline("memory: the particles' slots");
     };
-    if batches_meet(r, (pos, prev, span), (sp, SPH_FRAME), n, (rad, fric), (fcell, rcell), SPH_TABLES) {
+    if batches_meet(r, (pos, prev, span), (sp, SPH_FRAME), n, (rad, fric), (fcell, rcell), sph_tables()) {
         return decline("overlap: the slots or the frame reach what the routine reads");
     }
     let checking = cp.is_some();

@@ -24,7 +24,7 @@ pub fn line_allowed(name: &str, value: &str) -> bool {
         return false;
     }
     // (RX_VK_DLSS_DIR too: a player's file naming C:\Users\p\Documents had it read by the container, and DLLs
-    // loaded from it; the builder's own %LOCALAPPDATA%\Longshot\ngx needs no switch)
+    // loaded from it; the builder's own %LOCALAPPDATA%\MasterSword\ngx needs no switch)
     if crate::env_own::names_path(name) {
         return false;
     }

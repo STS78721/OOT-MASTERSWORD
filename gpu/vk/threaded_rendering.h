@@ -1,4 +1,4 @@
-// (longshot) Threaded rendering, the Insert menu's row (settings/settings.cpp, threaded_rendering= in longshot_options.ini): Auto, On or
+// (longshot) Threaded rendering, the Insert menu's row (settings/settings.cpp, threaded_rendering= in mastersword_options.ini): Auto, On or
 // Off, as one rule every reader shares: the menu (settings/settings.cpp threaded_choice resolves it once, at the start, and hands each
 // reader its half: render_thread_wanted, recorder_thread_wanted), the replay (vk_replay.cpp render_thread_mode), the recorder
 // (vk_recorder.h mode_from_env), the host's present poll (LsRendererStatus.render_thread, host/nvn_native.c, through async_on) and the

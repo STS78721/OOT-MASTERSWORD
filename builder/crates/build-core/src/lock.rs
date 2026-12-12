@@ -30,7 +30,7 @@ impl WorkLock {
 }
 
 /// The lock's file in a game folder.
-pub const GAME_FILE: &str = ".longshot-builder.lock";
+pub const GAME_FILE: &str = ".mastersword-builder.lock";
 
 /// A game folder held by this build (its files swapped in, its romfs index written), until this is dropped.
 #[derive(Debug)]

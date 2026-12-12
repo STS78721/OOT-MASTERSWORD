@@ -8,7 +8,7 @@ import { CREDITS, MARKS } from "./credits.ts";
 /** The About page's id. */
 export const ABOUT = "@about";
 
-/** About: the version is the banner's; the third-party parts Longshot ships, each with its licence, and the vendor's mark
+/** About: the version is the banner's; the third-party parts MasterSword ships, each with its licence, and the vendor's mark
  *  of the upscaler in use (NVIDIA DLSS, AMD FSR, Intel XeSS), only while it is. */
 export function AboutPage({ upscaler }: { upscaler: SettingsHostUpscaler | null }) {
   return (
@@ -19,7 +19,7 @@ export function AboutPage({ upscaler }: { upscaler: SettingsHostUpscaler | null 
         </Section>
       ))}
       <Section title={t("Credits")}>
-        <Note tone="muted">{t("Longshot is built with these, each under its own licence:")}</Note>
+        <Note tone="muted">{t("MasterSword is built with these, each under its own licence:")}</Note>
         {CREDITS.map((c) => (
           <Note key={c.folder}>{`${c.name}: ${c.licence}. ${c.url}`}</Note>
         ))}

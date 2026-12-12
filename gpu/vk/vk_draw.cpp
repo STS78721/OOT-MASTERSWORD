@@ -5,7 +5,7 @@
 // and storage images as views of vk_texture.cpp's images, texel buffers), passes kept open while the targets stay,
 // and the draws themselves.
 //
-// Pipelines persist in a VkPipelineCache in the game folder's cache/ (longshot_vk_pipelines.bin).
+// Pipelines persist in a VkPipelineCache in the game folder's cache/ (mastersword_vk_pipelines.bin).
 #include <algorithm>
 #include <filesystem>
 #include <iterator>
@@ -1215,7 +1215,7 @@ struct PcacheUse {
 // in a 4-minute walk, 1.4-3.2 s each, 3 GB in all to keep 42 MB). In play a pipeline goes into the generation's own cache (or comes
 // from pcache, create_cached), and a save writes that generation alone, to longshot_vk_pipelines_play_<n>.bin, while play goes on into
 // a new one. The next start merges those files into pcache as it reads it; at kPlayFilesKept of them they are written into
-// longshot_vk_pipelines.bin there, once, and removed. RX_VK_PLAY_CACHE=0: everything into pcache, as before
+// mastersword_vk_pipelines.bin there, once, and removed. RX_VK_PLAY_CACHE=0: everything into pcache, as before
 struct PlayCache {
     VkPipelineCache cache = VK_NULL_HANDLE;
     std::atomic<int> users{0};       // (pipelines being made with it now)
@@ -1465,7 +1465,7 @@ static nvidia_cache_limit::Limit nvidia_limit() {
 // PC's swap (pcache_load.h). RX_VK_PCACHE_LOAD=1 reads it there too. One log line gives the answer and why, on every PC
 /// The pipeline cache file's size for the RAM rule, in MB rounded up (0: no file there to measure)
 static uint32_t pcache_file_mb() {
-    const uint64_t bytes = PipelineCacheFile::size_of(cache_path("longshot_vk_pipelines.bin"));
+    const uint64_t bytes = PipelineCacheFile::size_of(cache_path("mastersword_vk_pipelines.bin"));
     return (uint32_t)std::min<uint64_t>((bytes + (1u << 20) - 1) >> 20, UINT32_MAX);
 }
 
@@ -1719,7 +1719,7 @@ void pcache_init() {
     const std::string dir = pcache_dir = cache_path("");   // (the shader cache folder, with its separator: vk_paths.h)
     if (const size_t removed = PipelineCacheFile::cleanup_temporaries(dir))
         logf("vk: pipeline cache: %zu old temporary files removed", removed);
-    pcache_path = dir + "longshot_vk_pipelines.bin";
+    pcache_path = dir + "mastersword_vk_pipelines.bin";
     const bool off = pcache_load_off();
     pcache_no_save = off;
     pcache_drop_stale();   // (before the files are read)
@@ -2583,7 +2583,7 @@ uint64_t program_wm_sig(const Program& p) {
 
 // ---- (longshot) The precompile, as TotK Recomp's (runtime/vk_pipeline.c vk_pipeline_prewarm, keys in pipeline-keys.bin): each
 // pipeline the game asks for is noted in longshot_pipelines.bin, by what built it; a release build, before the game starts,
-// makes every kept program ready and builds every noted pipeline on all the CPUs (the driver's own cache, longshot_vk_pipelines.bin,
+// makes every kept program ready and builds every noted pipeline on all the CPUs (the driver's own cache, mastersword_vk_pipelines.bin,
 // makes that quick), so that nothing is built during play. RX_VK_PRECOMPILE=1: in any build; =0: off. A build with
 // RX_RELEASE=1 (builder/crates/build-compile) has it on. The notes are written in every build ----
 std::mutex note_mu;
@@ -3021,8 +3021,8 @@ void compute_variant_note(uint64_t key, uint64_t variant) {
 // longshot_pipeline_states.bin beside the executable. Unlike longshot_pipelines.bin it is good for any build of the back end: when
 // the shaders are prepared for a new one (prepare_run), every pipeline in it is noted for the precompile, its program translated
 // first when the seed's are not that one, so that a new release, or a new install with a list from someone else's play
-// (longshot_pipeline_states_shipped.bin, longshot-builder: merged from assets/pipeline_states/), builds them before the game and not in
-// play. Only hashes, formats and state: the stages themselves come from the player's own game (longshot_shaders.bin).
+// (mastersword_pipeline_states_shipped.bin, longshot-builder: merged from assets/pipeline_states/), builds them before the game and not in
+// play. Only hashes, formats and state: the stages themselves come from the player's own game (mastersword_shaders.bin).
 // Version 2 (HKSTATE2) holds what the game asked for, not what this GPU made of it: the targets' NVN formats (version 1 had the
 // Vulkan formats this device chose: decoded ASTC, widened formats), the draw's own topology and whether it was a mesh draw (not the
 // mesh fallback's topology), and the program variant's answers with its stages numbered as every GPU numbers them (the mesh
@@ -3255,7 +3255,7 @@ ComputePlan computes_plan(const char* which, bool state_lists) {
     plan.learned = plan.keys.size();
     if (state_lists && !plan.learned_only) {
         std::unordered_set<uint64_t> seen;
-        for (const uint64_t k : state_list_computes(state_list_path("longshot_pipeline_states_shipped.bin")))
+        for (const uint64_t k : state_list_computes(state_list_path("mastersword_pipeline_states_shipped.bin")))
             if (seen.insert(k).second) plan.shipped++, plan.fresh += plan.keys.insert(k).second;
     }
     const bool listed = which && !strcmp(which, "listed");
@@ -3373,7 +3373,7 @@ void state_list_prepare(void (*progress)(size_t done, size_t total), bool open_s
     const auto t0 = std::chrono::steady_clock::now();
     int shipped_version = 0;
     // (the shipped list's compute programs are not pipelines to note: precompile_run keeps them ready, computes_plan)
-    std::vector<StateRec> recs = state_list_read(state_list_path("longshot_pipeline_states_shipped.bin"), &shipped_version);
+    std::vector<StateRec> recs = state_list_read(state_list_path("mastersword_pipeline_states_shipped.bin"), &shipped_version);
     const size_t shipped = recs.size();
     // (the player's own: this build's, and an older build's version 1 list, state_open_locked)
     for (const char* own : {"longshot_pipeline_states.bin", "longshot_pipeline_states_v1.bin"})
@@ -6593,7 +6593,7 @@ bool uniform_snapshot_on() {   // (vk_internal.h: ub_snapshot_wanted's answer fo
     return on;
 }
 /// (longshot) A compute pipeline of the back end's own, made elsewhere (vk_fsr3.cpp), through the pipeline cache the game's are kept
-/// in across runs (longshot_vk_pipelines.bin), as theirs are: in play through the play caches (create_cached), so that it does not grow
+/// in across runs (mastersword_vk_pipelines.bin), as theirs are: in play through the play caches (create_cached), so that it does not grow
 /// the start's cache; before the cache is loaded, with none. (Outside the unnamed namespace: vk_fsr3.cpp links to it)
 VkResult shared_compute_pipeline(const VkComputePipelineCreateInfo* ci, VkPipeline* out) {
     // (not a game program: ComputeTurn must not weigh, refuse or name it as the game program this thread described last)
@@ -9360,7 +9360,7 @@ void turf_note_pool_writer(const NvnState& s, const Stage& st, bool actor) {
     static bool last_actor = false;
     if (last_actor != actor) {
         last_actor = actor;
-        logf("vk: simulated turf: recorded %s pool layout", actor ? "Longshot" : "Game's");
+        logf("vk: simulated turf: recorded %s pool layout", actor ? "MasterSword" : "Game's");
     }
 }
 
@@ -14021,7 +14021,7 @@ bool prepare_saving() { return prepare_saving_now.load(std::memory_order_relaxed
 std::string prepared_path() { return cache_path("longshot_prepared.bin"); }
 // (longshot) What the last prepare here was made for, in longshot_prepared.bin: the translator (program_cache_stamp), and since the
 // seed grows apart from it (4221050d: networks, the movie upscaler, the particle sets, 19 compute programs more) the seed it went
-// through (longshot_shaders.bin), by a hash of its contents. By the translator alone, a folder prepared before such an update never
+// through (mastersword_shaders.bin), by a hash of its contents. By the translator alone, a folder prepared before such an update never
 // prepared the new programs: each was translated in play when first met, 200-400 ms apiece. The seed is 500 MB and more: its hash is
 // taken again only when its size or write time is not the recorded one, and a hash that is still the same records the new time.
 // A write time says nothing of a write that came within its resolution of the one recorded (whole seconds from libstdc++'s
@@ -14416,7 +14416,7 @@ bool prepare_run(void (*progress)(size_t done, size_t total), bool background, b
     // (the translator is the same: what the program cache keeps stays, and seed_translate and seed_compute leave it out. The
     // programs the seed has gained are what is made)
     if (why == PrepareWhy::Seed)
-        logf("vk: the game's shader list (longshot_shaders.bin) is not the one the shaders were prepared from: preparing again "
+        logf("vk: the game's shader list (mastersword_shaders.bin) is not the one the shaders were prepared from: preparing again "
              "(only the programs not kept yet)");
     const size_t programs = seed_open();
     if (!programs) return false;
@@ -14485,7 +14485,7 @@ bool prepare_run(void (*progress)(size_t done, size_t total), bool background, b
         // (as a dispatch, a load and the precompile ask for it: the same pin, so the same pipeline in the caches)
         const VkComputePipelineCreateInfo ci = compute_pipeline_info(p, true);
         VkPipeline pl = VK_NULL_HANDLE;
-        // (into the app's pipeline cache, saved to longshot_vk_pipelines.bin: without it the next start compiled them again in play
+        // (into the app's pipeline cache, saved to mastersword_vk_pipelines.bin: without it the next start compiled them again in play
         // where the driver's own cache missed them, AMD's 15 s culling compiles each time)
         {
             const ComputeTurn turn(ci);   // (as cached_compute: as many of the driver's compiles at once as the memory holds)
@@ -14639,7 +14639,7 @@ void prepare_background() {
 /// pipeline steps wrote nothing to the log for 10-30 minutes on some AMD cards, and players pasted a log whose last lines (the
 /// vertex formats) looked like a hang (Discord 2026-11-10, "stuck on preparing shaders"); the Builder's bar moved, the log did not
 /// (longshot) The pipeline cache written while a warm builds, every kWarmSaveEvery, not only at its end. A preparation on a cold
-/// driver cache is hours of compiles (AMD: nightly-622's, 80 minutes in and going, with no longshot_vk_pipelines.bin written yet),
+/// driver cache is hours of compiles (AMD: nightly-622's, 80 minutes in and going, with no mastersword_vk_pipelines.bin written yet),
 /// and one killed, crashed, or stopped before its end (longshot-builder's silence timeout, the player closing it) kept none of them: the
 /// file was written once, after the last build. Now what was built up to the last save is in the file, and the next start's warm
 /// finds it in the cache. warm_save_due: whether a save is due at `now` (the first call only sets the next one); warm_save_tick: a
@@ -15405,8 +15405,8 @@ void precompile_run(void (*progress)(size_t done, size_t total)) {
 }
 
 // (longshot) The pipelines the notes predict for the programs no note names (vk_predict.cpp), after a prepare that prepared: each built
-// once for the driver's own cache and let go. Not into ours (longshot_vk_pipelines.bin, read whole at every start: ~40000 more pipelines made
-// it 1.7 GB), nor kept: each program is borrowed from longshot_programs.bin for its pipelines and let go
+// once for the driver's own cache and let go. Not into ours (mastersword_vk_pipelines.bin, read whole at every start: ~40000 more pipelines made
+// it 1.7 GB), nor kept: each program is borrowed from mastersword_programs.bin for its pipelines and let go
 /// How many notes the file at path (of size bytes) holds, whole records or packed
 static int64_t notes_count(const std::string& path, int64_t size) {
     uint64_t head[2] = {0, 0};
@@ -15447,7 +15447,7 @@ void prepare_guess(size_t out[3]) {
         out[0] = programs, out[1] = programs + programs / 2;
     }
     const int64_t notes = size_of(pipe_notes_path()), computes = size_of(computes_path());
-    const int64_t lists = std::max<int64_t>(0, size_of(state_list_path("longshot_pipeline_states_shipped.bin")) - 12) +
+    const int64_t lists = std::max<int64_t>(0, size_of(state_list_path("mastersword_pipeline_states_shipped.bin")) - 12) +
                           std::max<int64_t>(0, size_of(state_list_path("longshot_pipeline_states.bin")) - 12);
     out[2] = (size_t)(notes_count(pipe_notes_path(), notes) + lists / (int64_t)sizeof(StateRec) +
                       std::max<int64_t>(0, computes - 8) / 8);
@@ -15471,7 +15471,7 @@ bool predict_pending() {
     return true;
 }
 // (longshot) Compile shaders, longshot-builder's and the launcher's choice (compile_shaders= in the game folder's
-// longshot_options.ini, where longshot-builder writes it: the build's, not the player's settings in the user folder, vk_paths.h
+// mastersword_options.ini, where longshot-builder writes it: the build's, not the player's settings in the user folder, vk_paths.h
 // options_path; 0 Most, the default; 1 All; any other number is Most). All builds the predicted pipelines too: about 50,000 for the driver's own cache, over 40 % more time (a full preparation on an RTX
 // 3090 with 24 threads: 415 and 413 s against 292 s without them), for pipelines play almost never draws ("vk: predicted
 // pipelines met in play"). RX_VK_COMPILE_SHADERS=all or most over the file (the game's --compile-shaders sets it, host/hos_main.c).
@@ -15486,7 +15486,7 @@ bool compile_level_all() {
             why = "RX_VK_COMPILE_SHADERS";
         } else {
             std::string ini = game_module_string();
-            ini = ini.substr(0, ini.find_last_of("\\/") + 1) + (organized_game() ? "config/build.ini" : "longshot_options.ini");
+            ini = ini.substr(0, ini.find_last_of("\\/") + 1) + (organized_game() ? "config/build.ini" : "mastersword_options.ini");
             if (FILE* f = fopen(ini.c_str(), "r")) {
                 char line[80];
                 while (fgets(line, sizeof line, f))
@@ -16635,7 +16635,7 @@ void pipeline_cache_play() {
     // memory pressure is
     // already active (or RX_VK_DROP_MODULES=1), the VkShaderModules of ready programs whose pipelines were built in precompile_run
     // (~37,000 modules, ~1.5-1.8 GB of uncompressed SPIR-V in the driver's heap) have done their work once precompile_run finishes.
-    // Any graphics program whose noted pipelines were built remakes its module from longshot_programs.bin
+    // Any graphics program whose noted pipelines were built remakes its module from mastersword_programs.bin
     // (program_cache_complete_graphics) if play ever builds a new state variant; programs without a built graphics pipeline (not
     // noted by program_cache_note_built) keep their vertex and fragment modules so in-play pipeline builds do not read the disk.
     // 32-64 GB Linux desktops keep their modules by default so new pipeline variants in play never touch the disk.

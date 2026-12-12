@@ -8,7 +8,7 @@ The repository keeps the list a release ships as separate sources in assets/pipe
     <source>.md                 beside each: where it comes from (who, GPU and driver, build, settings, route)
 
 longshot-builder merges them (builder/crates/build-assets/src/pipelines.rs: the tour's first, then the contributed ones by name; each pipeline once) into the game folder's
-longshot_pipeline_states_shipped.bin, whose pipelines the first start's shader preparation builds before the title. The same
+mastersword_pipeline_states_shipped.bin, whose pipelines the first start's shader preparation builds before the title. The same
 sources always merge into the same bytes.
 
     python -I scripts/pipeline_states.py <list>...                            what they hold
@@ -33,7 +33,7 @@ always give the same bytes): the repository's are, so that its history stays sma
 everywhere).
 
 A list holds no game code: each record is a pipeline's stage code keys (hashes of the game's shaders, which the player's own
-longshot_shaders.bin turns back into the shaders), the program variant's hash, and the formats and draw state baked into the pipeline.
+mastersword_shaders.bin turns back into the shaders), the program variant's hash, and the formats and draw state baked into the pipeline.
 A record can also name a compute program the game dispatched, by its compute stage's code key alone (a compute pipeline has no
 formats or draw state): the first start keeps those programs' pipelines ready with the others.
 

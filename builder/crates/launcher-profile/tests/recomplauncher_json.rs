@@ -306,10 +306,10 @@ fn the_work_folder_is_the_builder_s_own() {
 fn a_finished_build_is_told_by_its_record() {
     let manifest = manifest();
     let out = manifest["folders"]["game"][0]["path"].as_str().unwrap();
-    assert_eq!(manifest["prepare"]["done"], json!([format!("{out}/longshot_build.json")]));
+    assert_eq!(manifest["prepare"]["done"], json!([format!("{out}/mastersword_build.json")]));
     assert!(
         read("builder/crates/build-driver/src/folder.rs")
-            .contains(r#"pub const RECORD_FILE: &str = "longshot_build.json";"#)
+            .contains(r#"pub const RECORD_FILE: &str = "mastersword_build.json";"#)
     );
 }
 

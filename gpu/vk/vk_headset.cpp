@@ -173,8 +173,8 @@ bool connect() {
 #endif
     const char* const ext = XR_KHR_VULKAN_ENABLE_EXTENSION_NAME;
     XrInstanceCreateInfo ci{XR_TYPE_INSTANCE_CREATE_INFO};
-    std::strcpy(ci.applicationInfo.applicationName, "Longshot");
-    std::strcpy(ci.applicationInfo.engineName, "Longshot");
+    std::strcpy(ci.applicationInfo.applicationName, "MasterSword");
+    std::strcpy(ci.applicationInfo.engineName, "MasterSword");
     ci.applicationInfo.apiVersion = XR_MAKE_VERSION(1, 0, 0);
     ci.enabledExtensionCount = 1;
     ci.enabledExtensionNames = &ext;

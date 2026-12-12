@@ -144,7 +144,7 @@ void test_meminfo_and_shortfall(const std::string& dir) {
 
 void test_module_drop_and_reload(const std::string& dir) {
     using namespace mkwvk;
-    const std::string path = dir + "/longshot_programs.bin";
+    const std::string path = dir + "/mastersword_programs.bin";
     disk_out = std::fopen(path.c_str(), "wb");
     NEED(disk_out != nullptr);
     const uint64_t header[2] = {0x31505348u, 0x123456789abcdef0ull};

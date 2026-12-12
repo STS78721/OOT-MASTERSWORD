@@ -1,4 +1,4 @@
-// The confined Windows game finds DLSS's runtimes in the player's own %LOCALAPPDATA%\\Longshot\\ngx (the builder names it in
+// The confined Windows game finds DLSS's runtimes in the player's own %LOCALAPPDATA%\\MasterSword\\ngx (the builder names it in
 // LONGSHOT_SANDBOX_NGX): vk_dlss.cpp runtime_dirs and vk_dlssg.cpp dlss_runtime_folders, cut, their Windows side.
 #include "check.h"
 #include "std_all.h"

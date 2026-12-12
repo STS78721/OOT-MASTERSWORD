@@ -52,7 +52,7 @@ impl CacheStamp {
         Some(CacheStamp { translator, format: crate::tools::program_cache_format(root) })
     }
 
-    /// The stamp a build wrote in game folder `game`'s `longshot_version.txt`.
+    /// The stamp a build wrote in game folder `game`'s `mastersword_version.txt`.
     pub fn of_folder(game: &Path) -> Option<CacheStamp> {
         let translator = shaders::translator_of(game)?;
         Some(CacheStamp { translator, format: shaders::program_cache_format_of(game) })
@@ -107,9 +107,9 @@ fn write_caches_note(game: &Path, stamp: &CacheStamp, shaders: Option<&str>) {
     let _ = fsx::write_if_changed(&game.join(CACHES_NOTE), text.as_bytes());
 }
 
-/// The SHA-256 of game folder `game`'s shader list (`longshot_shaders.bin`), as its install note lists it: no file read.
+/// The SHA-256 of game folder `game`'s shader list (`mastersword_shaders.bin`), as its install note lists it: no file read.
 fn shader_list(game: &Path) -> Option<String> {
-    let list = build_core::game_layout::data(game).join("longshot_shaders.bin");
+    let list = build_core::game_layout::data(game).join("mastersword_shaders.bin");
     let rel = list.strip_prefix(game).ok()?.to_string_lossy().replace('\\', "/");
     folder::read_note(game).remove(&rel).map(|i| i.sha256).filter(|h| h.len() == 64)
 }
@@ -201,7 +201,7 @@ fn xess_cache_sidecar_supported(game: &Path) -> bool {
 /// a run makes that any folder of the same [`CacheStamp`] and drivers can use. Besides them, the pipeline cache's play
 /// files (`longshot_vk_pipelines_play_<n>.bin`).
 const SHARED: [&str; 24] = [
-    "longshot_programs.bin",
+    "mastersword_programs.bin",
     "longshot_programs.idx",
     "longshot_programs.zst.bin",
     "longshot_programs.zst.idx",
@@ -219,7 +219,7 @@ const SHARED: [&str; 24] = [
     "longshot_pipeline_states.bin",
     "longshot_pipeline_states_v1.bin",
     "longshot_prepared.bin",
-    "longshot_vk_pipelines.bin",
+    "mastersword_vk_pipelines.bin",
     "longshot_vk_pipelines.stamp",
     "longshot_vk_pipelines.base",
     "longshot_textures_drawn.bin",
@@ -756,7 +756,7 @@ const THE_GAMES: [&str; 5] = ["longshot_env.txt", "language.txt", crate::perf::C
 
 /// Whether `rel` is a file the game writes in its folder, so a runtime's own is never replaced or removed by a copy:
 /// what is in `config/` (the organized folder's) or `settings/` (a flat one's), and [`THE_GAMES`]; but not the build's
-/// own settings file (`settings`, folder::options_path: `config/build.ini`, or a flat folder's `longshot_options.ini`),
+/// own settings file (`settings`, folder::options_path: `config/build.ini`, or a flat folder's `mastersword_options.ini`),
 /// which the builder writes (`compile_shaders=`).
 fn the_games(rel: &str, settings: &str) -> bool {
     rel != settings && (rel.starts_with("config/") || rel.starts_with("settings/") || THE_GAMES.contains(&rel))
@@ -974,7 +974,7 @@ pub fn copy_runtime(
 ) -> Result<()> {
     let t = std::time::Instant::now();
     let (base, dir) = (layout::game_folder(base), layout::game_folder(dir));
-    // (what its caches were made for, before the copy's longshot_version.txt says the base's)
+    // (what its caches were made for, before the copy's mastersword_version.txt says the base's)
     let old = CacheStamp::of_folder(&dir);
     let (c, _lock) = copy_locked(&base, &dir)?;
     let seeded = match CacheStamp::of_folder(&base) {
@@ -1050,23 +1050,23 @@ mod tests {
         fs::create_dir_all(&src).unwrap();
         fs::write(src.join("longshot-game"), b"program").unwrap();
         fs::write(src.join("longshot_vk.so"), b"renderer").unwrap();
-        fs::write(src.join("longshot_shaders.bin"), b"list").unwrap();
-        let files = ["longshot-game", "longshot_vk.so", "longshot_shaders.bin"].map(|n| (src.join(n), dir.join(n)));
+        fs::write(src.join("mastersword_shaders.bin"), b"list").unwrap();
+        let files = ["longshot-game", "longshot_vk.so", "mastersword_shaders.bin"].map(|n| (src.join(n), dir.join(n)));
         folder::install(dir, &files, &[], &[], None).unwrap();
         let version = format!("translator_stamp={translator}\nprogram_cache_format=3\n");
-        fs::write(dir.join("longshot_version.txt"), version).unwrap();
+        fs::write(dir.join("mastersword_version.txt"), version).unwrap();
         fs::create_dir_all(dir.join("cache")).unwrap();
         for name in shaders::LEFT {
             fs::write(dir.join("cache").join(name), name).unwrap();
         }
         fs::write(dir.join("cache/longshot_prepared_key.txt"), b"key").unwrap();
-        fs::write(dir.join("cache/longshot_programs.bin.lock"), b"").unwrap();
+        fs::write(dir.join("cache/mastersword_programs.bin.lock"), b"").unwrap();
         prepared(dir, Some(&stamp(translator)));
     }
 
     #[test]
     fn cache_files_are_the_renderer_s_shared_caches_alone() {
-        for name in ["longshot_programs.bin", "longshot_vk_pipelines.bin", "longshot_vk_pipelines_play_12.bin"] {
+        for name in ["mastersword_programs.bin", "mastersword_vk_pipelines.bin", "longshot_vk_pipelines_play_12.bin"] {
             assert!(is_cache_file(name), "{name}");
         }
         for name in [
@@ -1079,8 +1079,8 @@ mod tests {
             "longshot_vk_pipelines_play_.bin",
             "longshot_prepared_key.txt",
             "longshot_runtime_caches.txt",
-            "longshot_programs.bin.lock",
-            "longshot_programs.bin.new",
+            "mastersword_programs.bin.lock",
+            "mastersword_programs.bin.new",
             ".used",
             "longshot_legacy_shader_store.txt",
         ] {
@@ -1123,31 +1123,31 @@ mod tests {
         let (base, rt) = (d.join("base"), d.join("rt"));
         game(&base, "new");
         fs::create_dir_all(rt.join("cache/prompts")).unwrap();
-        fs::write(rt.join("cache/longshot_programs.bin"), b"old programs").unwrap();
+        fs::write(rt.join("cache/mastersword_programs.bin"), b"old programs").unwrap();
         fs::write(rt.join("cache/longshot_prepared_key.txt"), b"old key").unwrap();
         fs::write(rt.join("cache/a.lock"), b"").unwrap();
         fs::write(rt.join("cache/prompts/p"), b"kept").unwrap();
         let s = seed_for_game(&rt, Some(&stamp("old")), &stamp("new"), Some(&base), None, None);
         assert_eq!((s.dropped, s.from_base), (2, 3));
         // (the base's caches in, with their write times; its records and lock not)
-        assert_eq!(fs::read(rt.join("cache/longshot_programs.bin")).unwrap(), b"longshot_programs.bin");
+        assert_eq!(fs::read(rt.join("cache/mastersword_programs.bin")).unwrap(), b"mastersword_programs.bin");
         let time = |p: &Path| fs::metadata(p).unwrap().modified().unwrap();
-        assert_eq!(time(&rt.join("cache/longshot_programs.bin")), time(&base.join("cache/longshot_programs.bin")));
-        assert!(!fsx::same_file(&rt.join("cache/longshot_programs.bin"), &base.join("cache/longshot_programs.bin")));
+        assert_eq!(time(&rt.join("cache/mastersword_programs.bin")), time(&base.join("cache/mastersword_programs.bin")));
+        assert!(!fsx::same_file(&rt.join("cache/mastersword_programs.bin"), &base.join("cache/mastersword_programs.bin")));
         assert!(!rt.join("cache/longshot_prepared_key.txt").exists());
-        assert!(!rt.join("cache/longshot_programs.bin.lock").exists());
+        assert!(!rt.join("cache/mastersword_programs.bin.lock").exists());
         assert!(rt.join("cache/a.lock").exists() && rt.join("cache/prompts/p").exists());
         // (the same stamp: nothing dropped, what is there kept)
-        fs::write(rt.join("cache/longshot_programs.bin"), b"grown").unwrap();
+        fs::write(rt.join("cache/mastersword_programs.bin"), b"grown").unwrap();
         let again = seed_for_game(&rt, Some(&stamp("new")), &stamp("new"), Some(&base), None, None);
         assert_eq!((again.dropped, again.from_base), (0, 0));
-        assert_eq!(fs::read(rt.join("cache/longshot_programs.bin")).unwrap(), b"grown");
+        assert_eq!(fs::read(rt.join("cache/mastersword_programs.bin")).unwrap(), b"grown");
         // (another program cache format is another stamp: dropped; and a base of another seeds nothing)
         let other = CacheStamp { format: Some(4), ..stamp("new") };
         assert_eq!(seed_for_game(&rt, Some(&stamp("new")), &other, Some(&base), None, None).from_base, 0);
-        assert!(!rt.join("cache/longshot_programs.bin").exists());
+        assert!(!rt.join("cache/mastersword_programs.bin").exists());
         // (a folder built before the format was written: not dropped for it)
-        fs::write(rt.join("cache/longshot_programs.bin"), b"of before").unwrap();
+        fs::write(rt.join("cache/mastersword_programs.bin"), b"of before").unwrap();
         let before = CacheStamp { format: None, ..stamp("new") };
         assert_eq!(seed_for_game(&rt, Some(&before), &stamp("new"), None, None, None).dropped, 0);
         fs::remove_dir_all(&d).unwrap();
@@ -1168,13 +1168,13 @@ mod tests {
         // (a new shader list in the folder: prepared again)
         let src = rt.with_extension("src");
         fs::create_dir_all(&src).unwrap();
-        fs::write(src.join("longshot_shaders.bin"), b"another list").unwrap();
-        folder::install(&rt, &[(src.join("longshot_shaders.bin"), rt.join("longshot_shaders.bin"))], &[], &[], None)
+        fs::write(src.join("mastersword_shaders.bin"), b"another list").unwrap();
+        folder::install(&rt, &[(src.join("mastersword_shaders.bin"), rt.join("mastersword_shaders.bin"))], &[], &[], None)
             .unwrap();
         assert_eq!(kept(&rt, Some(&stamp("t"))), None, "another shader list");
         prepared(&rt, Some(&stamp("t")));
         assert!(kept(&rt, Some(&stamp("t"))).is_some(), "prepared for it");
-        // (caches put there by hand (packs base --seed: no longshot_version.txt): they stand for nothing, and a copy
+        // (caches put there by hand (packs base --seed: no mastersword_version.txt): they stand for nothing, and a copy
         // seeded from such a folder neither)
         for name in shaders::LEFT {
             fs::create_dir_all(seeded.join("cache")).unwrap();
@@ -1192,7 +1192,7 @@ mod tests {
         let (cache, shared) = (d.join("cache"), d.join("shaders/t/drivers"));
         fs::create_dir_all(&cache).unwrap();
         fs::create_dir_all(&shared).unwrap();
-        let (a, b, c) = ("longshot_programs.bin", "longshot_vk_pipelines.bin", "longshot_computes.bin");
+        let (a, b, c) = ("mastersword_programs.bin", "mastersword_vk_pipelines.bin", "longshot_computes.bin");
         fs::write(cache.join(a), b"a").unwrap();
         fs::write(cache.join(b), b"b").unwrap();
         fs::write(cache.join("longshot_driver_faults.txt"), b"faults").unwrap();
@@ -1236,7 +1236,7 @@ mod tests {
         let (base, rt) = (d.join("base"), d.join("rt"));
         game(&base, "t");
         fs::create_dir_all(&rt).unwrap();
-        for name in ["longshot-game", "longshot_vk.so", "longshot_version.txt", folder::RECORD_FILE] {
+        for name in ["longshot-game", "longshot_vk.so", "mastersword_version.txt", folder::RECORD_FILE] {
             clone_file(&base.join(name), &rt.join(name)).unwrap();
         }
         fs::write(rt.join("dev_packs.json"), b"{}").unwrap();
@@ -1254,27 +1254,27 @@ mod tests {
         game(&base, "t");
         copy(&base, &rt).unwrap();
         seed_for_game(&rt, None, &stamp("t"), Some(&base), None, None);
-        fs::write(rt.join("cache/longshot_vk_pipelines.bin"), b"longshot_vk_pipelines.bin, grown").unwrap();
+        fs::write(rt.join("cache/mastersword_vk_pipelines.bin"), b"mastersword_vk_pipelines.bin, grown").unwrap();
         fs::write(rt.join("cache/longshot_computes.bin"), b"new").unwrap();
         fs::write(rt.join("cache/longshot_driver_faults.txt"), b"its own").unwrap();
         give_back(&rt, &base, None, &quiet()).unwrap();
         assert_eq!(
-            fs::read(base.join("cache/longshot_vk_pipelines.bin")).unwrap(),
-            b"longshot_vk_pipelines.bin, grown"
+            fs::read(base.join("cache/mastersword_vk_pipelines.bin")).unwrap(),
+            b"mastersword_vk_pipelines.bin, grown"
         );
         assert_eq!(fs::read(base.join("cache/longshot_computes.bin")).unwrap(), b"new");
-        assert_eq!(fs::read(base.join("cache/longshot_programs.bin")).unwrap(), b"longshot_programs.bin");
+        assert_eq!(fs::read(base.join("cache/mastersword_programs.bin")).unwrap(), b"mastersword_programs.bin");
         assert!(!base.join("cache/longshot_driver_faults.txt").exists());
         assert!(!fsx::same_file(&base.join("cache/longshot_computes.bin"), &rt.join("cache/longshot_computes.bin")));
         assert!(matches!(give_back(&rt, &d, None, &quiet()), Err(Error::Player { code: "not_built_here", .. })));
         // (a runtime of another translator or program cache format gives nothing back)
-        fs::write(rt.join("longshot_version.txt"), "translator_stamp=t\nprogram_cache_format=4\n").unwrap();
+        fs::write(rt.join("mastersword_version.txt"), "translator_stamp=t\nprogram_cache_format=4\n").unwrap();
         assert!(matches!(
             give_back(&rt, &base, None, &quiet()),
             Err(Error::Player { code: "runtime_not_of_base", .. })
         ));
-        fs::write(rt.join("longshot_version.txt"), "translator_stamp=t\n").unwrap();
-        fs::write(base.join("longshot_version.txt"), "translator_stamp=t\n").unwrap();
+        fs::write(rt.join("mastersword_version.txt"), "translator_stamp=t\n").unwrap();
+        fs::write(base.join("mastersword_version.txt"), "translator_stamp=t\n").unwrap();
         assert!(matches!(
             give_back(&rt, &base, None, &quiet()),
             Err(Error::Player { code: "runtime_not_of_base", .. })
@@ -1289,7 +1289,7 @@ mod tests {
         let files = |list: &[(&str, u64, u64)]| -> BTreeMap<String, (u64, SystemTime)> {
             list.iter().map(|&(n, size, secs)| (n.to_string(), (size, at(secs)))).collect()
         };
-        let (bin, idx, pipes) = ("longshot_programs.bin", "longshot_programs.idx", "longshot_vk_pipelines.bin");
+        let (bin, idx, pipes) = ("mastersword_programs.bin", "longshot_programs.idx", "mastersword_vk_pipelines.bin");
         let ours = files(&[(bin, 10, 5), (idx, 2, 5), (pipes, 4, 9)]);
         // (a smaller, newer file: the larger kept; the program cache grew, so its index goes with it)
         let got = units_to_take(&ours, &files(&[(bin, 8, 1), (idx, 2, 9), (pipes, 9, 1)]));
@@ -1308,12 +1308,12 @@ mod tests {
         game(&base, "t");
         copy(&base, &rt).unwrap();
         seed_for_game(&rt, None, &stamp("t"), Some(&base), None, None);
-        fs::write(rt.join("cache/longshot_programs.bin"), b"longshot_programs.bin, grown").unwrap();
+        fs::write(rt.join("cache/mastersword_programs.bin"), b"mastersword_programs.bin, grown").unwrap();
         fs::write(rt.join("cache/longshot_programs.idx"), b"its index").unwrap();
-        let lock = File::create(rt.join("cache/longshot_programs.bin.lock")).unwrap();
+        let lock = File::create(rt.join("cache/mastersword_programs.bin.lock")).unwrap();
         lock.lock().unwrap();
         give_back(&rt, &base, None, &quiet()).unwrap();
-        assert_eq!(fs::read(base.join("cache/longshot_programs.bin")).unwrap(), b"longshot_programs.bin");
+        assert_eq!(fs::read(base.join("cache/mastersword_programs.bin")).unwrap(), b"mastersword_programs.bin");
         assert!(!base.join("cache/longshot_programs.idx").exists(), "the index not without its data");
         drop(lock);
         give_back(&rt, &base, None, &quiet()).unwrap();
@@ -1481,20 +1481,20 @@ mod tests {
         let d = scratch("runtime-copy");
         let (base, rt) = (d.join("base"), d.join("rt"));
         game(&base, "t");
-        fs::write(base.join("longshot_options.ini"), b"compile_shaders=0\n").unwrap();
+        fs::write(base.join("mastersword_options.ini"), b"compile_shaders=0\n").unwrap();
         fs::create_dir_all(base.join("logs")).unwrap();
         fs::write(base.join("logs/run.log"), b"log").unwrap();
         fs::write(base.join("loose.txt"), b"loose").unwrap();
-        fs::write(base.join(".longshot-builder.lock"), b"").unwrap();
+        fs::write(base.join(".mastersword-builder.lock"), b"").unwrap();
         fs::write(base.join("longshot_env.txt"), b"HOS_X=1\n").unwrap();
         let c = copy(&base, &rt).unwrap();
         assert_eq!((c.linked, c.kept, c.removed), (3, 0, 0));
         assert!(fsx::same_file(&rt.join("longshot-game"), &base.join("longshot-game")));
-        for name in ["longshot_options.ini", "loose.txt", "longshot_env.txt", folder::RECORD_FILE] {
+        for name in ["mastersword_options.ini", "loose.txt", "longshot_env.txt", folder::RECORD_FILE] {
             assert!(rt.join(name).is_file() && !fsx::same_file(&rt.join(name), &base.join(name)), "{name}: a clone");
         }
         assert!(
-            !rt.join("logs").exists() && !rt.join("cache").exists() && !rt.join(".longshot-builder.lock.new").exists()
+            !rt.join("logs").exists() && !rt.join("cache").exists() && !rt.join(".mastersword-builder.lock.new").exists()
         );
         // (the copy's note lists the linked files as the base's: verify reads them as the builder's)
         assert!(folder::ours(&rt, &rt.join("longshot-game")));
@@ -1503,7 +1503,7 @@ mod tests {
         assert_eq!((again.linked, again.cloned, again.removed), (0, 0, 0));
         fs::write(rt.join("loose.txt"), b"changed in the runtime").unwrap();
         fs::write(rt.join("longshot_env.txt"), b"HOS_X=2\n").unwrap();
-        fs::write(rt.join("longshot_options.ini"), b"compile_shaders=1\n").unwrap();
+        fs::write(rt.join("mastersword_options.ini"), b"compile_shaders=1\n").unwrap();
         fs::remove_file(base.join("loose.txt")).unwrap();
         let src = base.with_extension("src");
         fs::write(src.join("longshot_vk.so"), b"renderer 2").unwrap();
@@ -1514,7 +1514,7 @@ mod tests {
         assert_eq!(fs::read(rt.join("longshot_vk.so")).unwrap(), b"renderer 2");
         assert!(!rt.join("loose.txt").exists());
         // (the build's settings file is the builder's: the base's again; the game's own file is the runtime's)
-        assert_eq!(fs::read(rt.join("longshot_options.ini")).unwrap(), b"compile_shaders=0\n");
+        assert_eq!(fs::read(rt.join("mastersword_options.ini")).unwrap(), b"compile_shaders=0\n");
         assert_eq!(fs::read(rt.join("longshot_env.txt")).unwrap(), b"HOS_X=2\n");
         fs::remove_file(base.join("longshot_env.txt")).unwrap();
         copy(&base, &rt).unwrap();

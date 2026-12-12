@@ -1,5 +1,5 @@
 //! The saved settings' keys (#1633, step 1; #2434 f): each a key of settings.toml under its mod's table (the lines of
-//! longshot_options.ini and settings.ini before). Every saved setting's key is its declaration's id
+//! mastersword_options.ini and settings.ini before). Every saved setting's key is its declaration's id
 //! (game/mods/<mod>/mod.toml), and the keys players' files hold stay as they are: FROZEN holds each key with the value
 //! its row saved, a renderer row's ("&opts.x", an area mod's setting since the cutover; "&env:<switch>", a renderer
 //! switch an area mod's hidden setting replaced) or a system mod's ("game:<owner>"; MOVED for a row that moved into one),
